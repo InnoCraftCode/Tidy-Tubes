@@ -55,6 +55,12 @@ Package id: **com.ben.laama.purlword** (final once uploaded).
   band, page can scroll 220 below level 1, no Home button) and draws over it the star/coin pills, the
   gear, then a bottom bar with Play + Daily and Past / Tapestry / Words / Shop. `main.show_levels()`
   now opens the home. Review: `tests/capture_home.gd`.
+- **Daily reasons to come back** (night of 2026-11-27, all pure + tested, claims need a connection):
+  star chests every 50 stars (`star_chests.gd`), three daily missions with a bonus chest
+  (`missions.gd`, page `missions_screen.gd`), a lucky wheel with one free spin a day and two video spins
+  (`lucky_wheel.gd`, page `wheel_screen.gd`). Four round offers on the left of the map (free coins, gift
+  chest, star chest, missions) and the wheel on the right. Reviews: `tests/capture_missions.gd`,
+  `tests/capture_wheel.gd`.
 - **Full style shop** (2026-11-26, owner: "fill the store with skins and animations, maps too, hard to get"):
   five tabs (Purl, Effects, Tiles, Board, Map) over a scrolling, clipped card grid. 15 Purls (patterns
   polka, stripes, rainbow, gold glint, galaxy), 8 effects drawn around Purl everywhere (`Look.purl_fx`:

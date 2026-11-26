@@ -2,7 +2,7 @@
   "appName": "Purlword",
   "packageId": "com.ben.laama.purlword",
   "versionName": "1.0.0",
-  "versionCode": 11,
+  "versionCode": 12,
   "category": "Jeux > Mots (Word)",
   "tags": [
     "Mots",
@@ -45,7 +45,7 @@
     {
       "file": "05-map.png",
       "caption": "Travel a living map, from dawn to night",
-      "alt": "The home screen is a living map: a sandy road with numbered round levels winds through a meadow with a river, a wooden bridge, a pond with ducks, trees and flowers under a morning sky; Purl waits on level 73, free coins and gift chest offers on the left, a big green Play button and a tab bar at the bottom."
+      "alt": "The home screen is a living map: a sandy road with numbered round levels winds through a meadow with a river, a wooden bridge, a pond with ducks, trees and flowers under a morning sky; Purl waits on level 73, free coins, gift chest, star chest and missions offers on the left, a lucky wheel on the right, a big green Play button and a tab bar at the bottom."
     },
     {
       "file": "06-tapestry.png",
