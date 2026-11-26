@@ -29,6 +29,7 @@ func _init() -> void:
 	_gift_tests()
 	_star_chest_tests()
 	_mission_tests()
+	_wheel_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -550,4 +551,33 @@ func _mission_tests() -> void:
 	check(g.claim_missions_bonus() == 0, "missions: the bonus is paid once")
 	g.missions_day = today - 1 # a new day: everything starts again
 	check(g.mission_state(0) == "open" and g.mission_progress(0) == 0, "missions: a new day starts fresh")
+	g.free()
+
+
+func _wheel_tests() -> void:
+	var total := LuckyWheel.total_weight()
+	check(LuckyWheel.pick(0) == 0 and LuckyWheel.pick(total - 1) == LuckyWheel.PRIZES.size() - 1, "wheel: the draw covers every slice")
+	var counts := {}
+	for roll in total:
+		var i := LuckyWheel.pick(roll)
+		counts[i] = int(counts.get(i, 0)) + 1
+	var ok := true
+	for i in LuckyWheel.PRIZES.size():
+		ok = ok and int(counts.get(i, 0)) == int(LuckyWheel.PRIZES[i][3])
+	check(ok, "wheel: each slice comes up as often as its weight")
+	check(int(LuckyWheel.PRIZES[7][3]) == 1 and int(LuckyWheel.PRIZES[7][1]) == 300, "wheel: the jackpot is the rarest")
+	check(LuckyWheel.free_ready(100, 99) and not LuckyWheel.free_ready(100, 100), "wheel: one free spin a day")
+	check(LuckyWheel.video_spins_left(100, 99, 2) == LuckyWheel.VIDEO_SPINS and LuckyWheel.video_spins_left(100, 100, 2) == 0, "wheel: video spins capped a day")
+	var g = load("res://src/autoload/game.gd").new()
+	g.save_enabled = false
+	g.online = false
+	check(g.spin_free() < 0, "wheel: offline, the free spin waits")
+	g.online = true
+	var coins_before: int = g.coins
+	var hints_before: int = g.hints
+	var i: int = g.spin_free()
+	var prize: Array = LuckyWheel.PRIZES[i]
+	check(i >= 0 and g.coins == coins_before + int(prize[1]) and g.hints == hints_before + int(prize[2]), "wheel: the free spin pays its slice")
+	check(g.spin_free() < 0, "wheel: the free spin is once a day")
+	check(g.spin_after_video() >= 0 and g.spin_after_video() >= 0 and g.spin_after_video() < 0, "wheel: two video spins a day")
 	g.free()

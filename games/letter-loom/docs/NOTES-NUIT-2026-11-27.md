@@ -39,3 +39,11 @@ _(aucune pour l'instant)_
   glisse comme les autres et a la bannière tout en bas, loin des boutons.
   *Pourquoi pas de vidéo « doubler »* : 6 vidéos/jour suffisent déjà ; les missions doivent
   surtout faire revenir chaque jour.
+- **Étape 3c — roue de la chance** (`src/logic/lucky_wheel.gd`, 9 tests ; page `wheel_screen.gd`) :
+  8 cases pondérées (20/40/60/100/150/300 pièces, 1 ou 2 indices ; le 300 sort 1 fois sur 92),
+  1 tour gratuit par jour (en ligne), puis 2 tours max avec une vidéo choisie. Le lot est payé
+  dès le lancement (quitter pendant que ça tourne ne perd rien), la roue tourne ~3 s avec un
+  petit tic à chaque case et des confettis. Rond « Free! » à droite de la carte ; la note
+  « hors ligne » passe au centre (la droite est prise par la roue).
+  *Pourquoi seulement 2 vidéos* : Tidy Tubes fait pareil, et AdMob n'aime pas les boucles de
+  récompense sans fin.

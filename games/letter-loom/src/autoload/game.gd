@@ -14,6 +14,9 @@ var missions_day := -1           ## day the mission progress below belongs to (s
 var missions_progress := {}      ## kind -> count today (saved)
 var missions_claimed := {}       ## mission id -> true today (saved)
 var missions_bonus := false      ## the all-three bonus claimed today (saved)
+var wheel_free_day := -1         ## day of the last free spin (saved)
+var wheel_video_day := -1        ## day the video spins below belong to (saved)
+var wheel_video_spins := 0
 var star_chests_claimed := 0     ## star chests opened (saved), see StarChests
 var chest_at := 0                ## Unix time the gift chest was last opened (saved)
 var _banner_owners := {}         ## screens that want the banner (shown while any does)
@@ -242,6 +245,46 @@ func missions_waiting() -> bool:
 		if mission_state(i) == "ready":
 			return true
 	return missions_all_claimed() and not missions_bonus
+
+
+# ---------------------------------------------------------------- lucky wheel
+
+func wheel_free_ready() -> bool:
+	return LuckyWheel.free_ready(today(), wheel_free_day)
+
+
+func wheel_video_left() -> int:
+	return LuckyWheel.video_spins_left(today(), wheel_video_day, wheel_video_spins)
+
+
+## Pays a drawn slice at once. Returns its index.
+func _pay_slice() -> int:
+	var i := LuckyWheel.pick(randi() % LuckyWheel.total_weight())
+	var prize: Array = LuckyWheel.PRIZES[i]
+	if int(prize[1]) > 0:
+		earn(int(prize[1]))
+	hints += int(prize[2])
+	save()
+	return i
+
+
+## The free spin of the day (online). Returns the slice, or -1 when it cannot spin.
+func spin_free() -> int:
+	if not wheel_free_ready() or not online:
+		return -1
+	wheel_free_day = today()
+	return _pay_slice()
+
+
+## A spin after a rewarded video the SDK confirmed. Returns the slice, or -1 (cap reached).
+func spin_after_video() -> int:
+	if wheel_video_left() <= 0:
+		return -1
+	if wheel_video_day != today():
+		wheel_video_day = today()
+		wheel_video_spins = 0
+	wheel_video_spins += 1
+	return _pay_slice()
 
 
 func star_chests_ready() -> int:
@@ -531,7 +574,7 @@ func save() -> void:
 		return
 	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stars": stars, "coins": coins, "hints": hints,
 		"daily_day": daily_day, "daily_moves": daily_moves, "daily_stars": daily_stars, "daily_streak": daily_streak,
-		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "missions_day": missions_day, "missions_progress": missions_progress, "missions_claimed": missions_claimed, "missions_bonus": missions_bonus, "word_book": word_book,
+		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "wheel_free_day": wheel_free_day, "wheel_video_day": wheel_video_day, "wheel_video_spins": wheel_video_spins, "missions_day": missions_day, "missions_progress": missions_progress, "missions_claimed": missions_claimed, "missions_bonus": missions_bonus, "word_book": word_book,
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
@@ -570,6 +613,9 @@ func load_save() -> void:
 	gift_videos = maxi(0, int(d.get("gift_videos", 0)))
 	chest_at = maxi(0, int(d.get("chest_at", 0)))
 	star_chests_claimed = maxi(0, int(d.get("star_chests_claimed", 0)))
+	wheel_free_day = int(d.get("wheel_free_day", -1))
+	wheel_video_day = int(d.get("wheel_video_day", -1))
+	wheel_video_spins = maxi(0, int(d.get("wheel_video_spins", 0)))
 	missions_day = int(d.get("missions_day", -1))
 	missions_progress = _dict(d, "missions_progress")
 	missions_claimed = _dict(d, "missions_claimed")

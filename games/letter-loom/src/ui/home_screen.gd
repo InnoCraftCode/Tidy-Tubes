@@ -31,6 +31,7 @@ var coins_button: IconButton     ## side offer: free coins for a video (capped a
 var chest_button: IconButton     ## side offer: the gift chest, free every 3 hours
 var stars_button: IconButton     ## side offer: the star chest, one every 50 stars
 var missions_button: IconButton  ## side offer: today's three missions
+var wheel_button: IconButton     ## side offer on the right: the lucky wheel
 
 
 func _ready() -> void:
@@ -83,6 +84,8 @@ func _ready() -> void:
 	add_child(stars_button)
 	missions_button = IconButton.make("", "", func(): main.show_missions(), "flat")
 	add_child(missions_button)
+	wheel_button = IconButton.make("", "", func(): main.show_wheel(), "flat")
+	add_child(wheel_button)
 	settings_button = IconButton.make("gear", "", _settings, "plum")
 	add_child(settings_button)
 	shown_coins = Game.home_coins if Game.home_coins >= 0 else float(Game.coins)
@@ -292,6 +295,8 @@ func _layout() -> void:
 	stars_button.size = Vector2(96, 112)
 	missions_button.position = Vector2(14, side_y + 390.0)
 	missions_button.size = Vector2(96, 112)
+	wheel_button.position = Vector2(size.x - 110.0, side_y)
+	wheel_button.size = Vector2(96, 112)
 	settings_button.position = Vector2(size.x - 90, 18)
 	settings_button.size = Vector2(72, 72)
 	for b in buttons + [settings_button]:
@@ -359,7 +364,7 @@ func _process(delta: float) -> void:
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
 ## (a bouncing chest with "Open!" when ready, else its countdown).
 func _draw_offers(o: Control) -> void:
-	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"]]
+	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"], [wheel_button, "wheel"]]
 	for it in items:
 		var b: IconButton = it[0]
 		var kind: String = it[1]
@@ -370,12 +375,25 @@ func _draw_offers(o: Control) -> void:
 		var ready := kind == "coins" or (Game.chest_wait() <= 0 if kind == "chest" else Game.star_chests_ready() > 0)
 		if kind == "missions":
 			ready = Game.missions_waiting()
+		elif kind == "wheel":
+			ready = Game.wheel_free_ready()
 		var bob := 0.0 if Game.reduce_motion or not ready else absf(sin(t * 2.6 + (0.0 if kind == "coins" else 1.4))) * -6.0
 		c.y += bob
 		o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
 		o.draw_circle(c, 42.0, Color(Look.PLUM_DEEP, 0.92))
 		o.draw_circle(c, 36.0, Color("#FFF8EC"))
-		if kind == "missions":
+		if kind == "wheel":
+			var spin := 0.0 if Game.reduce_motion else t * (1.6 if ready else 0.3)
+			for k in 8:
+				var a0 := spin + k * TAU / 8.0
+				var pts := PackedVector2Array([c])
+				for m in 5:
+					var a := a0 + (TAU / 8.0) * m / 4.0
+					pts.append(c + Vector2(cos(a), sin(a)) * 32.0)
+				o.draw_colored_polygon(pts, WheelScreen.COLORS[k])
+			o.draw_circle(c, 8.0, Color.WHITE)
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -26), c + Vector2(-8, -42), c + Vector2(8, -42)]), Look.BADGE)
+		elif kind == "missions":
 			Look.icon(o, "list", c, 44.0, Color.WHITE.darkened(0.04))
 			o.draw_arc(c, 38.0, -PI / 2.0, -PI / 2.0 + TAU * _missions_done() / float(Missions.PER_DAY), 32, Look.TEAL, 5.0, true)
 		elif kind == "stars":
@@ -391,6 +409,8 @@ func _draw_offers(o: Control) -> void:
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
 		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else ("Open!" if ready else Gifts.clock(Game.chest_wait()))
+		if kind == "wheel":
+			label = "Free!" if ready else ("Spin" if Game.wheel_video_left() > 0 else "Tomorrow")
 		if kind == "missions":
 			label = "Claim!" if ready else ("Done" if Game.missions_bonus else "%d/%d" % [_missions_done(), Missions.PER_DAY])
 		if kind == "stars":
@@ -428,9 +448,9 @@ func _draw_hud() -> void:
 		# offline: the waiting coins, and why (just under the sky band)
 		var note := "Offline  -  %d coins waiting" % Game.pending_coins if Game.pending_coins > 0 else "Offline: rewards wait for a connection"
 		var w := Look.font().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 32.0
-		var y := map.world.sky_h + 20.0 # on the right: the side offers are on the left
-		Look.pill(o, Rect2(size.x - w - 20.0, y, w, 38))
-		o.draw_string(Look.font(), Vector2(size.x - w - 4.0, y + 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Look.HONEY)
+		var y := map.world.sky_h + 84.0 # centred, under the "level N" pill; offers on both sides
+		Look.pill(o, Rect2((size.x - w) / 2.0, y, w, 38))
+		o.draw_string(Look.font(), Vector2((size.x - w) / 2.0 + 16.0, y + 26), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Look.HONEY)
 	_draw_offers(o)
 	# the floating tab bar, a soft light along its top edge
 	var box := StyleBoxFlat.new()

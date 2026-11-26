@@ -98,6 +98,20 @@ func _run() -> void:
 	print("Smoke: missions %s -> %s, coins %d -> %d" % [m0["id"], game.mission_state(0), coins_m, game.coins])
 	main.show_home()
 	await _frames(25)
+	# lucky wheel: the free spin, played to its end
+	main.show_wheel()
+	await _frames(25)
+	var coins_w: int = game.coins
+	main.current._spin_free()
+	for f in 3000: # the spin lasts ~3 s of real time, whatever the frame rate
+		if main.current.spin_t < 0.0:
+			break
+		await process_frame
+	print("Smoke: wheel landed on %d, coins %d -> %d, free ready %s" % [main.current.result, coins_w, game.coins, str(game.wheel_free_ready())])
+	if main.current.dialog != null:
+		main.current.dialog.queue_free()
+	main.show_home()
+	await _frames(25)
 	var won := 0
 	for n in [1, 2, 3, 4, 13, 20, 31, 61, 62, 81]:
 		main.play_level(n)
