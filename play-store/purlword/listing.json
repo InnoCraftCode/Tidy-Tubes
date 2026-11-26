@@ -25,7 +25,7 @@
     {
       "file": "01-slide.png",
       "caption": "Slide the columns. Make every row a word.",
-      "alt": "The Purlword home screen: letter tiles reading SLIP, PURL and WORD under the title, Purl the teal yarn ball beside them, the star and coin counters and buttons for Play, Daily puzzle, Map, Past puzzles, Tapestry, Word book and Style shop."
+      "alt": "A Purlword level: a five by five board of letter tiles on a wooden loom, the second column being slid down, the move counter at the top, Purl the teal yarn ball on the loom and the Undo, Hint and Restart buttons below."
     },
     {
       "file": "02-light.png",
@@ -44,8 +44,8 @@
     },
     {
       "file": "05-map.png",
-      "caption": "Thousands of levels on a cozy sewing map",
-      "alt": "The level map: a golden thread winds up a cream table between numbered round tiles with stars, a Chapter banner, a Kitchen theme tag, spools, yarn balls and needles, with Purl waiting on the current level."
+      "caption": "Travel a living map, from dawn to night",
+      "alt": "The home screen is a living map: a sandy road with numbered round levels winds through a meadow with a river, a wooden bridge, a pond with ducks, trees and flowers under a morning sky; Purl waits on level 73, free coins and gift chest offers on the left, a big green Play button and a tab bar at the bottom."
     },
     {
       "file": "06-tapestry.png",
@@ -60,7 +60,7 @@
     {
       "file": "08-style.png",
       "caption": "Dress up Purl and your board",
-      "alt": "The style shop: a live preview with the words SHINY and STYLE and a lavender Purl, tabs for Purl, Tiles and Background, and colour cards with their prices in coins and sparkles around a new purchase."
+      "alt": "The style shop: a live preview with the words SHINY and STYLE and a rainbow Purl, tabs for Purl, Effects, Tiles, Board and Map, and cards for Purl colours and rare patterns with their prices in coins."
     }
   ],
   "languages": [
@@ -80,7 +80,7 @@
         "",
         "WHY YOU'LL LOVE IT",
         "• A new daily puzzle, the same for everyone, with a spoiler-free result to share.",
-        "• Thousands of levels on a cozy sewing map, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
+        "• Travel a living map, from dawn to night, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
         "• Every star you earn adds a stitch to your tapestry. Finish a picture and start the next one.",
         "• A word book of every bonus word you find, with a short definition for each.",
         "• Undo, hints, and Purl, a cheerful yarn ball, to help when you are stuck.",
@@ -99,7 +99,7 @@
         "One slide can light up a whole row",
         "Solve it in the fewest moves for three stars",
         "A new daily puzzle, the same for everyone",
-        "Thousands of levels on a cozy sewing map",
+        "Travel a living map, from dawn to night",
         "Every star stitches your tapestry",
         "Learn what every word means",
         "Dress up Purl and your board"
@@ -121,7 +121,7 @@
         "",
         "WHY YOU'LL LOVE IT",
         "• A new daily puzzle, the same for everyone, with a spoiler-free result to share.",
-        "• Thousands of levels on a cosy sewing map, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
+        "• Travel a living map, from dawn to night, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
         "• Every star you earn adds a stitch to your tapestry. Finish a picture and start the next one.",
         "• A word book of every bonus word you find, with a short definition for each.",
         "• Undo, hints, and Purl, a cheerful ball of yarn, to help when you are stuck.",
@@ -140,7 +140,7 @@
         "One slide can light up a whole row",
         "Solve it in the fewest moves for three stars",
         "A new daily puzzle, the same for everyone",
-        "Thousands of levels on a cosy sewing map",
+        "Travel a living map, from dawn to night",
         "Every star stitches your tapestry",
         "Learn what every word means",
         "Dress up Purl and your board"

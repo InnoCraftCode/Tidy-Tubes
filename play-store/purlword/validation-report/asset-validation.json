@@ -1,7 +1,7 @@
 {
     "game":  "letter-loom",
     "kit":  "play-store\\purlword",
-    "generated":  "2026-11-26T00:09:39",
+    "generated":  "2026-11-26T23:37:11",
     "specSource":  "https://support.google.com/googleplay/android-developer/answer/9866151 (read 2026-10-26)",
     "overall":  "PASS",
     "note":  "Technical validation only. Entries under humanReview need a person; they are never marked PASS by this script.",
@@ -87,7 +87,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  241.7,
+                       "sizeKB":  211,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -133,7 +133,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  220.9,
+                       "sizeKB":  219,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -179,7 +179,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  234.2,
+                       "sizeKB":  235.6,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -225,7 +225,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  203.6,
+                       "sizeKB":  203.4,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -271,7 +271,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  190.4,
+                       "sizeKB":  278.9,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -317,7 +317,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  187.8,
+                       "sizeKB":  190.4,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -363,7 +363,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  175.4,
+                       "sizeKB":  177.4,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -409,7 +409,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  215.5,
+                       "sizeKB":  257.1,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",

@@ -11,7 +11,7 @@ const CAPTIONS := [
 	["02-light", "One slide can light\nup a whole row"],
 	["03-stars", "Solve it in the fewest\nmoves for three stars"],
 	["04-daily", "A new daily puzzle,\nthe same for everyone"],
-	["05-map", "Thousands of levels\non a cozy sewing map"],
+	["05-map", "Travel a living map,\nfrom dawn to night"],
 	["06-tapestry", "Every star stitches\nyour tapestry"],
 	["07-words", "Learn what every\nword means"],
 	["08-style", "Dress up Purl\nand your board"],
@@ -65,10 +65,16 @@ func _run() -> void:
 		game.word_book[w] = today
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
-	await _frames(40)
-	main.show_home()
-	await _frames(40)
+	await _frames(220) # the opening plays and opens the home screen (the map) by itself
+	# 01: a fresh level, the first column being slid
+	main.play_level(74)
+	await _frames(30)
+	var s0 = main.current
+	s0.drag_col = 1
+	s0.drag_px = 0.4 * s0._cell()
+	await _frames(10)
 	await _grab("01-slide")
+	s0.drag_col = -1
 	# a level mid-solve: one row already lit, a column being dragged
 	# a level where, one move from the end, some rows already read words
 	var pick := 62
@@ -104,8 +110,8 @@ func _run() -> void:
 	main.play_daily()
 	await _frames(30)
 	await _grab("04-daily")
-	main.show_levels()
-	await _frames(30)
+	main.show_home() # the home screen is the living map since 2026-11-26
+	await _frames(150)
 	await _grab("05-map")
 	game.stars["999"] = 30 # the second tapestry half woven
 	main.show_tapestry()
@@ -116,10 +122,12 @@ func _run() -> void:
 	main.current._define("QUILT")
 	await _frames(30)
 	await _grab("07-words")
-	game.coins = 900
+	game.coins = 6000
 	main.show_style()
-	await _frames(30)
-	main.current._buy(3)
+	await _frames(40)
+	main.current.scroll = main.current._max_scroll() # the rare styles at the end of the list
+	await _frames(2)
+	main.current._buy(12) # the Rainbow Purl, a rare style
 	await _frames(12)
 	await _grab("08-style")
 	for c in CAPTIONS:
