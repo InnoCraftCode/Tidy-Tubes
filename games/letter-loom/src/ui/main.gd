@@ -139,7 +139,7 @@ func _swap(screen: Control) -> void:
 ## (splash, puzzles).
 func _slide_dir(old: Control, screen: Control) -> int:
 	var page := func(c: Control) -> bool:
-		return c is ArchiveScreen or c is TapestryScreen or c is WordsScreen or c is StyleScreen or c is SettingsScreen
+		return c is ArchiveScreen or c is TapestryScreen or c is WordsScreen or c is StyleScreen or c is SettingsScreen or c is MissionsScreen
 	if old is HomeScreen and page.call(screen):
 		return 1
 	if screen is HomeScreen and old != null and page.call(old):
@@ -278,6 +278,12 @@ func show_tapestry() -> void:
 
 func show_words() -> void:
 	var s := WordsScreen.new()
+	s.main = self
+	_swap(s)
+
+
+func show_missions() -> void:
+	var s := MissionsScreen.new()
 	s.main = self
 	_swap(s)
 

@@ -423,6 +423,14 @@ func _win() -> void:
 		paid = Game.record_win(level_number, earned)
 		ad_due = Game.pacing.on_win(level_number, Game.now_s()) and Game.ads.interstitial_ready()
 	stitched = Game.stitches() - stitches_before
+	# daily missions
+	Game.note_mission("win")
+	if earned >= 3:
+		Game.note_mission("three_stars")
+	if hints == 0:
+		Game.note_mission("no_hint")
+	if daily and archive_day < 0:
+		Game.note_mission("daily")
 	offline_card_due = Game.note_level_won()
 	stars_shown = 0
 	shake_t = 0.3

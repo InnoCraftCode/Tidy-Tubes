@@ -494,6 +494,16 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 			ci.draw_circle(g + Vector2(-s * 0.09, -s * 0.08), s * 0.07, Color(1, 1, 1, 0.7))
 		"star":
 			star(ci, c, s * 0.5, col)
+		"list": # a clipboard with ticked lines (missions)
+			var board := StyleBoxFlat.new()
+			board.bg_color = col
+			board.set_corner_radius_all(int(s * 0.1))
+			ci.draw_style_box(board, Rect2(c - Vector2(s * 0.36, s * 0.42), Vector2(s * 0.72, s * 0.9)))
+			ci.draw_rect(Rect2(c + Vector2(-s * 0.14, -s * 0.5), Vector2(s * 0.28, s * 0.14)), HONEY_DEEP)
+			for k in 3:
+				var y := -s * 0.16 + k * s * 0.22
+				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.24, y), c + Vector2(-s * 0.17, y + s * 0.07), c + Vector2(-s * 0.06, y - s * 0.06)]), TEAL, w, true)
+				ci.draw_line(c + Vector2(0, y), c + Vector2(s * 0.24, y), Color(INK, 0.5), w * 0.8, true)
 		"chest": # a little treasure chest
 			var body := Rect2(c + Vector2(-s * 0.44, -s * 0.06), Vector2(s * 0.88, s * 0.5))
 			ci.draw_rect(body, Color("#B5733A"))

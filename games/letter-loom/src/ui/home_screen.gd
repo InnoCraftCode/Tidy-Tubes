@@ -30,6 +30,7 @@ var daily_c := Vector2.ZERO      ## centre of the raised Daily button
 var coins_button: IconButton     ## side offer: free coins for a video (capped a day)
 var chest_button: IconButton     ## side offer: the gift chest, free every 3 hours
 var stars_button: IconButton     ## side offer: the star chest, one every 50 stars
+var missions_button: IconButton  ## side offer: today's three missions
 
 
 func _ready() -> void:
@@ -80,6 +81,8 @@ func _ready() -> void:
 	add_child(chest_button)
 	stars_button = IconButton.make("", "", _star_chest, "flat")
 	add_child(stars_button)
+	missions_button = IconButton.make("", "", func(): main.show_missions(), "flat")
+	add_child(missions_button)
 	settings_button = IconButton.make("gear", "", _settings, "plum")
 	add_child(settings_button)
 	shown_coins = Game.home_coins if Game.home_coins >= 0 else float(Game.coins)
@@ -218,6 +221,14 @@ func _star_chest() -> void:
 			(Game.star_chests_claimed + 1) * StarChests.EVERY])
 
 
+func _missions_done() -> int:
+	var n := 0
+	for i in Missions.PER_DAY:
+		if Game.mission_state(i) != "open":
+			n += 1
+	return n
+
+
 func _note(title: String, text: String) -> void:
 	_open_dialog(title, text, [["OK", Callable(), false]])
 
@@ -279,6 +290,8 @@ func _layout() -> void:
 	chest_button.size = Vector2(96, 112)
 	stars_button.position = Vector2(14, side_y + 260.0)
 	stars_button.size = Vector2(96, 112)
+	missions_button.position = Vector2(14, side_y + 390.0)
+	missions_button.size = Vector2(96, 112)
 	settings_button.position = Vector2(size.x - 90, 18)
 	settings_button.size = Vector2(72, 72)
 	for b in buttons + [settings_button]:
@@ -346,7 +359,7 @@ func _process(delta: float) -> void:
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
 ## (a bouncing chest with "Open!" when ready, else its countdown).
 func _draw_offers(o: Control) -> void:
-	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"]]
+	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"]]
 	for it in items:
 		var b: IconButton = it[0]
 		var kind: String = it[1]
@@ -355,12 +368,17 @@ func _draw_offers(o: Control) -> void:
 			continue
 		var c := b.position + Vector2(b.size.x / 2.0, 46.0)
 		var ready := kind == "coins" or (Game.chest_wait() <= 0 if kind == "chest" else Game.star_chests_ready() > 0)
+		if kind == "missions":
+			ready = Game.missions_waiting()
 		var bob := 0.0 if Game.reduce_motion or not ready else absf(sin(t * 2.6 + (0.0 if kind == "coins" else 1.4))) * -6.0
 		c.y += bob
 		o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
 		o.draw_circle(c, 42.0, Color(Look.PLUM_DEEP, 0.92))
 		o.draw_circle(c, 36.0, Color("#FFF8EC"))
-		if kind == "stars":
+		if kind == "missions":
+			Look.icon(o, "list", c, 44.0, Color.WHITE.darkened(0.04))
+			o.draw_arc(c, 38.0, -PI / 2.0, -PI / 2.0 + TAU * _missions_done() / float(Missions.PER_DAY), 32, Look.TEAL, 5.0, true)
+		elif kind == "stars":
 			# a ring fills towards the next chest; the chest glows when one is ready
 			var frac := 1.0 if ready else float(Game.total_stars() % StarChests.EVERY) / StarChests.EVERY
 			o.draw_arc(c, 39.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 32, Look.HONEY_DEEP, 6.0, true)
@@ -373,6 +391,8 @@ func _draw_offers(o: Control) -> void:
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
 		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else ("Open!" if ready else Gifts.clock(Game.chest_wait()))
+		if kind == "missions":
+			label = "Claim!" if ready else ("Done" if Game.missions_bonus else "%d/%d" % [_missions_done(), Missions.PER_DAY])
 		if kind == "stars":
 			label = "Open!" if ready else "%d/%d" % [Game.total_stars() % StarChests.EVERY, StarChests.EVERY]
 		var offline := not Game.online and (kind == "coins" or ready)

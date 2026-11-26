@@ -28,6 +28,7 @@ func _init() -> void:
 	_star_gate_tests()
 	_gift_tests()
 	_star_chest_tests()
+	_mission_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -508,4 +509,45 @@ func _star_chest_tests() -> void:
 	var hints_before: int = g.hints
 	check(g.claim_star_chest() == 60 and g.coins == coins_before + 60 and g.hints == hints_before + 1, "star chests: online, coins and a hint")
 	check(g.claim_star_chest() == 0 and g.star_chests_claimed == 1, "star chests: paid once")
+	g.free()
+
+
+func _mission_tests() -> void:
+	var a := Missions.of_day(20000)
+	check(a.size() == Missions.PER_DAY, "missions: three a day")
+	var kinds := {}
+	for m in a:
+		kinds[m["kind"]] = true
+	check(kinds.size() == Missions.PER_DAY, "missions: three different kinds")
+	check(Missions.of_day(20000) == a, "missions: the same for everyone on a day")
+	var differ := false
+	for d in range(20001, 20010):
+		differ = differ or Missions.of_day(d) != a
+	check(differ, "missions: they change from day to day")
+	check(Missions.done({"kind": "win", "goal": 3}, {"win": 3}) and not Missions.done({"kind": "win", "goal": 3}, {"win": 2}), "missions: done at the goal")
+	check(Missions.seconds_left(86400 * 5 + 100) == 86300, "missions: time to the next day")
+	var g = load("res://src/autoload/game.gd").new()
+	g.save_enabled = false
+	var today: int = g.today()
+	var list: Array = g.missions_today()
+	var first: Dictionary = list[0]
+	for i in int(first["goal"]):
+		g.note_mission(first["kind"])
+	check(g.mission_state(0) == "ready", "missions: a finished mission can be claimed")
+	g.online = false
+	check(g.claim_mission(0) == 0 and g.mission_state(0) == "ready", "missions: offline, the reward waits")
+	g.online = true
+	var before: int = g.coins
+	check(g.claim_mission(0) == int(first["coins"]) and g.coins == before + int(first["coins"]), "missions: online, paid once")
+	check(g.claim_mission(0) == 0 and g.mission_state(0) == "claimed", "missions: never paid twice")
+	check(g.claim_missions_bonus() == 0, "missions: no bonus before all three")
+	for i in range(1, list.size()):
+		for k in int(list[i]["goal"]):
+			g.note_mission(list[i]["kind"])
+		g.claim_mission(i)
+	var hints_before: int = g.hints
+	check(g.claim_missions_bonus() == Missions.BONUS_COINS and g.hints == hints_before + Missions.BONUS_HINTS, "missions: the bonus after all three")
+	check(g.claim_missions_bonus() == 0, "missions: the bonus is paid once")
+	g.missions_day = today - 1 # a new day: everything starts again
+	check(g.mission_state(0) == "open" and g.mission_progress(0) == 0, "missions: a new day starts fresh")
 	g.free()

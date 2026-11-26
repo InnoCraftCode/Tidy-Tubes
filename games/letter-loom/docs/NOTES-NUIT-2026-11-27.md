@@ -30,3 +30,12 @@ _(aucune pour l'instant)_
   Hors ligne il attend (« Connect »), comme les autres récompenses gratuites.
   *Pourquoi* : les portes d'étoiles poussent déjà à refaire les niveaux pour 3 étoiles ; le
   coffre récompense ce même effort sans pub obligatoire. Pas de vidéo dessus (déjà 6/jour).
+- **Étape 3b — missions du jour** (`src/logic/missions.gd`, 14 tests ; page `missions_screen.gd`) :
+  3 missions par jour, différentes et identiques pour tout le monde le même jour (graine = jour),
+  parmi 7 (gagner 3/5 niveaux, 3 étoiles 2/4 fois, mot bonus, 2 victoires sans indice, puzzle du
+  jour) ; 40 à 80 pièces chacune, puis un coffre bonus 100 pièces + 1 indice quand les 3 sont
+  réclamées. La progression compte aussi hors ligne ; réclamer demande une connexion (« Connect »).
+  4e rond à gauche de la carte (presse-papiers + anneau « 1/3 », « Claim! » quand prêt) ; la page
+  glisse comme les autres et a la bannière tout en bas, loin des boutons.
+  *Pourquoi pas de vidéo « doubler »* : 6 vidéos/jour suffisent déjà ; les missions doivent
+  surtout faire revenir chaque jour.

@@ -87,6 +87,17 @@ func _run() -> void:
 	print("Smoke: star chest ready before %d, claimed %d, hints %d -> %d" % [game.star_chests_ready() + game.star_chests_claimed, game.star_chests_claimed, hints_before, game.hints])
 	if main.current.dialog != null:
 		main.current.dialog.queue_free()
+	# daily missions: finish the first one and claim it on its page
+	var m0: Dictionary = game.missions_today()[0]
+	game.note_mission(m0["kind"], int(m0["goal"]))
+	main.show_missions()
+	await _frames(25)
+	var coins_m: int = game.coins
+	main.current._claim(0)
+	await _frames(4)
+	print("Smoke: missions %s -> %s, coins %d -> %d" % [m0["id"], game.mission_state(0), coins_m, game.coins])
+	main.show_home()
+	await _frames(25)
 	var won := 0
 	for n in [1, 2, 3, 4, 13, 20, 31, 61, 62, 81]:
 		main.play_level(n)

@@ -10,6 +10,10 @@ var unlocked := 1                ## highest campaign level that can be played
 var stars := {}                  ## "level" -> best stars (1-3)
 var gift_day := -1               ## day of the free-coin videos counted in gift_videos (saved)
 var gift_videos := 0
+var missions_day := -1           ## day the mission progress below belongs to (saved)
+var missions_progress := {}      ## kind -> count today (saved)
+var missions_claimed := {}       ## mission id -> true today (saved)
+var missions_bonus := false      ## the all-three bonus claimed today (saved)
 var star_chests_claimed := 0     ## star chests opened (saved), see StarChests
 var chest_at := 0                ## Unix time the gift chest was last opened (saved)
 var _banner_owners := {}         ## screens that want the banner (shown while any does)
@@ -165,6 +169,81 @@ func open_chest(times: int) -> int:
 	return amount
 
 
+# ---------------------------------------------------------------- daily missions
+
+## A new day: fresh progress and claims.
+func _missions_roll() -> void:
+	if missions_day != today():
+		missions_day = today()
+		missions_progress = {}
+		missions_claimed = {}
+		missions_bonus = false
+
+
+func missions_today() -> Array:
+	return Missions.of_day(today())
+
+
+## Something the missions count happened (see Missions for the kinds).
+func note_mission(kind: String, amount := 1) -> void:
+	_missions_roll()
+	missions_progress[kind] = int(missions_progress.get(kind, 0)) + amount
+	save()
+
+
+func mission_progress(i: int) -> int:
+	_missions_roll()
+	var m: Dictionary = missions_today()[i]
+	return mini(int(missions_progress.get(m["kind"], 0)), int(m["goal"]))
+
+
+## "open", "ready" (done, not claimed) or "claimed".
+func mission_state(i: int) -> String:
+	_missions_roll()
+	var m: Dictionary = missions_today()[i]
+	if missions_claimed.has(m["id"]):
+		return "claimed"
+	return "ready" if Missions.done(m, missions_progress) else "open"
+
+
+## Pays a finished mission once, online. Returns the coins (0 = nothing paid).
+func claim_mission(i: int) -> int:
+	if mission_state(i) != "ready" or not online:
+		return 0
+	var m: Dictionary = missions_today()[i]
+	missions_claimed[m["id"]] = true
+	earn(int(m["coins"]))
+	save()
+	return int(m["coins"])
+
+
+func missions_all_claimed() -> bool:
+	for i in Missions.PER_DAY:
+		if mission_state(i) != "claimed":
+			return false
+	return true
+
+
+## The bonus once all three are claimed, online. Returns the coins (0 = nothing paid).
+func claim_missions_bonus() -> int:
+	_missions_roll()
+	if missions_bonus or not missions_all_claimed() or not online:
+		return 0
+	missions_bonus = true
+	earn(Missions.BONUS_COINS)
+	hints += Missions.BONUS_HINTS
+	save()
+	return Missions.BONUS_COINS
+
+
+## Something to collect on the missions page (for the badge).
+func missions_waiting() -> bool:
+	for i in Missions.PER_DAY:
+		if mission_state(i) == "ready":
+			return true
+	return missions_all_claimed() and not missions_bonus
+
+
 func star_chests_ready() -> int:
 	return StarChests.ready(total_stars(), star_chests_claimed)
 
@@ -263,6 +342,7 @@ func add_bonus_word(word: String) -> bool:
 		return false
 	word_book[word] = today()
 	earn(Economy.BONUS_WORD_COINS)
+	note_mission("bonus_word")
 	save()
 	return true
 
@@ -451,7 +531,7 @@ func save() -> void:
 		return
 	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stars": stars, "coins": coins, "hints": hints,
 		"daily_day": daily_day, "daily_moves": daily_moves, "daily_stars": daily_stars, "daily_streak": daily_streak,
-		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "word_book": word_book,
+		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "missions_day": missions_day, "missions_progress": missions_progress, "missions_claimed": missions_claimed, "missions_bonus": missions_bonus, "word_book": word_book,
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
@@ -490,6 +570,10 @@ func load_save() -> void:
 	gift_videos = maxi(0, int(d.get("gift_videos", 0)))
 	chest_at = maxi(0, int(d.get("chest_at", 0)))
 	star_chests_claimed = maxi(0, int(d.get("star_chests_claimed", 0)))
+	missions_day = int(d.get("missions_day", -1))
+	missions_progress = _dict(d, "missions_progress")
+	missions_claimed = _dict(d, "missions_claimed")
+	missions_bonus = bool(d.get("missions_bonus", false))
 	word_book = _dict(d, "word_book")
 	tapestries_claimed = maxi(0, int(d.get("tapestries_claimed", 0)))
 	launches = maxi(0, int(d.get("launches", 0)))
