@@ -1,0 +1,47 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Purlword"
+config/description="Slide the columns until every row is a word."
+config/version="1.0.0"
+run/main_scene="res://scenes/main.tscn"
+config/quit_on_go_back=false
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/icons/icon_512.png"
+boot_splash/bg_color=Color(0.984, 0.945, 0.871, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Game="*res://src/autoload/game.gd"
+Sfx="*res://src/autoload/sfx.gd"
+Music="*res://src/autoload/music.gd"
+Reminders="*res://src/autoload/reminders.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/loom_reminders/plugin.cfg")
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.984, 0.945, 0.871, 1)

@@ -1,0 +1,16 @@
+# Godot
+.godot/
+build/
+*.apk
+*.aab
+*.tmp
+# never commit signing material or production ad ids
+*.jks
+*.keystore
+release-signing.properties
+admob_ids.cfg
+android/build/
+google-services.json
+android-plugin/build/
+android-plugin/.gradle/
+android-plugin/local.properties

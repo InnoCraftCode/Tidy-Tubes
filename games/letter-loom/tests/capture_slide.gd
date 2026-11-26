@@ -1,0 +1,46 @@
+extends SceneTree
+## Captures a page sliding in from the home screen and sliding out on back (needs a window).
+##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_slide.gd -- <out_dir>
+
+var out := "user://captures"
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+	print("Captured ", name)
+
+
+func _run() -> void:
+	root.size = Vector2i(720, 1280)
+	var game = root.get_node("Game")
+	game.save_enabled = false
+	game.sound_on = false
+	game.music_on = false
+	game.unlocked = 12
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await _frames(200)
+	main.show_home()
+	await _frames(90)
+	main.show_settings()
+	await _frames(7)
+	await _shot("slide-in")
+	await _frames(40)
+	main.show_home()
+	await _frames(7)
+	await _shot("slide-back")
+	quit()

@@ -1,0 +1,175 @@
+extends SceneTree
+## Google Play kit for Purlword (needs a window, NOT --headless): 8 captioned phone screenshots
+## (1080 x 1920, no alpha) from the real screens. The feature graphic and the 512 icon are made
+## by tests/make_icon.gd.
+##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_store.gd -- <kit folder>
+## Writes <kit>/screenshots/phone/01-...png .. 08-...png.
+## Captions live in CAPTIONS (keep them in sync with listing.json "captions").
+
+const CAPTIONS := [
+	["01-slide", "Slide the columns.\nMake every row a word."],
+	["02-light", "One slide can light\nup a whole row"],
+	["03-stars", "Solve it in the fewest\nmoves for three stars"],
+	["04-daily", "A new daily puzzle,\nthe same for everyone"],
+	["05-map", "Thousands of levels\non a cozy sewing map"],
+	["06-tapestry", "Every star stitches\nyour tapestry"],
+	["07-words", "Learn what every\nword means"],
+	["08-style", "Dress up Purl\nand your board"],
+]
+
+var main: Control
+var out := "user://store"
+var L                            ## the Look script, loaded once the autoloads exist
+var shots := {}                  ## name -> Image (720 x 1280 game frame)
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	DirAccess.make_dir_recursive_absolute(out.path_join("screenshots/phone"))
+	DirAccess.make_dir_recursive_absolute(out.path_join("graphics"))
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _grab(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	shots[name] = root.get_texture().get_image()
+	print("Grabbed ", name)
+
+
+func _run() -> void:
+	L = load("res://src/ui/look.gd")
+	root.size = Vector2i(720, 1280)
+	var game = root.get_node("Game")
+	game.save_enabled = false
+	game.sound_on = false
+	game.music_on = false
+	game.ads = AdProvider.new() # store shots never show a test ad or banner
+	game.unlocked = 73
+	game.coins = 480
+	game.hints = 3
+	for n in range(1, 73):
+		game.stars[str(n)] = 3 if n % 4 != 0 else 2
+	var today: int = game.today()
+	for i in [1, 2, 3, 5, 6, 7, 9, 10, 12]:
+		game.daily_days[str(today - i)] = 2 + i % 2
+	game.daily_day = today - 1
+	game.daily_streak = 6
+	for w in ["CUT", "SON", "MANGO", "OCEAN", "TULIP", "BRAVE", "QUILT", "HONEY", "WREN", "MAPLE", "OTTER", "PEACH", "CLOUD", "RIVER", "SPOON"]:
+		game.word_book[w] = today
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await _frames(40)
+	main.show_home()
+	await _frames(40)
+	await _grab("01-slide")
+	# a level mid-solve: one row already lit, a column being dragged
+	# a level where, one move from the end, some rows already read words
+	var pick := 62
+	for n in range(40, 200):
+		var st := PuzzleGen.level(n, game.words)
+		while LoomSolver.par(st, game.words) > 1:
+			var hn: Array = LoomSolver.hint(st, game.words)
+			st = st.shifted(hn[0], hn[1])
+		if st.lit_rows(game.words).count(true) >= 2:
+			pick = n
+			break
+	main.play_level(pick)
+	await _frames(30)
+	var s = main.current
+	# every move but the last: most rows already read words, the last column is on its way
+	while LoomSolver.par(s.state, game.words) > 1:
+		var step: Array = LoomSolver.hint(s.state, game.words)
+		s._apply(s.state.shifted(step[0], step[1]))
+		s.moves += 1
+	var h: Array = LoomSolver.hint(s.state, game.words)
+	s.drag_col = h[0]
+	s.drag_px = 0.45 * s._cell() * (1.0 if s._signed(h[1]) > 0 else -1.0)
+	await _frames(10)
+	await _grab("02-light")
+	s.drag_col = -1
+	while not s.won:
+		var hh: Array = LoomSolver.hint(s.state, game.words)
+		s.moves += 1
+		s._apply(s.state.shifted(hh[0], hh[1]))
+		await _frames(2)
+	await _frames(80)
+	await _grab("03-stars")
+	main.play_daily()
+	await _frames(30)
+	await _grab("04-daily")
+	main.show_levels()
+	await _frames(30)
+	await _grab("05-map")
+	game.stars["999"] = 30 # the second tapestry half woven
+	main.show_tapestry()
+	await _frames(240)
+	await _grab("06-tapestry")
+	main.show_words()
+	await _frames(30)
+	main.current._define("QUILT")
+	await _frames(30)
+	await _grab("07-words")
+	game.coins = 900
+	main.show_style()
+	await _frames(30)
+	main.current._buy(3)
+	await _frames(12)
+	await _grab("08-style")
+	for c in CAPTIONS:
+		await _compose(c[0], c[1])
+	# The feature graphic and the 512 icon come from tests/make_icon.gd (one brand source).
+	quit()
+
+
+## Caption on a honey band, the real screen below in a rounded frame, 1080 x 1920, RGB.
+func _compose(name: String, caption: String) -> void:
+	var tex := ImageTexture.create_from_image(shots[name])
+	await _render(Vector2i(1080, 1920), func(ci: Control):
+		ci.draw_rect(Rect2(0, 0, 1080, 1920), L.PAPER)
+		ci.draw_rect(Rect2(0, 0, 1080, 1920), Color(L.HONEY, 0.18))
+		var band := StyleBoxFlat.new()
+		band.bg_color = L.TEAL
+		band.corner_radius_bottom_left = 60
+		band.corner_radius_bottom_right = 60
+		ci.draw_style_box(band, Rect2(0, 0, 1080, 400))
+		var lines := caption.split("\n")
+		for i in lines.size():
+			ci.draw_string(L.bold(), Vector2(0, 170 + i * 104), lines[i], HORIZONTAL_ALIGNMENT_CENTER, 1080, 86, Color.WHITE)
+		var frame := Rect2(150, 450, 780, 1386.7) # 720 x 1280 scaled by 1.083
+		var shadow := StyleBoxFlat.new()
+		shadow.bg_color = Color(L.WOOD_DARK, 0.25)
+		shadow.set_corner_radius_all(48)
+		ci.draw_style_box(shadow, frame.grow(10).grow_side(SIDE_BOTTOM, 10))
+		var rim := StyleBoxFlat.new()
+		rim.bg_color = L.INK
+		rim.set_corner_radius_all(44)
+		ci.draw_style_box(rim, frame.grow(12))
+		ci.draw_texture_rect(tex, frame, false),
+		out.path_join("screenshots/phone/%s.png" % name))
+
+
+func _render(px: Vector2i, paint: Callable, path: String) -> void:
+	var vp := SubViewport.new()
+	vp.size = px
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var canvas := Control.new()
+	canvas.size = Vector2(px)
+	canvas.draw.connect(func(): paint.call(canvas))
+	vp.add_child(canvas)
+	root.add_child(vp)
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8) # Play: no alpha channel
+	img.save_png(path)
+	vp.queue_free()
+	print("Wrote ", path)

@@ -1,0 +1,151 @@
+{
+  "appName": "Purlword",
+  "packageId": "com.ben.laama.purlword",
+  "versionName": "1.0.0",
+  "versionCode": 11,
+  "category": "Jeux > Mots (Word)",
+  "tags": [
+    "Mots",
+    "Puzzle",
+    "Réflexion",
+    "Hors ligne",
+    "Solo"
+  ],
+  "contactEmail": "benlamschille@gmail.com",
+  "website": "https://innocraftcode.github.io/purlword/ (à créer : dépôt GitHub InnoCraftCode/purlword, GitHub Pages ; app-ads.txt à la racine une fois l'appli AdMob créée)",
+  "privacyPolicyUrl": "https://innocraftcode.github.io/purlword/privacy-policy/ (à publier : source play-store/purlword/privacy-policy/index.html, à pousser sur GitHub Pages AVANT de saisir l'URL)",
+  "termsOfUseUrl": "",
+  "containsAds": "Oui. AdMob (GMA Next-Gen SDK 1.6.0 + UMP 4.0.0) via le plugin PurlwordAds : vidéos récompensées toujours facultatives (indice, pièces x2, puzzle passé, garder la série), interstitiels espacés (après une victoire sur deux dès le niveau 6, après le puzzle du jour, après un achat dans la boutique de styles, à la fermeture d'une carte d'offre ; jamais à moins de 60 s d'une autre pub plein écran), bannière en bas de l'écran de jeu dès le niveau 4, pub à l'ouverture (jamais au premier lancement, seulement après le niveau 10, au plus une fois toutes les 4 h). Sans le fichier admob_ids.cfg (identifiants de production), une version release n'affiche AUCUNE pub.",
+  "inAppPurchases": "Aucun. Les pièces se gagnent en jouant ; aucune facturation Google Play.",
+  "contentRating": "Questionnaire IARC à remplir dans la Play Console : voir app-content-answers.md. Aucun contenu violent, sexuel ou effrayant ; mots grossiers exclus du dictionnaire (data/words/blocked.txt) ; publicités présentes.",
+  "targetAudience": "« 13 ans et plus » (13-15, 16-17, 18+). Public visé : adultes 35+ aux USA et au Royaume-Uni. Ne pas cocher « peut attirer involontairement les enfants ».",
+  "dataSafety": "Voir data-safety-answers.md. Progression uniquement sur l'appareil (user://save.json), aucun serveur, aucun compte, pas de Firebase ni de Play Games. Données collectées : celles du SDK AdMob uniquement.",
+  "screenshotCaptions": "Légendes incrustées dans les captures (tests/capture_store.gd du jeu) ; anglais seulement, le jeu est en anglais.",
+  "screenshots": [
+    {
+      "file": "01-slide.png",
+      "caption": "Slide the columns. Make every row a word.",
+      "alt": "The Purlword home screen: letter tiles reading SLIP, PURL and WORD under the title, Purl the teal yarn ball beside them, the star and coin counters and buttons for Play, Daily puzzle, Map, Past puzzles, Tapestry, Word book and Style shop."
+    },
+    {
+      "file": "02-light.png",
+      "caption": "One slide can light up a whole row",
+      "alt": "A four by five board of white letter tiles on a wooden loom: the rows HUMID and WIND have turned honey gold, the last column is being slid into place and the word Double! pops over the board."
+    },
+    {
+      "file": "03-stars.png",
+      "caption": "Solve it in the fewest moves for three stars",
+      "alt": "A solved board where every row is a gold word, with a white card below saying Every row is a word!, three stars landing and buttons for the next level."
+    },
+    {
+      "file": "04-daily.png",
+      "caption": "A new daily puzzle, the same for everyone",
+      "alt": "The daily puzzle: a five by five board of letter tiles, the move counter and par at the top, Purl sitting on the loom and the Home, Undo, Hint and Restart buttons."
+    },
+    {
+      "file": "05-map.png",
+      "caption": "Thousands of levels on a cozy sewing map",
+      "alt": "The level map: a golden thread winds up a cream table between numbered round tiles with stars, a Chapter banner, a Kitchen theme tag, spools, yarn balls and needles, with Purl waiting on the current level."
+    },
+    {
+      "file": "06-tapestry.png",
+      "caption": "Every star stitches your tapestry",
+      "alt": "The tapestry screen: an eight by eight cross-stitch picture of a red heart on a wooden frame, a full progress bar and a gold Collect button for coins and hints."
+    },
+    {
+      "file": "07-words.png",
+      "caption": "Learn what every word means",
+      "alt": "The word book with bonus words as cream buttons, and a card open on QUILT explaining it is bedding made of two layers of cloth filled with stuffing and stitched together."
+    },
+    {
+      "file": "08-style.png",
+      "caption": "Dress up Purl and your board",
+      "alt": "The style shop: a live preview with the words SHINY and STYLE and a lavender Purl, tabs for Purl, Tiles and Background, and colour cards with their prices in coins and sparkles around a new purchase."
+    }
+  ],
+  "languages": [
+    {
+      "code": "en-US",
+      "name": "English (United States)",
+      "title": "Purlword: Daily Word Puzzle",
+      "shortDescription": "Slide the columns until every row is a word. A cozy daily word puzzle.",
+      "fullDescription": [
+        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down. Slide the columns until every row reads a word, and the whole board lights up in honey gold.",
+        "",
+        "HOW TO PLAY",
+        "• Drag a column up or down. Letters that leave the bottom come back at the top.",
+        "• A row turns gold the moment it reads a word.",
+        "• Make every row a word to win. Do it in the fewest moves for three stars.",
+        "• Any real word counts, not only the one we had in mind, and finding one nobody planned earns a bonus.",
+        "",
+        "WHY YOU'LL LOVE IT",
+        "• A new daily puzzle, the same for everyone, with a spoiler-free result to share.",
+        "• Thousands of levels on a cozy sewing map, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
+        "• Every star you earn adds a stitch to your tapestry. Finish a picture and start the next one.",
+        "• A word book of every bonus word you find, with a short definition for each.",
+        "• Undo, hints, and Purl, a cheerful yarn ball, to help when you are stuck.",
+        "• Past puzzles from the last four weeks, and a streak you can protect.",
+        "• Dress up Purl, your tiles and the background in the style shop.",
+        "• Gentle sounds and music, large letters and high contrast options, calm animations.",
+        "• No timer, no pressure, no account. Plays offline; rewards are collected when you are back online.",
+        "",
+        "Free to play. Contains ads: rewarded videos are always your choice; short ads may appear between levels and a small banner sits under the board and on some menu pages.",
+        "",
+        "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
+      ],
+      "releaseNotes": "Version 1.0.0\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.",
+      "captions": [
+        "Slide the columns. Make every row a word.",
+        "One slide can light up a whole row",
+        "Solve it in the fewest moves for three stars",
+        "A new daily puzzle, the same for everyone",
+        "Thousands of levels on a cozy sewing map",
+        "Every star stitches your tapestry",
+        "Learn what every word means",
+        "Dress up Purl and your board"
+      ]
+    },
+    {
+      "code": "en-GB",
+      "name": "English (United Kingdom)",
+      "title": "Purlword: Daily Word Puzzle",
+      "shortDescription": "Slide the columns until every row is a word. A cosy daily word puzzle.",
+      "fullDescription": [
+        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down. Slide the columns until every row reads a word, and the whole board lights up in honey gold.",
+        "",
+        "HOW TO PLAY",
+        "• Drag a column up or down. Letters that leave the bottom come back at the top.",
+        "• A row turns gold the moment it reads a word.",
+        "• Make every row a word to win. Do it in the fewest moves for three stars.",
+        "• Any real word counts, British or American spelling, and finding one nobody planned earns a bonus.",
+        "",
+        "WHY YOU'LL LOVE IT",
+        "• A new daily puzzle, the same for everyone, with a spoiler-free result to share.",
+        "• Thousands of levels on a cosy sewing map, with themed boards (animals, kitchen, garden, travel, weather, music) and new twists as you go.",
+        "• Every star you earn adds a stitch to your tapestry. Finish a picture and start the next one.",
+        "• A word book of every bonus word you find, with a short definition for each.",
+        "• Undo, hints, and Purl, a cheerful ball of yarn, to help when you are stuck.",
+        "• Past puzzles from the last four weeks, and a streak you can protect.",
+        "• Dress up Purl, your tiles and the background in the style shop.",
+        "• Gentle sounds and music, large letters and high contrast options, calm animations.",
+        "• No timer, no pressure, no account. Plays offline; rewards are collected when you are back online.",
+        "",
+        "Free to play. Contains ads: rewarded videos are always your choice; short ads may appear between levels and a small banner sits under the board and on some menu pages.",
+        "",
+        "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
+      ],
+      "releaseNotes": "Version 1.0.0\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.",
+      "captions": [
+        "Slide the columns. Make every row a word.",
+        "One slide can light up a whole row",
+        "Solve it in the fewest moves for three stars",
+        "A new daily puzzle, the same for everyone",
+        "Thousands of levels on a cosy sewing map",
+        "Every star stitches your tapestry",
+        "Learn what every word means",
+        "Dress up Purl and your board"
+      ]
+    }
+  ],
+  "screenshotSets": "phone (en-US et en-GB utilisent les mêmes captures)"
+}

@@ -1,0 +1,12 @@
+﻿<en-US>
+Version 1.0.0
+• Welcome to Purlword! Slide the columns until every row is a word.
+• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.
+• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.
+</en-US>
+<en-GB>
+Version 1.0.0
+• Welcome to Purlword! Slide the columns until every row is a word.
+• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.
+• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.
+</en-GB>

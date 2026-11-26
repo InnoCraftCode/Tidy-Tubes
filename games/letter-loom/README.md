@@ -1,0 +1,118 @@
+# Purlword (folder letter-loom, working title Letter Loom)
+
+Word puzzle for the US/UK market: slide columns of letters until every row is a word.
+Godot 4.7.2 project, version 0.5.0 (polish pass: premium buttons, transitions, effects, style shop): **complete offline game** (campaign with themed boards and tied columns, daily puzzle
+with past puzzles and streak saving, tapestry, word book with definitions, undo, hints, coins, sounds,
+music, daily reminder, accessibility settings); real ads and the online services are not wired yet.
+Design and roadmap, including the online plan: [docs/01-game-design-document.md](docs/01-game-design-document.md).
+Separate game: do not mix code or art with Knotlight or Tidy Tubes (only techniques are reused).
+
+| Path | What |
+|---|---|
+| `src/logic/` | Rules without any Node: `LoomState` (board), `LoomSolver` (par, hints), `PuzzleGen` (levels and daily from a number), `SeedRng` (frozen generator), `WordList`, `Scoring` |
+| `src/logic/economy.gd`, `ad_pacing.gd` | Coins and hint prices; when an interstitial may show |
+| `src/ads/` | `AdProvider` interface (base = no ads) and the labelled fake `DebugAdProvider` |
+| `src/autoload/` | `Game` (word list, progress, wallet, settings, ads, atomic JSON save), `Sfx` (soft procedural sounds) |
+| `src/logic/tapestry.gd`, `reminder_plan.gd` | Tapestry pictures and stitch order; when the daily reminder fires |
+| `src/logic/styles.gd` | Style shop catalogue (Purl colours, tiles, backgrounds). Ids are saved: never rename |
+| `src/ui/button_art.gd` | Gradient buttons with a depth edge, painted once into 9-slice textures |
+| `src/ui/` | `main.gd` (screen switch with cross-fades, shared animated backdrop, press feel on every Button), `splash_screen.gd` (opening), `style_screen.gd` (shop), `home_screen.gd`, `levels_screen.gd`, `loom_screen.gd` (the puzzle), `archive_screen.gd` (past puzzles), `tapestry_screen.gd`, `words_screen.gd`, `dialog.gd`, `look.gd` (colours, fonts, tiles, tapestry, coin, Purl) |
+| `src/autoload/reminders.gd` | `Reminders`: talks to the LoomReminders Android plugin (no-op on desktop) |
+| `android-plugin/` | Java source of LoomReminders (`.\gradlew.bat assembleRelease assembleDebug`, copy the aars to `addons/loom_reminders/bin/`) |
+| `android/build/` | Godot Android build template (git-ignored). Hand edit: `screen.portrait` optional in `src/main/AndroidManifest.xml`, re-add after reinstalling the template |
+| `data/words/` | `words<N>.txt` design words (**append only**: their order is part of every level), `accept<N>.txt` accepted words, `blocked.txt`, `NOTICE.txt` (sources) |
+| `tools/` | `build_accept_lists.gd` (accept lists from ENABLE), `build_definitions.gd` (definitions from WordNet), `make_music.gd` (music loop) |
+| `tests/run_tests.gd` | Headless tests: words, rules, solver, 150 generated levels, themes, tapestry, share grid, reminders, progress (5434 checks) |
+| `tests/smoke_screens.gd` | Plays levels, hints, wins, dialogs headless. Run it with a time limit: a script error never quits Godot |
+| `tests/capture_screens.gd` | Renders 15 screens to PNG (needs a window) |
+| `tests/make_icon.gd` | Renders the icon and Android launcher layers into `assets/icons/` |
+
+```powershell
+$g = "$env:LOCALAPPDATA\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe"
+& $g --headless --path . --import                                   # after adding a class_name script
+& $g --headless --path . --script res://tests/run_tests.gd          # tests
+& $g --path . --script res://tests/capture_screens.gd -- C:\temp\loom   # screenshots
+& $g --path .                                                       # play on the desktop
+& $g --headless --path . --export-debug "Android Debug" build\letter-loom-debug.apk   # first time: add --install-android-build-template
+adb wait-for-device; adb install -r build\letter-loom-debug.apk      # Godot's export restarts adb
+```
+
+The interface is fixed left-to-right in `main.gd`: on a right-to-left phone Godot mirrored the tool bar
+off screen (seen on the emulator, 2026-11-24). Revisit when the game is translated.
+
+## Purlword 1.0.0 (2026-11-25)
+
+The game was renamed **Purlword** ("Letter Loom" is taken on the stores). Folder, internal plugin
+names (LoomReminders, com.ben.laama.letterloom.* Java packages) keep the working title on purpose.
+Package id: **com.ben.laama.purlword** (final once uploaded).
+
+- **Map** (`src/ui/map_screen.gd` + `src/ui/map_world.gd`, rules in `src/logic/map_scenery.gd`): a journey,
+  pages of 60 levels = one day (sunrise to night in the sky band, tint over the land), chapters of 10 =
+  six landscapes (gardens + fountain, woods, lake + river + bridge, village, windmill farm, shore +
+  lighthouse), props from the page seed, birds, clouds with parallax, butterflies, ducks, smoke, night
+  lights and fireflies; a glide up to the level to play on opening. Review: `tests/capture_map.gd`.
+- **Home = the map** (2026-11-26): `home_screen.gd` embeds a `MapScreen` (`embedded = true`: taller sky
+  band, page can scroll 220 below level 1, no Home button) and draws over it the star/coin pills, the
+  gear, then a bottom bar with Play + Daily and Past / Tapestry / Words / Shop. `main.show_levels()`
+  now opens the home. Review: `tests/capture_home.gd`.
+- **Full style shop** (2026-11-26, owner: "fill the store with skins and animations, maps too, hard to get"):
+  five tabs (Purl, Effects, Tiles, Board, Map) over a scrolling, clipped card grid. 15 Purls (patterns
+  polka, stripes, rainbow, gold glint, galaxy), 8 effects drawn around Purl everywhere (`Look.purl_fx`:
+  sparkles, hearts, bubbles, petals, shooting stars, golden aura, comet trail), 10 tiles, 8 boards, 5 map
+  themes (Spring, Autumn, Winter, Candy land, Twilight: ground + leaves + hills + weather, `MapWorld._g`,
+  `_weather`; a new theme re-records the chunks). Rare items cost 2000-6000 coins and wait for a level
+  (`Styles.level_of`, tested). Offline, the side offers say "Connect" (as in Tidy Tubes).
+- **More ad revenue, within the rules** (2026-11-26, `src/logic/gifts.gd`, tested): home side offers on
+  the left of the map: free coins (+25 per rewarded video) and a gift chest free every 3 h (online; a
+  video doubles it or opens it early), 6 opt-in videos a day at most; the anchored banner also on
+  Past puzzles, Word book and Tapestry (`Game.want_banner` / `release_banner` keep it shown while any
+  screen wants it). Interstitial rules unchanged (every 2nd win from level 6, 60 s apart).
+- **One continuous road** (2026-11-26, no page buttons): level n at content height
+  MARGIN_BOTTOM + (n - 1) x STEP; every 60 levels is a day (dawn to night, "Day N" for the level in
+  the middle of the screen), every 10 a chapter (`MapWorld.biome_c`). The road runs to the end of
+  the current day. `MapWorld` makes days lazily (`_day(p)`, same seeds) and chunks around the screen
+  (dropped 6 screens away); `world.reset()` when the size or the road length changes. A
+  "Level N ^/v" pill glides back to the level to play. Review: `tests/capture_map.gd` (day 1 into day 2).
+- **Pages slide** like a native app (`main._slide`): from the home screen a page comes in from the
+  right over the home (which drifts left and dims), back slides it out; the home screen is parked,
+  not rebuilt (`main.parked`, `HomeScreen.refresh()`). Puzzles and the splash keep the cross-fade.
+- **Settings page** (`settings_screen.gd`): grouped cards, sliding switches, Credits / Privacy rows
+  with a chevron, the version; the gear opens it (`main.show_settings()`).
+- **Modern navigation** (2026-11-26, owner: "the bottom menu is very classic"): floating Play pill, then a
+  floating rounded tab bar of bare icons (`IconButton` skin `flat`: Past, Tapestry, Words, Shop) with a
+  raised gold Daily button in its centre (glow while today is not played, streak tag). Every inner
+  page (Past, Tapestry, Words, Shop) has a round back arrow at the top left (`Look.icon("back")`)
+  instead of a big Home button at the bottom; their content uses the freed space.
+- **Star gates** (2026-11-26, `src/logic/star_gates.gd`, tested): chapter c (10 levels, 0-based)
+  opens with c x 18 stars in total (1.8 per level, 2 a level always passes), or for good with a
+  rewarded video or 120 coins (`Game.gates_opened`, saved). A chapter the player already won a level
+  in stays open (old saves). Map: rope + padlock over the chapter's first level and "★ have / need"
+  on its banner; Play becomes "Unlock - N stars"; map tap, Play and Next level open the gate
+  dialog (`main.offer_gate`). Review: `tests/capture_gate.gd`.
+- **Map performance** (2026-11-26, "pretty but heavy"): the still scenery (ground, grass, road,
+  bridge, trees, houses, set pieces) is recorded once per screen-high chunk into Node2D chunks
+  behind the MapScreen (`MapWorld` mode `STATIC`, `show_behind_parent`) and only moved on scroll;
+  each frame redraws only what moves (mode `LIVE`: butterflies, fountain, ducks, sails, smoke, sea,
+  river, clouds, birds, glows, sky). Tree sway was dropped. Desktop draw time 4.6 -> 1.4 ms idle,
+  6.4 -> 1.4 ms scrolling (`tests/bench_map.gd`). The splash builds the home behind itself
+  (`main.prepare_home()`) and shows a 0-100 % loading bar until every chunk is recorded
+  (`tests/capture_splash.gd`; 8 s cap).
+- **Music**: two loops (`morning_loom` menus, `puzzle_steps` levels) cross-faded by `Music.play()`.
+- **Ads** (owner's choice: every format): `PurlwordAds` Android plugin (`android-plugin/`, GMA Next-Gen
+  1.6.0 + UMP 4.0.0, API checked with javap): rewarded, interstitial, anchored adaptive banner, app open.
+  Rules in `src/logic/ad_pacing.gd` (tested). Release builds need `admob_ids.cfg` (git-ignored):
+  `[admob] app_id, rewarded, interstitial, banner, app_open`. Without it: **no ads at all**.
+- **Reminders**: 1 min after leaving, then every 3 h, never 00:30-06:30 (`src/logic/reminder_plan.gd`).
+- **Store kit**: `play-store/purlword/` (listing.json en-US/en-GB, 8 captioned screenshots from`n  `tests/capture_store.gd`, icon + feature graphic from `tests/make_icon.gd` (plum brand, 2026-11-26), data safety, app content, privacy policy page,
+  release notes, Word listing). Validate: `tools/store/validate-store-assets.ps1 -Game letter-loom -KitDir play-store\purlword`.
+- **Release**: upload key `purlword-upload.jks` (alias upload, RSA 4096, PKCS12, SHA-256
+  F9:82:22:F8:73:35:DD:8F:20:2C:25:80:A9:A0:21:89:EE:1D:1F:70:7A:62:88:E2:7E:DB:65:59:99:6C:71:D2),
+  password only in the git-ignored `release-signing.properties`. **Back both files up**: losing them
+  blocks every update. Export with the `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables (see Knotlight's
+  release plan), preset "Android Release" -> `build/purlword-release.aab`. versionCode bumps every build
+  (1.0.0 = 10 with the plum icon; 9 had the cream icon; 8: 6 had the map opening on the wrong levels, 7 the old flat look; neither uploaded).
+
+Credits to show before release: WordNet licence (`data/words/WORDNET-LICENSE.txt`), fonts (OFL).
+
+Not done yet (see the roadmap in the design document): real AdMob plugin and consent, name availability check, release preset and upload
+key, store kit, Play Games leaderboards, Firebase.

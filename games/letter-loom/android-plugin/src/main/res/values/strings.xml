@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loom_reminder_channel">Daily puzzle</string>
+    <string name="loom_reminder_channel_desc">One reminder a day when a new puzzle is ready</string>
+</resources>
