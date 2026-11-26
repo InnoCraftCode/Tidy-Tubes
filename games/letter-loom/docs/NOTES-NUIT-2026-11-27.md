@@ -1,18 +1,43 @@
 # Notes de nuit — Purlword (27/11/2026)
 
+## ☕ Pour démarrer avec ton café (2 minutes)
+
+**Aucune question bloquante.** Rien d'irréversible n'a été fait, rien n'a été envoyé sur Play.
+
+**Fini cette nuit** (branche `purlword/night-2026-11-27`, 7 commits, tous les tests verts) :
+1. Tout Purlword mis en sécurité dans git (il n'était pas suivi du tout).
+2. Captures Play Store refaites pour le nouvel accueil-carte et la boutique (validation PASS).
+3. **Coffres d'étoiles** : un coffre tous les 50 étoiles (pièces + indice).
+4. **Missions du jour** : 3 missions par jour + coffre bonus, sur une page dédiée.
+5. **Roue de la chance** : 1 tour gratuit par jour + 2 tours avec vidéo.
+6. **Nouvel AAB prêt** : `play-store/purlword/store-assets/purlword-1.0.0-versionCode12.aab`
+   (vrais IDs AdMob, signé, vérifié). Le 11 est rangé dans `superseded/`.
+
+**Cassé** : rien de connu. Tests : 5732 OK + parcours complet de tous les écrans OK.
+
+**Par où commencer** (dans cet ordre) :
+1. Ouvre le jeu sur l'émulateur ou ton téléphone et regarde l'accueil : 4 ronds à gauche
+   (pièces gratuites, coffre cadeau, coffre d'étoiles, missions) + la roue à droite. Dis-moi si
+   c'est trop chargé (je peux les regrouper dans un seul bouton « Offres »).
+2. Si ça te va : envoie `purlword-1.0.0-versionCode12.aab` sur Play (pas le 11).
+3. Côté AdMob : app-ads.txt + message de consentement RGPD (voir en bas).
+
+---
+
 Branche : `purlword/night-2026-11-27` (créée depuis `store/knotlight-play-kit`).
 Seuls `games/letter-loom/` et `play-store/purlword/` sont commités cette nuit. Les autres
 changements en cours dans le dépôt (Tidy Tubes 1.3.9…) ne sont pas touchés.
 
 ## Question pour toi
-_(aucune pour l'instant)_
+_(aucune)_
 
 ## Plan de la nuit
 1. Mettre le travail Purlword en sécurité dans git — FAIT (`356f0a0`).
-2. Refaire les captures Play Store (accueil-carte, boutique…) et valider le kit.
-3. Idées « de moi » (tu as dit « continue des idées de toi ») : coffres d'étoiles, missions
-   du jour, roue de la chance. Une par une, tests après chacune, un commit par idée.
-4. Résumé du matin.
+2. Refaire les captures Play Store et valider le kit — FAIT (`72c49da`).
+3. Idées « de moi » (tu avais dit « continue des idées de toi ») :
+   a. coffres d'étoiles — FAIT (`637b48f`) ; b. missions du jour — FAIT (`d858709`) ;
+   c. roue de la chance — FAIT (`ce8e7be`).
+4. AAB versionCode 12 + capture 05 à jour + README — FAIT (`6da8dcc`).
 
 ## Journal des décisions
 - **Branche dédiée** plutôt que de commiter sur `store/knotlight-play-kit` : cette branche
@@ -23,7 +48,7 @@ _(aucune pour l'instant)_
   plus) ; 05 = la carte vivante, légende changée en « Travel a living map, from dawn to night »
   (l'ancienne parlait d'une « sewing map ») ; 08 = la boutique avec le Purl Arc-en-ciel porté,
   Gold/Galaxy verrouillés. Textes alternatifs 01/05/08 réécrits dans `listing.json`, Word + CSV
-  régénérés. L'AAB versionCode 11 n'a pas besoin d'être refait (seul le script de capture a changé).
+  régénérés.
 - **Étape 3a — coffres d'étoiles** (`src/logic/star_chests.gd`, 7 tests) : un coffre tous les
   50 étoiles au total, 60 pièces puis +20 à chaque coffre (max 200) + 1 indice. Troisième rond
   à gauche de la carte, avec un anneau qui se remplit (« 44/50 ») et « Open! » quand il est prêt.
@@ -47,3 +72,19 @@ _(aucune pour l'instant)_
   « hors ligne » passe au centre (la droite est prise par la roue).
   *Pourquoi seulement 2 vidéos* : Tidy Tubes fait pareil, et AdMob n'aime pas les boucles de
   récompense sans fin.
+- **Étape 4 — AAB versionCode 12** (et pas un nouveau 11) : je ne sais pas si tu as déjà envoyé
+  le 11 hier soir ; Play refuse un versionCode réutilisé, donc 12 est sûr dans tous les cas.
+  Vérifié : ID d'app AdMob de production dans le manifeste, aucun ID de démo, `admob_ids.cfg`
+  dans le pack, `jar verified`. versionName reste 1.0.0 (première sortie). Capture 05 refaite
+  (on y voit les 5 offres), texte alternatif mis à jour.
+
+## Pas fait (et pourquoi)
+- **Événement de la semaine / collection / trophées** (idées 4-6) : gardés pour plus tard, pour
+  ne pas surcharger l'accueil avant d'avoir ton avis sur les 5 ronds actuels.
+- **Test sur vrai téléphone** : impossible la nuit (ton téléphone était « non autorisé » en USB).
+
+## Toujours à faire de ton côté
+- **app-ads.txt** sur ton site : `google.com, pub-7073496581095135, DIRECT, f08c47fec0942fa0`.
+- **AdMob → Confidentialité et messages** : créer le message RGPD pour Purlword.
+- Envoyer l'AAB **versionCode 12** sur Play quand tu es prêt (je ne publie jamais moi-même).
+- Fusionner la branche `purlword/night-2026-11-27` quand ça te va.
