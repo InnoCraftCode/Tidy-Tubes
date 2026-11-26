@@ -80,6 +80,13 @@ func _run() -> void:
 		game.free_videos_left(), game.chest_wait(), str(main.current.dialog != null)])
 	if main.current.dialog != null:
 		main.current.dialog.queue_free()
+	await _frames(2)
+	var hints_before: int = game.hints
+	main.current._star_chest()
+	await _frames(3)
+	print("Smoke: star chest ready before %d, claimed %d, hints %d -> %d" % [game.star_chests_ready() + game.star_chests_claimed, game.star_chests_claimed, hints_before, game.hints])
+	if main.current.dialog != null:
+		main.current.dialog.queue_free()
 	var won := 0
 	for n in [1, 2, 3, 4, 13, 20, 31, 61, 62, 81]:
 		main.play_level(n)

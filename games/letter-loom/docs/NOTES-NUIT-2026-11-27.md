@@ -24,3 +24,9 @@ _(aucune pour l'instant)_
   (l'ancienne parlait d'une « sewing map ») ; 08 = la boutique avec le Purl Arc-en-ciel porté,
   Gold/Galaxy verrouillés. Textes alternatifs 01/05/08 réécrits dans `listing.json`, Word + CSV
   régénérés. L'AAB versionCode 11 n'a pas besoin d'être refait (seul le script de capture a changé).
+- **Étape 3a — coffres d'étoiles** (`src/logic/star_chests.gd`, 7 tests) : un coffre tous les
+  50 étoiles au total, 60 pièces puis +20 à chaque coffre (max 200) + 1 indice. Troisième rond
+  à gauche de la carte, avec un anneau qui se remplit (« 44/50 ») et « Open! » quand il est prêt.
+  Hors ligne il attend (« Connect »), comme les autres récompenses gratuites.
+  *Pourquoi* : les portes d'étoiles poussent déjà à refaire les niveaux pour 3 étoiles ; le
+  coffre récompense ce même effort sans pub obligatoire. Pas de vidéo dessus (déjà 6/jour).

@@ -27,6 +27,7 @@ func _init() -> void:
 	_map_scenery_tests()
 	_star_gate_tests()
 	_gift_tests()
+	_star_chest_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -489,3 +490,22 @@ func _gift_tests() -> void:
 		all_ok = all_ok and Gifts.CHEST_COINS.has(Gifts.chest_coins(k * 7919))
 	check(all_ok, "gifts: chest coins come from the table")
 	check(Gifts.clock(7500) == "2h 05m" and Gifts.clock(840) == "14m" and Gifts.clock(45) == "45s", "gifts: clock text")
+
+
+func _star_chest_tests() -> void:
+	check(StarChests.ready(49, 0) == 0 and StarChests.ready(50, 0) == 1 and StarChests.ready(160, 1) == 2, "star chests: one every 50 stars")
+	check(StarChests.ready(40, 3) == 0, "star chests: never negative")
+	check(StarChests.missing(34) == 16 and StarChests.missing(100) == 50, "star chests: stars to the next one")
+	check(StarChests.coins(1) == 60 and StarChests.coins(2) == 80 and StarChests.coins(50) == StarChests.MAX_COINS, "star chests: growing, capped reward")
+	var g = load("res://src/autoload/game.gd").new()
+	g.save_enabled = false
+	for n in range(1, 21):
+		g.stars[str(n)] = 3 # 60 stars: one chest
+	g.online = false
+	check(g.claim_star_chest() == 0 and g.star_chests_claimed == 0, "star chests: offline, the chest waits")
+	g.online = true
+	var coins_before: int = g.coins
+	var hints_before: int = g.hints
+	check(g.claim_star_chest() == 60 and g.coins == coins_before + 60 and g.hints == hints_before + 1, "star chests: online, coins and a hint")
+	check(g.claim_star_chest() == 0 and g.star_chests_claimed == 1, "star chests: paid once")
+	g.free()

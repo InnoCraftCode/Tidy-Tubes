@@ -29,6 +29,7 @@ var bar := Rect2()               ## the floating tab bar
 var daily_c := Vector2.ZERO      ## centre of the raised Daily button
 var coins_button: IconButton     ## side offer: free coins for a video (capped a day)
 var chest_button: IconButton     ## side offer: the gift chest, free every 3 hours
+var stars_button: IconButton     ## side offer: the star chest, one every 50 stars
 
 
 func _ready() -> void:
@@ -77,6 +78,8 @@ func _ready() -> void:
 	add_child(coins_button)
 	chest_button = IconButton.make("", "", _chest, "flat")
 	add_child(chest_button)
+	stars_button = IconButton.make("", "", _star_chest, "flat")
+	add_child(stars_button)
 	settings_button = IconButton.make("gear", "", _settings, "plum")
 	add_child(settings_button)
 	shown_coins = Game.home_coins if Game.home_coins >= 0 else float(Game.coins)
@@ -199,6 +202,22 @@ func _chest() -> void:
 	_open_dialog("Gift chest", "A new chest opens in %s." % Gifts.clock(wait), options)
 
 
+## The star chest: opens with stars (one every 50), pays coins and a hint; waits for a connection.
+func _star_chest() -> void:
+	if dialog != null:
+		return
+	if Game.star_chests_ready() <= 0:
+		_note("Star chest", "Earn %d more stars to open the next star chest. Replay levels in fewer moves for three stars." % StarChests.missing(Game.total_stars()))
+	elif not Game.online:
+		_note("Your star chest is waiting", "Connect to the internet to open it.")
+	else:
+		var amount := Game.claim_star_chest()
+		Sfx.play("unlock")
+		Game.buzz(30)
+		_note("Star chest!", "+%d coins and +%d hint. The next one opens at %d stars." % [amount, StarChests.HINTS,
+			(Game.star_chests_claimed + 1) * StarChests.EVERY])
+
+
 func _note(title: String, text: String) -> void:
 	_open_dialog(title, text, [["OK", Callable(), false]])
 
@@ -258,6 +277,8 @@ func _layout() -> void:
 	coins_button.size = Vector2(96, 112)
 	chest_button.position = Vector2(14, side_y + 130.0)
 	chest_button.size = Vector2(96, 112)
+	stars_button.position = Vector2(14, side_y + 260.0)
+	stars_button.size = Vector2(96, 112)
 	settings_button.position = Vector2(size.x - 90, 18)
 	settings_button.size = Vector2(72, 72)
 	for b in buttons + [settings_button]:
@@ -325,7 +346,7 @@ func _process(delta: float) -> void:
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
 ## (a bouncing chest with "Open!" when ready, else its countdown).
 func _draw_offers(o: Control) -> void:
-	var items := [[coins_button, "coins"], [chest_button, "chest"]]
+	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"]]
 	for it in items:
 		var b: IconButton = it[0]
 		var kind: String = it[1]
@@ -333,19 +354,27 @@ func _draw_offers(o: Control) -> void:
 		if not b.visible:
 			continue
 		var c := b.position + Vector2(b.size.x / 2.0, 46.0)
-		var ready := kind == "coins" or Game.chest_wait() <= 0
+		var ready := kind == "coins" or (Game.chest_wait() <= 0 if kind == "chest" else Game.star_chests_ready() > 0)
 		var bob := 0.0 if Game.reduce_motion or not ready else absf(sin(t * 2.6 + (0.0 if kind == "coins" else 1.4))) * -6.0
 		c.y += bob
 		o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
 		o.draw_circle(c, 42.0, Color(Look.PLUM_DEEP, 0.92))
 		o.draw_circle(c, 36.0, Color("#FFF8EC"))
-		if kind == "coins":
+		if kind == "stars":
+			# a ring fills towards the next chest; the chest glows when one is ready
+			var frac := 1.0 if ready else float(Game.total_stars() % StarChests.EVERY) / StarChests.EVERY
+			o.draw_arc(c, 39.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 32, Look.HONEY_DEEP, 6.0, true)
+			Look.icon(o, "chest", c + Vector2(0, 4), 40.0, Color.WHITE)
+			Look.star(o, c + Vector2(0, -20), 11.0, Look.HONEY)
+		elif kind == "coins":
 			Look.coin(o, c + Vector2(-4, -2), 20)
 			o.draw_circle(c + Vector2(20, 18), 15.0, Look.TEAL)
 			Look.icon(o, "play", c + Vector2(21, 18), 16.0, Color.WHITE)
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
 		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else ("Open!" if ready else Gifts.clock(Game.chest_wait()))
+		if kind == "stars":
+			label = "Open!" if ready else "%d/%d" % [Game.total_stars() % StarChests.EVERY, StarChests.EVERY]
 		var offline := not Game.online and (kind == "coins" or ready)
 		if offline: # as in Tidy Tubes: the reward waits for a connection
 			label = "Connect"

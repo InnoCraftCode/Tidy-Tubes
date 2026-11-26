@@ -10,6 +10,7 @@ var unlocked := 1                ## highest campaign level that can be played
 var stars := {}                  ## "level" -> best stars (1-3)
 var gift_day := -1               ## day of the free-coin videos counted in gift_videos (saved)
 var gift_videos := 0
+var star_chests_claimed := 0     ## star chests opened (saved), see StarChests
 var chest_at := 0                ## Unix time the gift chest was last opened (saved)
 var _banner_owners := {}         ## screens that want the banner (shown while any does)
 var gates_opened := {}           ## "chapter" -> true: star gates opened with coins or a video
@@ -160,6 +161,23 @@ func open_chest(times: int) -> int:
 	var amount := Gifts.chest_coins(unix_now()) * maxi(1, times)
 	chest_at = unix_now()
 	earn(amount)
+	save()
+	return amount
+
+
+func star_chests_ready() -> int:
+	return StarChests.ready(total_stars(), star_chests_claimed)
+
+
+## Opens one star chest when one is ready and the game is online: pays coins and a hint at once.
+## Returns the coins (0 = nothing opened).
+func claim_star_chest() -> int:
+	if star_chests_ready() <= 0 or not online:
+		return 0
+	star_chests_claimed += 1
+	var amount := StarChests.coins(star_chests_claimed)
+	earn(amount)
+	hints += StarChests.HINTS
 	save()
 	return amount
 
@@ -433,7 +451,7 @@ func save() -> void:
 		return
 	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stars": stars, "coins": coins, "hints": hints,
 		"daily_day": daily_day, "daily_moves": daily_moves, "daily_stars": daily_stars, "daily_streak": daily_streak,
-		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "word_book": word_book,
+		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "word_book": word_book,
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
@@ -471,6 +489,7 @@ func load_save() -> void:
 	gift_day = int(d.get("gift_day", -1))
 	gift_videos = maxi(0, int(d.get("gift_videos", 0)))
 	chest_at = maxi(0, int(d.get("chest_at", 0)))
+	star_chests_claimed = maxi(0, int(d.get("star_chests_claimed", 0)))
 	word_book = _dict(d, "word_book")
 	tapestries_claimed = maxi(0, int(d.get("tapestries_claimed", 0)))
 	launches = maxi(0, int(d.get("launches", 0)))
