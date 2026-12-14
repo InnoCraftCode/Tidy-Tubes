@@ -1,8 +1,8 @@
 {
   "appName": "Purlword",
   "packageId": "com.ben.laama.purlword",
-  "versionName": "1.0.0",
-  "versionCode": 12,
+  "versionName": "1.0.4",
+  "versionCode": 18,
   "category": "Jeux > Mots (Word)",
   "tags": [
     "Mots",
@@ -13,13 +13,13 @@
   ],
   "contactEmail": "benlamschille@gmail.com",
   "website": "https://innocraftcode.github.io/purlword/ (à créer : dépôt GitHub InnoCraftCode/purlword, GitHub Pages ; app-ads.txt à la racine une fois l'appli AdMob créée)",
-  "privacyPolicyUrl": "https://innocraftcode.github.io/purlword/privacy-policy/ (à publier : source play-store/purlword/privacy-policy/index.html, à pousser sur GitHub Pages AVANT de saisir l'URL)",
+  "privacyPolicyUrl": "https://innocraftcode.github.io/purlword/privacy-policy/ (en ligne depuis le 2026-12-01, dépôt InnoCraftCode/purlword ; source play-store/purlword/privacy-policy/index.html ; lien aussi dans les réglages du jeu)",
   "termsOfUseUrl": "",
   "containsAds": "Oui. AdMob (GMA Next-Gen SDK 1.6.0 + UMP 4.0.0) via le plugin PurlwordAds : vidéos récompensées toujours facultatives (indice, pièces x2, puzzle passé, garder la série), interstitiels espacés (après une victoire sur deux dès le niveau 6, après le puzzle du jour, après un achat dans la boutique de styles, à la fermeture d'une carte d'offre ; jamais à moins de 60 s d'une autre pub plein écran), bannière en bas de l'écran de jeu dès le niveau 4, pub à l'ouverture (jamais au premier lancement, seulement après le niveau 10, au plus une fois toutes les 4 h). Sans le fichier admob_ids.cfg (identifiants de production), une version release n'affiche AUCUNE pub.",
   "inAppPurchases": "Aucun. Les pièces se gagnent en jouant ; aucune facturation Google Play.",
   "contentRating": "Questionnaire IARC à remplir dans la Play Console : voir app-content-answers.md. Aucun contenu violent, sexuel ou effrayant ; mots grossiers exclus du dictionnaire (data/words/blocked.txt) ; publicités présentes.",
   "targetAudience": "« 13 ans et plus » (13-15, 16-17, 18+). Public visé : adultes 35+ aux USA et au Royaume-Uni. Ne pas cocher « peut attirer involontairement les enfants ».",
-  "dataSafety": "Voir data-safety-answers.md. Progression uniquement sur l'appareil (user://save.json), aucun serveur, aucun compte, pas de Firebase ni de Play Games. Données collectées : celles du SDK AdMob uniquement.",
+  "dataSafety": "Voir data-safety-answers.md. Progression uniquement sur l'appareil (user://save.json), aucun serveur, aucun compte, pas de Play Games. Données collectées : SDK AdMob + Firebase Analytics et Crashlytics (depuis le versionCode 14, désactivables via Settings > Usage statistics).",
   "screenshotCaptions": "Légendes incrustées dans les captures (tests/capture_store.gd du jeu) ; anglais seulement, le jeu est en anglais.",
   "screenshots": [
     {
@@ -93,7 +93,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.0\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.",
+      "releaseNotes": "Version 1.0.4\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
       "captions": [
         "Slide the columns. Make every row a word.",
         "One slide can light up a whole row",
@@ -134,7 +134,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.0\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.",
+      "releaseNotes": "Version 1.0.4\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
       "captions": [
         "Slide the columns. Make every row a word.",
         "One slide can light up a whole row",

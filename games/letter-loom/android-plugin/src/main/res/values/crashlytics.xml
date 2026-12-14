@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Crashlytics Gradle plugin normally generates this id; the Godot gradle build has no such
+     plugin, and without the resource Crashlytics switches itself off ("build ID is missing").
+     No ProGuard mapping is uploaded, so the value only needs to exist. Same as Knotlight. -->
+<resources>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" translatable="false">purlword-godot</string>
+</resources>

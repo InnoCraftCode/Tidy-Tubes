@@ -175,6 +175,13 @@ func _gui_input(event: InputEvent) -> void:
 			last_y = event.position.y
 
 
+## The system took the finger away (call, notification shade, an ad): no half-finished drag.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pressing = false
+		dragging = false
+
+
 func _tap(p: Vector2) -> void:
 	if p.y < world.sky_h or p.y > size.y - tap_bottom:
 		return # under the sky band or the home bar: nodes there are hidden
@@ -316,9 +323,10 @@ func _draw_node(level: int, p: Vector2) -> void:
 	draw_circle(p + Vector2(0, 6), r, Color(Look.WOOD_DARK, 0.25))
 	var face := Look.TEAL if current else (Look.HONEY if stars > 0 else (Look.TILE if open else Look.PAPER_DEEP))
 	var edge := Look.TEAL_DEEP if current else (Look.HONEY_DEEP if stars > 0 else (Look.PAPER_DEEP.darkened(0.18) if open else Look.PAPER_DEEP.darkened(0.08)))
-	draw_circle(p, r, edge)
-	draw_circle(p - Vector2(0, 4), r - 2.0, face)
-	draw_circle(p - Vector2(r * 0.3, r * 0.42), r * 0.22, Color(1, 1, 1, 0.3))
+	if not Look.sprite(self, "node", p - Vector2(0, 2), r * 2.0 + 4.0, Look.tint(face)):
+		draw_circle(p, r, edge)
+		draw_circle(p - Vector2(0, 4), r - 2.0, face)
+		draw_circle(p - Vector2(r * 0.3, r * 0.42), r * 0.22, Color(1, 1, 1, 0.3))
 	var ink := Color.WHITE if current else (Look.INK if open else Color(Look.INK_SOFT, 0.55))
 	var fs := 30 if level < 1000 else (24 if level < 10000 else 18)
 	draw_string(Look.bold(), p + Vector2(-r, fs * 0.3 - 4.0), str(level), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, ink)

@@ -26,7 +26,7 @@ func _shot(name: String) -> void:
 
 
 func _run() -> void:
-	root.size = Vector2i(720, 1280)
+	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var game = root.get_node("Game")
 	game.save_enabled = false
 	game.sound_on = false

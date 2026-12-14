@@ -1,12 +1,13 @@
 class_name ButtonArt
 extends RefCounted
-## Premium button skins painted once at start-up into small images and used as 9-slice
-## StyleBoxTextures: a rounded face with a vertical gradient and a soft top highlight, sitting
+## Premium button skins painted once at start-up into small high-density images and used as
+## 9-slice boxes: a rounded face with a vertical gradient and a soft top highlight, sitting
 ## on a darker "depth" edge. Pressed skins sink the face onto the edge, so a press reads as a
 ## real push. Anti-aliased with a signed distance, cached per colour set.
 
-const W := 96
+const W := 60                    ## logical units: two corners and a thin stretchable middle
 const H := 96
+const SCALE := 3                 ## texels per unit: stays sharp on 1080p and 1440p phones
 const RADIUS := 26.0
 const DEPTH := 8.0               ## edge under the face at rest
 const DEPTH_PRESSED := 3.0
@@ -14,18 +15,59 @@ const DEPTH_PRESSED := 3.0
 static var _cache := {}
 
 
+## A 9-slice box whose texture holds SCALE texels per unit. StyleBoxTexture cannot do that:
+## it draws corners at the texture's own pixel size.
+class HiResBox extends StyleBox:
+	var texture: Texture2D
+	var left := 0.0
+	var top := 0.0
+	var right := 0.0
+	var bottom := 0.0
+	var modulate := Color.WHITE
+
+	func _draw(to_canvas_item: RID, rect: Rect2) -> void:
+		if texture != null and left + right <= 0.0: # a whole picture, stretched
+			RenderingServer.canvas_item_add_texture_rect(to_canvas_item, rect, texture.get_rid(), false, modulate)
+			return
+		if texture == null or rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			return
+		var k := minf(1.0, minf(rect.size.x / (left + right), rect.size.y / (top + bottom)))
+		var dx := [0.0, left * k, rect.size.x - right * k, rect.size.x]
+		var dy := [0.0, top * k, rect.size.y - bottom * k, rect.size.y]
+		var ts := texture.get_size()
+		var sx := [0.0, left * ButtonArt.SCALE, ts.x - right * ButtonArt.SCALE, ts.x]
+		var sy := [0.0, top * ButtonArt.SCALE, ts.y - bottom * ButtonArt.SCALE, ts.y]
+		var rid := texture.get_rid()
+		for j in 3:
+			for i in 3:
+				var w: float = dx[i + 1] - dx[i]
+				var h: float = dy[j + 1] - dy[j]
+				if w <= 0.0 or h <= 0.0:
+					continue
+				RenderingServer.canvas_item_add_texture_rect_region(to_canvas_item,
+					Rect2(rect.position.x + dx[i], rect.position.y + dy[j], w, h), rid,
+					Rect2(sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]))
+
+
+## A whole picture as a box (the 3D letter tile), tinted.
+static func picture(tex: Texture2D, tint: Color) -> StyleBox:
+	var s := HiResBox.new()
+	s.texture = tex
+	s.modulate = tint
+	return s
+
+
 ## top/bottom: face gradient; edge: the depth under it. pressed: the sunk variant.
-static func box(top: Color, bottom: Color, edge: Color, pressed := false) -> StyleBoxTexture:
+static func box(top: Color, bottom: Color, edge: Color, pressed := false) -> StyleBox:
 	var key := "%s|%s|%s|%s" % [top.to_html(), bottom.to_html(), edge.to_html(), pressed]
 	if not _cache.has(key):
 		_cache[key] = _make(top, bottom, edge, pressed)
-	var tex: Texture2D = _cache[key]
-	var s := StyleBoxTexture.new()
-	s.texture = tex
-	s.texture_margin_left = RADIUS + 2.0
-	s.texture_margin_right = RADIUS + 2.0
-	s.texture_margin_top = RADIUS + 2.0
-	s.texture_margin_bottom = RADIUS + DEPTH + 2.0
+	var s := HiResBox.new()
+	s.texture = _cache[key]
+	s.left = RADIUS + 2.0
+	s.right = RADIUS + 2.0
+	s.top = RADIUS + 2.0
+	s.bottom = RADIUS + DEPTH + 2.0
 	s.content_margin_left = 22
 	s.content_margin_right = 22
 	s.content_margin_top = 10.0 + (DEPTH - DEPTH_PRESSED if pressed else 0.0)
@@ -34,13 +76,17 @@ static func box(top: Color, bottom: Color, edge: Color, pressed := false) -> Sty
 
 
 static func _make(top: Color, bottom: Color, edge: Color, pressed: bool) -> ImageTexture:
-	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var pw := W * SCALE
+	var ph := H * SCALE
+	var img := Image.create(pw, ph, false, Image.FORMAT_RGBA8)
 	var sink := DEPTH - DEPTH_PRESSED if pressed else 0.0
 	var face_top := sink
 	var face_bottom := H - DEPTH
-	for y in H:
-		for x in W:
-			var px := Vector2(x + 0.5, y + 0.5)
+	@warning_ignore("integer_division")
+	var half := pw / 2 # the skin is symmetric: paint the left half, mirror it
+	for y in ph:
+		for x in half:
+			var px := Vector2(x + 0.5, y + 0.5) / SCALE
 			# depth edge: the full rounded rect, offset down
 			var ea := edge.a * _coverage(px, Rect2(0, DEPTH, W, H - DEPTH))
 			# the face: gradient, a soft highlight on its upper third, a thin light rim on top
@@ -55,19 +101,20 @@ static func _make(top: Color, bottom: Color, edge: Color, pressed: bool) -> Imag
 				face = Color(Color(face.r, face.g, face.b).lerp(Color.WHITE, shine), 1.0)
 			# face over edge ("over" compositing keeps translucent skins translucent)
 			var a := fa + ea * (1.0 - fa)
-			if a <= 0.0:
-				img.set_pixel(x, y, Color(0, 0, 0, 0))
-				continue
-			var rgb := (Color(face.r, face.g, face.b) * fa + Color(edge.r, edge.g, edge.b) * ea * (1.0 - fa)) / a
-			img.set_pixel(x, y, Color(rgb.r, rgb.g, rgb.b, a))
+			var out := Color(0, 0, 0, 0)
+			if a > 0.0:
+				var rgb := (Color(face.r, face.g, face.b) * fa + Color(edge.r, edge.g, edge.b) * ea * (1.0 - fa)) / a
+				out = Color(rgb.r, rgb.g, rgb.b, a)
+			img.set_pixel(x, y, out)
+			img.set_pixel(pw - 1 - x, y, out)
 	return ImageTexture.create_from_image(img)
 
 
-## 0..1: how much of the pixel lies inside the rounded rect (1-pixel anti-aliasing).
+## 0..1: how much of the texel lies inside the rounded rect (1-texel anti-aliasing).
 static func _coverage(p: Vector2, r: Rect2) -> float:
 	var c := r.get_center()
 	var half := r.size / 2.0 - Vector2(RADIUS, RADIUS)
 	var q := (p - c).abs() - half
 	var outside := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
 	var d := outside + minf(maxf(q.x, q.y), 0.0) - RADIUS
-	return clampf(0.5 - d, 0.0, 1.0)
+	return clampf(0.5 - d * SCALE, 0.0, 1.0)

@@ -10,6 +10,9 @@ var rows := 0
 var cols := 0
 var solved: PackedStringArray = []      ## the designed words, top to bottom
 var offset: PackedInt32Array = []       ## per column: steps it is slid down from the design
+var dir: PackedInt32Array = []          ## per column: 1, or -1 when it slides against its group (mirror)
+var nailed := -1                        ## a column that never moves, -1 = none
+var veils := {}                         ## Vector2i(designed row, column) -> true: letter hidden until its row is a word
 var group: PackedInt32Array = []        ## per column: its group; columns of a group slide together
 
 
@@ -23,6 +26,7 @@ static func make(words: Array, offsets: Array, groups: Array = []) -> LoomState:
 	for c in s.cols:
 		s.offset.append(posmod(int(offsets[c]), s.rows))
 		s.group.append(int(groups[c]) if c < groups.size() else c)
+		s.dir.append(1)
 	return s
 
 
@@ -67,10 +71,21 @@ func groups() -> Array[int]:
 ## (negative = up). Wraps around.
 func shifted(c: int, steps: int) -> LoomState:
 	var s := with_offsets(offset)
+	if c == nailed:
+		return s
 	for k in cols:
 		if group[k] == group[c]:
-			s.offset[k] = posmod(offset[k] + steps, rows)
+			s.offset[k] = posmod(offset[k] + steps * dir[k] * dir[c], rows)
 	return s
+
+
+func has_mirror() -> bool:
+	return dir.has(-1)
+
+
+## The letter at row r of column c is under a veil.
+func veiled(r: int, c: int) -> bool:
+	return veils.has(Vector2i(posmod(r - offset[c], rows), c))
 
 
 func with_offsets(offsets: PackedInt32Array) -> LoomState:
@@ -79,6 +94,9 @@ func with_offsets(offsets: PackedInt32Array) -> LoomState:
 	s.cols = cols
 	s.solved = solved
 	s.group = group
+	s.dir = dir
+	s.nailed = nailed
+	s.veils = veils
 	s.offset = offsets.duplicate()
 	return s
 

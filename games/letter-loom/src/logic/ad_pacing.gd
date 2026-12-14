@@ -1,9 +1,11 @@
 class_name AdPacing
 extends RefCounted
-## When ads may show (GDD section 8). Owner's choices of 2026-11-25: the same rules as Knotlight
+## When ads may show (GDD section 8). Owner, 2026-12-14: more ads (earlier start, 45 s gap, banner
+## from level 2, app open after 15 min away and hourly, an interstitial after a Word Rush run).
+## Before that, owner's choices of 2026-11-25: the same rules as Knotlight
 ## and Tidy Tubes for interstitials, plus a banner and an app open ad.
 ## - Interstitial: after a campaign win from level MIN_LEVEL + 1 on, at most every EVERY_WINS
-##   wins; after a finished daily puzzle; after a style-shop purchase; when an offer card is
+##   wins; after a finished daily puzzle or Word Rush run; after a style-shop purchase; when an offer card is
 ##   closed. Never within MIN_GAP_S of another full-screen ad (rewarded and app open included).
 ##   AdMob guidance: at most one interstitial per two user actions, so EVERY_WINS stays >= 2.
 ## - Banner: anchored at the bottom of the puzzle screen from level BANNER_FROM on (the first
@@ -17,13 +19,13 @@ extends RefCounted
 ##   once every APP_OPEN_EVERY_S, and never right after another full-screen ad.
 ## Clocks are passed in (seconds).
 
-const MIN_LEVEL := 5
+const MIN_LEVEL := 3
 const EVERY_WINS := 2
-const MIN_GAP_S := 60.0
-const BANNER_FROM := 4
-const APP_OPEN_FROM_LEVEL := 10
-const APP_OPEN_AWAY_S := 3600
-const APP_OPEN_EVERY_S := 4 * 3600
+const MIN_GAP_S := 45.0
+const BANNER_FROM := 2
+const APP_OPEN_FROM_LEVEL := 5
+const APP_OPEN_AWAY_S := 900
+const APP_OPEN_EVERY_S := 3600
 
 var wins := 0
 var last_full_screen := -1.0e9
@@ -40,6 +42,11 @@ func on_win(level_number: int, now_s: float) -> bool:
 
 ## A finished daily puzzle: it does not count towards the every-2nd-win rhythm.
 func on_daily(now_s: float) -> bool:
+	return _gap_ok(now_s)
+
+
+## A finished Word Rush run (the result card is a natural break).
+func on_rush(now_s: float) -> bool:
 	return _gap_ok(now_s)
 
 

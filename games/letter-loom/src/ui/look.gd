@@ -92,7 +92,10 @@ static func star(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	for i in 10:
 		var a := -PI / 2.0 + i * PI / 5.0
 		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
-	ci.draw_colored_polygon(pts, col)
+	var cols := PackedColorArray() # light from above
+	for p in pts:
+		cols.append(col.lightened(0.32).lerp(col.darkened(0.14), clampf((p.y - c.y + r) / (2.0 * r), 0.0, 1.0)))
+	ci.draw_polygon(pts, cols)
 
 
 ## Letter tiles: honey when the row is a word. High contrast (setting) darkens edges and ink.
@@ -117,42 +120,81 @@ static func tile_ink(lit: bool) -> Color:
 
 ## The shared animated background: the equipped paper colour, a faint woven texture, slow
 ## threads drifting across and a few pale letter tiles floating up. Calm animations: still.
+static var _soft: GradientTexture2D
+
+
+## A round soft-edged light: white in the middle, fading to nothing.
+static func soft() -> Texture2D:
+	if _soft == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.42), Color(1, 1, 1, 0)])
+		_soft = GradientTexture2D.new()
+		_soft.gradient = g
+		_soft.fill = GradientTexture2D.FILL_RADIAL
+		_soft.fill_from = Vector2(0.5, 0.5)
+		_soft.fill_to = Vector2(1.0, 0.5)
+		_soft.width = 128
+		_soft.height = 128
+	return _soft
+
+
+## A soft blob of colour (light, shade, haze) centred on c.
+static func glow(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
+	ci.draw_texture_rect(soft(), Rect2(c - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, col)
+
+
 static func backdrop(ci: CanvasItem, size: Vector2, t: float) -> void:
 	var id := Game.bg_style
 	var top := Styles.colour(id, "top")
 	var bottom := Styles.colour(id, "bottom")
 	var thread := Styles.colour(id, "thread")
-	var steps := 16
-	for i in steps:
-		ci.draw_rect(Rect2(0, size.y * i / steps, size.x, size.y / steps + 1.0), top.lerp(bottom, ease((i + 0.5) / steps, 0.8)))
+	var mid := top.lerp(bottom, 0.42)
+	var h2 := size.y * 0.5
+	ci.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, h2), Vector2(0, h2)]), PackedColorArray([top, top, mid, mid]))
+	ci.draw_polygon(PackedVector2Array([Vector2(0, h2), Vector2(size.x, h2), size, Vector2(0, size.y)]), PackedColorArray([mid, mid, bottom, bottom]))
 	var tt := 0.0 if Game.reduce_motion else t
-	# warm light pouring from the top centre
-	for k in 5:
-		ci.draw_circle(Vector2(size.x * 0.5, -size.y * 0.05), size.x * (0.35 + k * 0.18), Color(1, 1, 1, 0.07))
-	# soft bubbles drifting up
+	# warm light pouring from the top, deeper colour pooling in the bottom corners
+	glow(ci, Vector2(size.x * 0.5, -size.y * 0.04), size.x * 1.05, size.y * 0.55, Color(1, 1, 1, 0.42))
+	var deep := bottom.darkened(0.22)
+	glow(ci, Vector2(0, size.y), size.x * 0.8, size.y * 0.42, Color(deep, 0.4))
+	glow(ci, Vector2(size.x, size.y), size.x * 0.8, size.y * 0.42, Color(deep, 0.4))
+	# big balls of yarn far behind, out of focus, drifting slowly
+	for k in 4:
+		var yw := 170.0 + k * 46.0
+		var yy := size.y + yw - fmod(tt * (5.0 + k * 1.6) + k * 517.0, size.y + yw * 2.0)
+		var yx := size.x * fmod(0.16 + k * 0.31, 1.0) + sin(tt * 0.23 + k * 2.0) * 26.0
+		sprite(ci, "yarn_soft", Vector2(yx, yy), yw, Color(tint(thread.lerp(top, 0.45)), 0.34))
+	# soft lights drifting up
 	for k in 9:
 		var by := size.y + 80.0 - fmod(tt * (9.0 + k * 2.0) + k * 173.0, size.y + 160.0)
 		var bx := size.x * fmod(0.07 + k * 0.29, 1.0) + sin(tt * 0.5 + k) * 20.0
-		ci.draw_circle(Vector2(bx, by), 18.0 + (k % 4) * 14.0, Color(1, 1, 1, 0.10))
+		var br := 30.0 + (k % 4) * 22.0
+		glow(ci, Vector2(bx, by), br, br, Color(1, 1, 1, 0.26))
 	for k in 5:
 		var pts := PackedVector2Array()
 		var y0 := size.y * (0.12 + 0.19 * k)
-		for i in 13:
-			var x := size.x * (i / 12.0)
-			pts.append(Vector2(x, y0 + sin(i * 0.7 + tt * (0.25 + k * 0.05) + k * 1.7) * (18.0 + k * 4.0)))
-		ci.draw_polyline(pts, Color(thread, 0.55), 2.5, true)
+		for i in 25:
+			var x := size.x * (i / 24.0)
+			pts.append(Vector2(x, y0 + sin(i * 0.35 + tt * (0.25 + k * 0.05) + k * 1.7) * (18.0 + k * 4.0)))
+		ci.draw_polyline(pts, Color(thread.darkened(0.12), 0.16), 7.0, true)
+		ci.draw_polyline(pts, Color(thread, 0.6), 3.0, true)
+	var tile := icon3d("tile")
 	for k in 7:
 		var speed := 14.0 + k * 3.0
 		var y := size.y + 60.0 - fmod(tt * speed + k * 211.0, size.y + 140.0)
 		var x := size.x * fmod(0.13 + k * 0.37, 1.0)
 		var rot := sin(tt * 0.4 + k) * 0.35
 		ci.draw_set_transform(Vector2(x, y), rot, Vector2.ONE)
-		var r := Rect2(-18, -18, 36, 36)
-		var b := StyleBoxFlat.new()
-		b.bg_color = Color(1, 1, 1, 0.35)
-		b.set_corner_radius_all(8)
-		ci.draw_style_box(b, r)
-		ci.draw_string(bold(), Vector2(-18, 9), "LOOMWORD"[k], HORIZONTAL_ALIGNMENT_CENTER, 36, 24, Color(thread.darkened(0.15), 0.5))
+		var r := Rect2(-20, -20, 40, 40)
+		if tile != null:
+			ci.draw_texture_rect(tile, r, false, Color(1.3, 1.3, 1.3, 0.5))
+		else:
+			var b := StyleBoxFlat.new()
+			b.bg_color = Color(1, 1, 1, 0.35)
+			b.set_corner_radius_all(8)
+			ci.draw_style_box(b, r)
+		ci.draw_string(bold(), Vector2(-18, 8), "LOOMWORD"[k], HORIZONTAL_ALIGNMENT_CENTER, 36, 24, Color(thread.darkened(0.15), 0.5))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -206,9 +248,14 @@ static func tapestry(ci: CanvasItem, rect: Rect2, k: int, filled: int, fresh := 
 
 
 static func coin(ci: CanvasItem, c: Vector2, r: float) -> void:
-	ci.draw_circle(c, r, HONEY_DEEP)
-	ci.draw_circle(c, r * 0.78, HONEY)
-	ci.draw_circle(c, r * 0.34, HONEY_DEEP)
+	var tex := icon3d("coin")
+	if tex != null:
+		ci.draw_texture_rect(tex, Rect2(c - Vector2(r, r) * 1.65, Vector2(r, r) * 3.3), false)
+		return
+	orb(ci, c, r, HONEY, HONEY_DEEP.darkened(0.2))
+	orb(ci, c, r * 0.78, Color("#FFE694"), HONEY)
+	orb(ci, c, r * 0.36, HONEY_DEEP, Color("#FFD777"), false) # a sunk centre: dark on top
+	ci.draw_circle(c + Vector2(-r * 0.38, -r * 0.42), r * 0.13, Color(1, 1, 1, 0.8))
 
 
 ## Purl, the yarn-ball mascot. `hop` 0..1 lifts it, `joy` 0..1 opens a smile, `look` -1..1
@@ -231,7 +278,7 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 	ci.draw_polyline(tail, deep, 4.0, true)
 	ci.draw_set_transform(at, 0.0, Vector2(1.0 / stretch, stretch))
 	ci.draw_circle(Vector2.ZERO, r, deep)
-	ci.draw_circle(Vector2.ZERO, r - 3.0, body)
+	orb(ci, Vector2.ZERO, r - 3.0, body.lightened(0.22), body.darkened(0.14), false)
 	for k in 4: # strands of yarn wound around the ball
 		var a := -0.9 + k * 0.5
 		ci.draw_arc(Vector2(cos(a), sin(a)) * r * 0.25, r * 0.72, a + 0.6, a + 2.3, 14, Color(deep, 0.55), 2.5, true)
@@ -380,8 +427,10 @@ static func tile_box(lit: bool) -> StyleBox:
 		b.set_corner_radius_all(18)
 		return b
 	if lit:
-		return ButtonArt.box(Color("#FFE58F"), Color("#FFB627"), Color("#D2860E"))
+		return ButtonArt.picture(icon3d("tile"), tint(Color("#FFD04A"))) if icon3d("tile") != null else ButtonArt.box(Color("#FFE58F"), Color("#FFB627"), Color("#D2860E"))
 	var face := Styles.colour(Game.tile_style, "face")
+	if icon3d("tile") != null:
+		return ButtonArt.picture(icon3d("tile"), tint(face.lightened(0.06)))
 	var edge := Styles.colour(Game.tile_style, "edge")
 	return ButtonArt.box(face.lightened(0.10), face.darkened(0.06), edge.darkened(0.12))
 
@@ -427,8 +476,133 @@ static func banner_units(screen: Control) -> float:
 	return minf(px * screen.get_viewport_rect().size.y / window_h, screen.size.y * 0.25)
 
 
-## Small vector icons. c = centre, s = size in px.
+static var _unit := PackedVector2Array()
+
+
+static func _al(col: Color, a: float) -> Color:
+	return Color(col.r, col.g, col.b, col.a * a)
+
+
+## A polygon filled with a vertical gradient (light from above). The thin smooth rim keeps
+## its edge from looking jagged. This shading is what lifts the icons out of flat drawing.
+static func grad_poly(ci: CanvasItem, pts: PackedVector2Array, top: Color, bottom: Color, rim := true) -> void:
+	var y0 := INF
+	var y1 := -INF
+	for p in pts:
+		y0 = minf(y0, p.y)
+		y1 = maxf(y1, p.y)
+	var cols := PackedColorArray()
+	for p in pts:
+		cols.append(top.lerp(bottom, (p.y - y0) / maxf(y1 - y0, 0.001)))
+	ci.draw_polygon(pts, cols)
+	if rim:
+		var loop := pts.duplicate()
+		loop.append(pts[0])
+		cols.append(cols[0])
+		ci.draw_polyline_colors(loop, cols, 1.0, true)
+
+
+static func grad_rect(ci: CanvasItem, r: Rect2, top: Color, bottom: Color) -> void:
+	grad_poly(ci, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), top, bottom, false)
+
+
+## A rounded rectangle with a vertical gradient; the top or bottom corners can stay square.
+static func grad_rr(ci: CanvasItem, r: Rect2, top: Color, bottom: Color, radius: float, rim := true, round_bottom := true, round_top := true) -> void:
+	var rad := minf(radius, minf(r.size.x, r.size.y) / 2.0)
+	var pts := PackedVector2Array()
+	for k in 4: # top right, bottom right, bottom left, top left
+		var cr := rad if (round_bottom if k == 1 or k == 2 else round_top) else 0.0
+		var corner := Vector2(r.end.x - cr if k < 2 else r.position.x + cr, r.end.y - cr if k == 1 or k == 2 else r.position.y + cr)
+		if cr <= 0.0:
+			pts.append(corner)
+			continue
+		for m in 6:
+			var a := -PI / 2.0 + k * PI / 2.0 + m * PI / 10.0
+			pts.append(corner + Vector2(cos(a), sin(a)) * cr)
+	grad_poly(ci, pts, top, bottom, rim)
+
+
+## A disc with a vertical gradient.
+static func orb(ci: CanvasItem, c: Vector2, r: float, top: Color, bottom: Color, rim := true) -> void:
+	if _unit.is_empty():
+		for k in 40:
+			_unit.append(Vector2(cos(k * TAU / 40.0), sin(k * TAU / 40.0)))
+	var pts := PackedVector2Array()
+	for u in _unit:
+		pts.append(c + u * r)
+	grad_poly(ci, pts, top, bottom, rim)
+
+
+## A soft light on the upper half of a round shape: what makes it read as glossy.
+static func gloss(ci: CanvasItem, c: Vector2, r: float, strength := 0.5) -> void:
+	if _unit.is_empty():
+		orb(ci, c, 0.0, Color.TRANSPARENT, Color.TRANSPARENT, false)
+	var pts := PackedVector2Array()
+	for u in _unit:
+		pts.append(c + Vector2(u.x * r * 0.74, -r * 0.42 + u.y * r * 0.46))
+	grad_poly(ci, pts, Color(1, 1, 1, strength), Color(1, 1, 1, 0.0), false)
+
+
+static func _chest(ci: CanvasItem, c: Vector2, s: float, body_col: Color, lid: Color, band: Color, strap: Color, lock: Color) -> void:
+	ci.draw_rect(Rect2(c + Vector2(-s * 0.42, s * 0.4), Vector2(s * 0.84, s * 0.1)), Color(0, 0, 0, 0.2))
+	grad_rect(ci, Rect2(c + Vector2(-s * 0.44, -s * 0.06), Vector2(s * 0.88, s * 0.5)), body_col.lightened(0.2), body_col.darkened(0.28))
+	grad_poly(ci, PackedVector2Array([c + Vector2(-s * 0.36, -s * 0.36), c + Vector2(s * 0.36, -s * 0.36),
+		c + Vector2(s * 0.44, -s * 0.06), c + Vector2(-s * 0.44, -s * 0.06)]), lid.lightened(0.35), lid.darkened(0.08))
+	ci.draw_line(c + Vector2(-s * 0.3, -s * 0.31), c + Vector2(s * 0.3, -s * 0.31), Color(1, 1, 1, 0.45), maxf(1.5, s * 0.05), true)
+	grad_rect(ci, Rect2(c + Vector2(-s * 0.46, -s * 0.1), Vector2(s * 0.92, s * 0.09)), band.lightened(0.3), band.darkened(0.12))
+	grad_rect(ci, Rect2(c + Vector2(-s * 0.06, -s * 0.36), Vector2(s * 0.12, s * 0.8)), strap.lightened(0.35), strap.darkened(0.12))
+	grad_rr(ci, Rect2(c + Vector2(-s * 0.1, -s * 0.08), Vector2(s * 0.2, s * 0.2)), lock.lightened(0.45), lock.darkened(0.15), s * 0.05)
+	ci.draw_circle(c + Vector2(0, s * 0.02), s * 0.035, Color(0, 0, 0, 0.45))
+
+
+static var _tex3d := {}
+
+
+## The rendered 3D picture of an icon, or null when there is none (tools/render_icons_3d.gd
+## makes them). The model fills about 64 % of its picture.
+static func icon3d(kind: String) -> Texture2D:
+	if not _tex3d.has(kind):
+		var path := "res://assets/icons3d/%s.png" % kind
+		_tex3d[kind] = load(path) if ResourceLoader.exists(path) else null
+	return _tex3d[kind]
+
+
+## Tint for the grey 3D sprites (tile, node, foliage): their lit grey is about 0.75, so the
+## colour is raised to land on the wanted colour where the light falls.
+static func tint(col: Color) -> Color:
+	return Color(col.r / 0.75, col.g / 0.75, col.b / 0.75, col.a)
+
+
+## Draws a rendered 3D sprite centred on `centre`, `width` wide. False when the picture is missing.
+static func sprite(ci: CanvasItem, kind: String, centre: Vector2, width: float, modulate := Color.WHITE) -> bool:
+	var tex := icon3d(kind)
+	if tex == null:
+		return false
+	var size := Vector2(width, width * tex.get_height() / tex.get_width())
+	ci.draw_texture_rect(tex, Rect2(centre - size / 2.0, size), false, modulate)
+	return true
+
+
+## The wooden bar of the loom across rect: round ends kept, the middle stretched. False = no picture.
+static func beam(ci: CanvasItem, rect: Rect2) -> bool:
+	var tex := icon3d("beam")
+	if tex == null:
+		return false
+	var ts := tex.get_size()
+	var cap := ts.y * 1.3
+	var dcap := rect.size.y * 1.3
+	ci.draw_texture_rect_region(tex, Rect2(rect.position, Vector2(dcap, rect.size.y)), Rect2(0, 0, cap, ts.y))
+	ci.draw_texture_rect_region(tex, Rect2(rect.position.x + dcap, rect.position.y, rect.size.x - dcap * 2.0, rect.size.y), Rect2(cap, 0, ts.x - cap * 2.0, ts.y))
+	ci.draw_texture_rect_region(tex, Rect2(rect.end.x - dcap, rect.position.y, dcap, rect.size.y), Rect2(ts.x - cap, 0, cap, ts.y))
+	return true
+
+
+## Small vector icons. c = centre, s = size in px. Coloured icons only take the alpha of col.
 static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color) -> void:
+	var tex: Texture2D = icon3d("star") if kind == "star3d" else (null if kind == "star" else icon3d(kind))
+	if tex != null:
+		ci.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.78, Vector2(s, s) * 1.56), false, Color(1, 1, 1, col.a))
+		return
 	var w := maxf(2.0, s * 0.11)
 	match kind:
 		"map":
@@ -440,34 +614,55 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 			ci.draw_polyline(pts, col, w, true)
 			ci.draw_line(c + Vector2(-s * 0.17, -s * 0.48), c + Vector2(-s * 0.17, s * 0.36), col, w * 0.8, true)
 			ci.draw_line(c + Vector2(s * 0.17, -s * 0.36), c + Vector2(s * 0.17, s * 0.48), col, w * 0.8, true)
-		"calendar":
-			var r := Rect2(c - Vector2(s * 0.46, s * 0.36), Vector2(s * 0.92, s * 0.84))
-			ci.draw_rect(r, Color(col, 0.2))
-			ci.draw_rect(r, col, false, w)
-			ci.draw_rect(Rect2(r.position, Vector2(r.size.x, s * 0.2)), col)
+		"calendar": # a paper page with a red header
+			var r := Rect2(c - Vector2(s * 0.46, s * 0.38), Vector2(s * 0.92, s * 0.86))
+			grad_rr(ci, Rect2(r.position + Vector2(0, s * 0.08), r.size), Color(0, 0, 0, 0.32 * col.a), Color(0, 0, 0, 0.32 * col.a), s * 0.16, false)
+			grad_rr(ci, r, _al(Color.WHITE, col.a), _al(Color("#DDD2BF"), col.a), s * 0.16)
+			grad_rr(ci, Rect2(r.position, Vector2(r.size.x, s * 0.3)), _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.08), col.a), s * 0.16, true, false)
 			for k in 2:
-				ci.draw_line(c + Vector2((k * 2 - 1) * s * 0.22, -s * 0.48), c + Vector2((k * 2 - 1) * s * 0.22, -s * 0.28), col, w, true)
+				var x := (k * 2 - 1) * s * 0.22
+				ci.draw_line(c + Vector2(x, -s * 0.5), c + Vector2(x, -s * 0.3), Color(0, 0, 0, 0.25 * col.a), w * 1.5, true)
+				ci.draw_line(c + Vector2(x, -s * 0.5), c + Vector2(x, -s * 0.3), _al(Color.WHITE, col.a), w * 1.0, true)
 			for k in 6:
-				ci.draw_circle(c + Vector2(-s * 0.25 + (k % 3) * s * 0.25, s * 0.08 + (k / 3) * s * 0.22), s * 0.06, col)
-		"tapestry":
-			var r := Rect2(c - Vector2(s * 0.42, s * 0.42), Vector2(s * 0.84, s * 0.84))
-			ci.draw_rect(r, Color(col, 0.2))
-			ci.draw_rect(r, col, false, w)
-			var h := c + Vector2(0, s * 0.06)
-			ci.draw_circle(h + Vector2(-s * 0.12, -s * 0.1), s * 0.14, col)
-			ci.draw_circle(h + Vector2(s * 0.12, -s * 0.1), s * 0.14, col)
-			ci.draw_colored_polygon(PackedVector2Array([h + Vector2(-s * 0.26, -s * 0.06), h + Vector2(s * 0.26, -s * 0.06), h + Vector2(0, s * 0.24)]), col)
-		"book":
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.32), c + Vector2(-s * 0.5, -s * 0.42), c + Vector2(-s * 0.5, s * 0.36), c + Vector2(0, s * 0.46)]), Color(col, 0.25))
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.32), c + Vector2(s * 0.5, -s * 0.42), c + Vector2(s * 0.5, s * 0.36), c + Vector2(0, s * 0.46)]), Color(col, 0.25))
-			ci.draw_polyline(PackedVector2Array([c + Vector2(0, s * 0.46), c + Vector2(-s * 0.5, s * 0.36), c + Vector2(-s * 0.5, -s * 0.42), c + Vector2(0, -s * 0.32), c + Vector2(s * 0.5, -s * 0.42), c + Vector2(s * 0.5, s * 0.36), c + Vector2(0, s * 0.46), c + Vector2(0, -s * 0.32)]), col, w, true)
-		"bag":
+				var at := c + Vector2(-s * 0.25 + (k % 3) * s * 0.25, s * 0.08 + (s * 0.22 if k >= 3 else 0.0))
+				ci.draw_circle(at, s * 0.07, _al(HONEY_DEEP, col.a) if k == 4 else Color(INK_SOFT, 0.5 * col.a))
+		"tapestry": # a woven cloth hanging from a rod, with a fringe
+			var cloth := Rect2(c + Vector2(-s * 0.38, -s * 0.36), Vector2(s * 0.76, s * 0.72))
+			ci.draw_rect(Rect2(cloth.position + Vector2(s * 0.03, s * 0.06), cloth.size), Color(0, 0, 0, 0.28 * col.a))
+			for k in 4:
+				var fx := cloth.position.x + cloth.size.x * (0.125 + k * 0.25)
+				ci.draw_line(Vector2(fx, cloth.end.y - 1.0), Vector2(fx, cloth.end.y + s * 0.13), _al(HONEY, col.a), w * 0.9, true)
+			grad_rect(ci, cloth, _al(Color.WHITE, col.a), _al(PAPER_DEEP, col.a))
+			var cell := cloth.size / 3.0
+			for k in 9:
+				var weave := BADGE if k == 4 else (TEAL if k % 2 == 0 else HONEY)
+				@warning_ignore("integer_division")
+				var at := Rect2(cloth.position + Vector2((k % 3) * cell.x, (k / 3) * cell.y), cell).grow(-s * 0.025)
+				grad_rect(ci, at, _al(weave.lightened(0.3), col.a), _al(weave.darkened(0.12), col.a))
+			ci.draw_line(c + Vector2(-s * 0.5, -s * 0.4), c + Vector2(s * 0.5, -s * 0.4), _al(WOOD_DARK, col.a), w * 1.5, true)
+			ci.draw_line(c + Vector2(-s * 0.48, -s * 0.42), c + Vector2(s * 0.48, -s * 0.42), _al(Color("#E0B584"), col.a), w * 0.6, true)
+			orb(ci, c + Vector2(-s * 0.5, -s * 0.4), w * 1.1, _al(WOOD, col.a), _al(WOOD_DARK.darkened(0.2), col.a))
+			orb(ci, c + Vector2(s * 0.5, -s * 0.4), w * 1.1, _al(WOOD, col.a), _al(WOOD_DARK.darkened(0.2), col.a))
+		"book": # an open book: teal cover, paper pages, a red bookmark
+			grad_poly(ci, PackedVector2Array([c + Vector2(0, -s * 0.24), c + Vector2(s * 0.52, -s * 0.38), c + Vector2(s * 0.52, s * 0.42), c + Vector2(0, s * 0.52), c + Vector2(-s * 0.52, s * 0.42), c + Vector2(-s * 0.52, -s * 0.38)]), _al(Color("#49C2B2"), col.a), _al(TEAL_DEEP.darkened(0.15), col.a))
+			grad_poly(ci, PackedVector2Array([c + Vector2(0, -s * 0.3), c + Vector2(0, s * 0.42), c + Vector2(-s * 0.45, s * 0.32), c + Vector2(-s * 0.45, -s * 0.42)]), _al(Color.WHITE, col.a), _al(Color("#E3D8C3"), col.a))
+			grad_poly(ci, PackedVector2Array([c + Vector2(0, -s * 0.3), c + Vector2(s * 0.45, -s * 0.42), c + Vector2(s * 0.45, s * 0.32), c + Vector2(0, s * 0.42)]), _al(Color("#F6EEDF"), col.a), _al(Color("#CFC2A8"), col.a))
+			for k in 3:
+				var y := -s * 0.22 + k * s * 0.18
+				ci.draw_line(c + Vector2(-s * 0.37, y), c + Vector2(-s * 0.09, y + s * 0.075), Color(INK_SOFT, 0.45 * col.a), w * 0.7, true)
+				if k > 0:
+					ci.draw_line(c + Vector2(s * 0.09, y + s * 0.075), c + Vector2(s * 0.37, y), Color(INK_SOFT, 0.45 * col.a), w * 0.7, true)
+			grad_poly(ci, PackedVector2Array([c + Vector2(s * 0.2, -s * 0.355), c + Vector2(s * 0.34, -s * 0.39), c + Vector2(s * 0.34, -s * 0.08), c + Vector2(s * 0.27, -s * 0.16), c + Vector2(s * 0.2, -s * 0.05)]), _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.2), col.a))
+		"bag": # a shop bag with a star on it
 			var r := Rect2(c - Vector2(s * 0.42, s * 0.2), Vector2(s * 0.84, s * 0.66))
-			var b := StyleBoxFlat.new()
-			b.bg_color = col
-			b.set_corner_radius_all(int(s * 0.12))
-			ci.draw_style_box(b, r)
-			ci.draw_arc(c + Vector2(0, -s * 0.2), s * 0.22, PI, TAU, 14, col, w, true)
+			var coral := Color("#FF7A45")
+			ci.draw_arc(c + Vector2(0, -s * 0.2), s * 0.22, PI, TAU, 14, _al(Color.WHITE, col.a), w * 1.1, true)
+			grad_rr(ci, Rect2(r.position + Vector2(0, s * 0.08), r.size), Color(0, 0, 0, 0.32 * col.a), Color(0, 0, 0, 0.32 * col.a), s * 0.14, false)
+			grad_rr(ci, r, _al(Color("#FFA273"), col.a), _al(coral.darkened(0.22), col.a), s * 0.14)
+			grad_rr(ci, Rect2(r.position + Vector2(s * 0.06, s * 0.04), Vector2(r.size.x - s * 0.12, r.size.y * 0.4)), Color(1, 1, 1, 0.4 * col.a), Color(1, 1, 1, 0.0), s * 0.1, false)
+			ci.draw_circle(c + Vector2(-s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
+			ci.draw_circle(c + Vector2(s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
+			star(ci, c + Vector2(0, s * 0.19), s * 0.19, _al(Color("#FFF3D6"), col.a))
 		"gear":
 			for k in 8:
 				var a := k * TAU / 8.0
@@ -494,24 +689,22 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 			ci.draw_circle(g + Vector2(-s * 0.09, -s * 0.08), s * 0.07, Color(1, 1, 1, 0.7))
 		"star":
 			star(ci, c, s * 0.5, col)
-		"list": # a clipboard with ticked lines (missions)
-			var board := StyleBoxFlat.new()
-			board.bg_color = col
-			board.set_corner_radius_all(int(s * 0.1))
-			ci.draw_style_box(board, Rect2(c - Vector2(s * 0.36, s * 0.42), Vector2(s * 0.72, s * 0.9)))
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.14, -s * 0.5), Vector2(s * 0.28, s * 0.14)), HONEY_DEEP)
-			for k in 3:
-				var y := -s * 0.16 + k * s * 0.22
-				ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.24, y), c + Vector2(-s * 0.17, y + s * 0.07), c + Vector2(-s * 0.06, y - s * 0.06)]), TEAL, w, true)
-				ci.draw_line(c + Vector2(0, y), c + Vector2(s * 0.24, y), Color(INK, 0.5), w * 0.8, true)
-		"chest": # a little treasure chest
-			var body := Rect2(c + Vector2(-s * 0.44, -s * 0.06), Vector2(s * 0.88, s * 0.5))
-			ci.draw_rect(body, Color("#B5733A"))
-			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.44, -s * 0.06), c + Vector2(-s * 0.36, -s * 0.36),
-				c + Vector2(s * 0.36, -s * 0.36), c + Vector2(s * 0.44, -s * 0.06)]), Color("#D18A47"))
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.46, -s * 0.1), Vector2(s * 0.92, s * 0.08)), HONEY_DEEP)
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.06, -s * 0.36), Vector2(s * 0.12, s * 0.8)), HONEY)
-			ci.draw_rect(Rect2(c + Vector2(-s * 0.09, -s * 0.06), Vector2(s * 0.18, s * 0.16)), HONEY_DEEP)
+		"star_badge": # a star with a little depth under it (the Daily button)
+			star(ci, c + Vector2(0, s * 0.08), s * 0.5, _al(HONEY_DEEP.darkened(0.35), col.a))
+			star(ci, c, s * 0.5, col)
+		"target": # a bullseye with a dart (missions): bold enough to read small
+			ci.draw_circle(c + Vector2(0, s * 0.06), s * 0.46, Color(0, 0, 0, 0.22 * col.a))
+			orb(ci, c, s * 0.46, _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.22), col.a))
+			orb(ci, c, s * 0.33, _al(Color.WHITE, col.a), _al(Color("#DDD5C8"), col.a))
+			orb(ci, c, s * 0.2, _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.22), col.a))
+			ci.draw_circle(c, s * 0.07, _al(Color.WHITE, col.a))
+			gloss(ci, c, s * 0.46, 0.35 * col.a)
+			ci.draw_line(c, c + Vector2(s * 0.4, -s * 0.4), _al(PLUM_DEEP, col.a), w, true)
+			grad_poly(ci, PackedVector2Array([c + Vector2(s * 0.28, -s * 0.52), c + Vector2(s * 0.52, -s * 0.52), c + Vector2(s * 0.52, -s * 0.28)]), _al(HONEY, col.a), _al(HONEY_DEEP, col.a))
+		"chest": # a little wooden treasure chest
+			_chest(ci, c, s, Color("#B5733A"), Color("#D18A47"), HONEY_DEEP, HONEY, HONEY_DEEP)
+		"chest_gold": # the star chest: gold, plum bands, a red gem
+			_chest(ci, c, s, HONEY_DEEP, HONEY, PLUM, PLUM, BADGE)
 		"chevron": # ›: this row opens something
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.16, -s * 0.36), c + Vector2(s * 0.2, 0), c + Vector2(-s * 0.16, s * 0.36)]), col, w * 1.4, true)
 		"back": # a rounded arrow pointing left

@@ -31,6 +31,7 @@ var coins_button: IconButton     ## side offer: free coins for a video (capped a
 var chest_button: IconButton     ## side offer: the gift chest, free every 3 hours
 var stars_button: IconButton     ## side offer: the star chest, one every 50 stars
 var missions_button: IconButton  ## side offer: today's three missions
+var rush_button: IconButton      ## Word Rush, on the right under the wheel (from level 10)
 var wheel_button: IconButton     ## side offer on the right: the lucky wheel
 
 
@@ -66,8 +67,8 @@ func _ready() -> void:
 		add_child(b)
 		nav.append(b)
 		buttons.append(b)
-	var daily := IconButton.make("star", "", func(): main.play_daily(), "flat")
-	daily.icon_color = Look.INK
+	var daily := IconButton.make("star_badge", "", func(): main.play_daily(), "flat")
+	daily.icon_color = Color.WHITE
 	daily_button = daily
 	add_child(daily_button)
 	buttons.append(daily_button)
@@ -76,6 +77,8 @@ func _ready() -> void:
 		tapestry_button.badge = "!"
 	if Game.word_book.size() > 0:
 		nav[2].badge = str(mini(Game.word_book.size(), 99))
+	if Game.collections_ready() > 0:
+		nav[2].badge = "!"
 	coins_button = IconButton.make("", "", _free_coins, "flat")
 	add_child(coins_button)
 	chest_button = IconButton.make("", "", _chest, "flat")
@@ -86,6 +89,8 @@ func _ready() -> void:
 	add_child(missions_button)
 	wheel_button = IconButton.make("", "", func(): main.show_wheel(), "flat")
 	add_child(wheel_button)
+	rush_button = IconButton.make("", "", func(): main.play_rush(), "flat")
+	add_child(rush_button)
 	settings_button = IconButton.make("gear", "", _settings, "plum")
 	add_child(settings_button)
 	shown_coins = Game.home_coins if Game.home_coins >= 0 else float(Game.coins)
@@ -152,6 +157,8 @@ func refresh() -> void:
 	_refresh_play()
 	tapestry_button.badge = "!" if Game.tapestry_to_claim() else ""
 	nav[2].badge = str(mini(Game.word_book.size(), 99)) if Game.word_book.size() > 0 else ""
+	if Game.collections_ready() > 0:
+		nav[2].badge = "!"
 	for b in nav:
 		b.queue_redraw()
 	if Game.unlocked != seen_unlocked: # a level was won: travel to the next one
@@ -297,6 +304,8 @@ func _layout() -> void:
 	missions_button.size = Vector2(96, 112)
 	wheel_button.position = Vector2(size.x - 110.0, side_y)
 	wheel_button.size = Vector2(96, 112)
+	rush_button.position = Vector2(size.x - 110.0, side_y + 130.0)
+	rush_button.size = Vector2(96, 112)
 	settings_button.position = Vector2(size.x - 90, 18)
 	settings_button.size = Vector2(72, 72)
 	for b in buttons + [settings_button]:
@@ -364,11 +373,13 @@ func _process(delta: float) -> void:
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
 ## (a bouncing chest with "Open!" when ready, else its countdown).
 func _draw_offers(o: Control) -> void:
-	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"], [wheel_button, "wheel"]]
+	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"], [wheel_button, "wheel"], [rush_button, "rush"]]
 	for it in items:
 		var b: IconButton = it[0]
 		var kind: String = it[1]
 		b.visible = kind != "coins" or Game.free_videos_left() > 0
+		if kind == "rush":
+			b.visible = Game.unlocked >= Rush.FROM_LEVEL
 		if not b.visible:
 			continue
 		var c := b.position + Vector2(b.size.x / 2.0, 46.0)
@@ -377,30 +388,47 @@ func _draw_offers(o: Control) -> void:
 			ready = Game.missions_waiting()
 		elif kind == "wheel":
 			ready = Game.wheel_free_ready()
+		elif kind == "rush":
+			ready = false
 		var bob := 0.0 if Game.reduce_motion or not ready else absf(sin(t * 2.6 + (0.0 if kind == "coins" else 1.4))) * -6.0
 		c.y += bob
 		o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
-		o.draw_circle(c, 42.0, Color(Look.PLUM_DEEP, 0.92))
-		o.draw_circle(c, 36.0, Color("#FFF8EC"))
+		o.draw_circle(c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
+		Look.orb(o, c, 42.0, Color("#7D5893"), Look.PLUM_DEEP)
+		Look.orb(o, c, 36.0, Color.WHITE, Color("#F0DBB8"))
 		if kind == "wheel":
 			var spin := 0.0 if Game.reduce_motion else t * (1.6 if ready else 0.3)
-			for k in 8:
+			var wheel3d := Look.icon3d("wheel")
+			if wheel3d != null:
+				o.draw_set_transform(c, spin, Vector2.ONE)
+				o.draw_texture_rect(wheel3d, Rect2(-34, -34, 68, 68), false)
+				o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for k in (0 if wheel3d != null else 8):
 				var a0 := spin + k * TAU / 8.0
 				var pts := PackedVector2Array([c])
 				for m in 5:
 					var a := a0 + (TAU / 8.0) * m / 4.0
 					pts.append(c + Vector2(cos(a), sin(a)) * 32.0)
 				o.draw_colored_polygon(pts, WheelScreen.COLORS[k])
-			o.draw_circle(c, 8.0, Color.WHITE)
+			if wheel3d == null:
+				o.draw_circle(c, 8.0, Color.WHITE)
 			o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -26), c + Vector2(-8, -42), c + Vector2(8, -42)]), Look.BADGE)
+		elif kind == "rush":
+			# a stopwatch whose hand turns
+			if not Look.sprite(o, "stopwatch", c + Vector2(0, -1.5), 50.0):
+				o.draw_rect(Rect2(c.x - 5, c.y - 31, 10, 9), Look.PLUM_DEEP)
+				o.draw_circle(c + Vector2(0, 3), 24.0, Look.PLUM_DEEP)
+				o.draw_circle(c + Vector2(0, 3), 19.0, Look.HONEY)
+			var ha := -PI / 2.0 if Game.reduce_motion else t * 1.5
+			o.draw_line(c + Vector2(0, 3), c + Vector2(0, 3) + Vector2(cos(ha), sin(ha)) * 15.0, Look.PLUM_DEEP, 4.0, true)
 		elif kind == "missions":
-			Look.icon(o, "list", c, 44.0, Color.WHITE.darkened(0.04))
+			Look.icon(o, "target", c + Vector2(-2, 2), 48.0, Color.WHITE)
 			o.draw_arc(c, 38.0, -PI / 2.0, -PI / 2.0 + TAU * _missions_done() / float(Missions.PER_DAY), 32, Look.TEAL, 5.0, true)
 		elif kind == "stars":
 			# a ring fills towards the next chest; the chest glows when one is ready
 			var frac := 1.0 if ready else float(Game.total_stars() % StarChests.EVERY) / StarChests.EVERY
 			o.draw_arc(c, 39.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 32, Look.HONEY_DEEP, 6.0, true)
-			Look.icon(o, "chest", c + Vector2(0, 4), 40.0, Color.WHITE)
+			Look.icon(o, "chest_gold", c + Vector2(0, 4), 40.0, Color.WHITE)
 			Look.star(o, c + Vector2(0, -20), 11.0, Look.HONEY)
 		elif kind == "coins":
 			Look.coin(o, c + Vector2(-4, -2), 20)
@@ -408,11 +436,14 @@ func _draw_offers(o: Control) -> void:
 			Look.icon(o, "play", c + Vector2(21, 18), 16.0, Color.WHITE)
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
+		Look.gloss(o, c, 36.0, 0.24)
 		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else ("Open!" if ready else Gifts.clock(Game.chest_wait()))
 		if kind == "wheel":
 			label = "Free!" if ready else ("Spin" if Game.wheel_video_left() > 0 else "Tomorrow")
 		if kind == "missions":
 			label = "Claim!" if ready else ("Done" if Game.missions_bonus else "%d/%d" % [_missions_done(), Missions.PER_DAY])
+		if kind == "rush":
+			label = "Rush" if Game.rush_best == 0 else str(Game.rush_best)
 		if kind == "stars":
 			label = "Open!" if ready else "%d/%d" % [Game.total_stars() % StarChests.EVERY, StarChests.EVERY]
 		var offline := not Game.online and (kind == "coins" or ready)
@@ -435,7 +466,7 @@ func _draw_hud() -> void:
 	Look.pill(o, Rect2(20, 22, 150, 62))
 	var pulse := 1.0 if Game.reduce_motion else 1.0 + 0.08 * sin(t * 3.0)
 	o.draw_set_transform(Vector2(54, 53), 0.0, Vector2(pulse, pulse))
-	Look.star(o, Vector2.ZERO, 19, Look.HONEY)
+	Look.icon(o, "star3d", Vector2.ZERO, 42.0, Color.WHITE)
 	o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	o.draw_string(Look.bold(), Vector2(82, 66), str(int(round(shown_stars))), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
 	Look.pill(o, Rect2(184, 22, 180, 62))

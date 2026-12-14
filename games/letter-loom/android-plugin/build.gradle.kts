@@ -1,5 +1,6 @@
 // Builds the Godot Android plugins of Purlword (ex Letter Loom) in one .aar: LoomReminders (local
-// reminders) and PurlwordAds (AdMob: rewarded, interstitial, banner, app open + UMP consent).
+// reminders), PurlwordAds (AdMob: rewarded, interstitial, banner, app open + UMP consent) and
+// PurlwordFirebase (Analytics + Crashlytics, only when the game has a google-services.json).
 // Not part of the Godot import (.gdignore).
 //   .\gradlew.bat assembleRelease assembleDebug   then copy the aars into addons/loom_reminders/bin/
 plugins {
@@ -27,4 +28,9 @@ dependencies {
     // export plugin _get_android_dependencies, so they are compileOnly here.
     compileOnly("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.6.0")
     compileOnly("com.google.android.ump:user-messaging-platform:4.0.0")
+    // PurlwordFirebase: same BoM as Knotlight and Tidy Tubes. The app gets the libraries from the
+    // export plugin only when the project has a google-services.json.
+    compileOnly(platform("com.google.firebase:firebase-bom:35.1.0"))
+    compileOnly("com.google.firebase:firebase-analytics")
+    compileOnly("com.google.firebase:firebase-crashlytics")
 }

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Purlword"
 config/description="Slide the columns until every row is a word."
-config/version="1.0.0"
+config/version="1.0.4"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
@@ -26,6 +26,7 @@ Game="*res://src/autoload/game.gd"
 Sfx="*res://src/autoload/sfx.gd"
 Music="*res://src/autoload/music.gd"
 Reminders="*res://src/autoload/reminders.gd"
+Telemetry="*res://src/autoload/telemetry.gd"
 
 [editor_plugins]
 
@@ -44,4 +45,5 @@ window/handheld/orientation=1
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=2
 environment/defaults/default_clear_color=Color(0.984, 0.945, 0.871, 1)

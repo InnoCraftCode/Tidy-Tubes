@@ -14,7 +14,7 @@
 </head>
 <body>
 <h1>Purlword - Privacy Policy</h1>
-<p class="small">Last updated: 25 November 2026. Applies to the Android game "Purlword: Daily Word Puzzle"
+<p class="small">Last updated: 2 December 2026. Applies to the Android game "Purlword: Daily Word Puzzle"
 (package com.ben.laama.purlword), published by InnoCraftCode.</p>
 
 <h2>In short</h2>
@@ -23,7 +23,9 @@
       word book) is saved only on your device and is deleted when you uninstall the game.</li>
   <li>The game shows ads from Google AdMob. AdMob collects some data to show, measure and limit ads, as
       described below.</li>
-  <li>No in-app purchases. No analytics or crash-reporting service is used.</li>
+  <li>The game uses Google Firebase Analytics and Crashlytics to see how levels are played and to fix
+      crashes. You can turn this off with <b>Settings &gt; Usage statistics</b>.</li>
+  <li>No in-app purchases.</li>
 </ul>
 
 <h2>Data handled by the game itself</h2>
@@ -45,9 +47,25 @@ states), the game asks for your consent before personalised ads, using Google's 
 your choice at any time with <b>Settings &gt; Privacy options</b> in the game. You can also reset or delete
 your advertising ID in your Android settings.</p>
 
+<h2>Usage statistics and crash reports (Google Firebase)</h2>
+<p>Purlword uses Google Firebase Analytics and Firebase Crashlytics, provided by Google:</p>
+<ul>
+  <li><b>Analytics</b>: events about how the game is played (for example a level started or finished,
+      stars, moves, hints used, screens opened, rewarded videos watched), together with a Firebase
+      installation identifier, device model, operating system version, app version, country and
+      language. These help us balance levels and find where players get stuck.</li>
+  <li><b>Crashlytics</b>: when the game crashes, the error details (stack trace), the state of the app at
+      that moment, basic device information and a Crashlytics installation identifier.</li>
+</ul>
+<p>We never send your name, e-mail address, account or anything you type. The data is encrypted in
+transit and processed by Google under the
+<a href="https://firebase.google.com/support/privacy">Firebase privacy and security terms</a>.
+You can stop both at any time with <b>Settings &gt; Usage statistics</b> in the game; from then on the
+game sends no analytics events and no crash reports.</p>
+
 <h2>Permissions</h2>
 <ul>
-  <li><b>Internet / network state</b>: to load ads.</li>
+  <li><b>Internet / network state</b>: to load ads and send usage statistics and crash reports.</li>
   <li><b>Notifications</b> (Android 13 and later, asked after a win): for the optional reminders. Turn them off
       in the game's settings or in Android settings.</li>
   <li><b>Vibration</b>: optional haptic feedback.</li>
@@ -59,7 +77,8 @@ collect personal information from children under 13.</p>
 
 <h2>Deleting your data</h2>
 <p>Uninstalling the game deletes everything it stored on your device. Data processed by Google for ads can be
-managed in your Google Account and Android ad settings.</p>
+managed in your Google Account and Android ad settings. To ask us to delete the usage statistics and
+crash reports linked to your installation, write to the address below.</p>
 
 <h2>Credits</h2>
 <p>Word definitions come from WordNet 3.0, Copyright 2006 by Princeton University. All rights reserved.</p>

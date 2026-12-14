@@ -13,6 +13,9 @@
         <meta-data
             android:name="org.godotengine.plugin.v2.PurlwordAds"
             android:value="com.ben.laama.letterloom.ads.PurlwordAds" />
+        <meta-data
+            android:name="org.godotengine.plugin.v2.PurlwordFirebase"
+            android:value="com.ben.laama.letterloom.firebase.PurlwordFirebase" />
 
         <receiver
             android:name="com.ben.laama.letterloom.reminders.ReminderReceiver"

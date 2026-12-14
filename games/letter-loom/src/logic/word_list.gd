@@ -5,6 +5,8 @@ extends RefCounted
 ## much larger set a player is ALLOWED to form (accept<N>.txt). Plain data: no Node, no drawing.
 
 var by_length := {}              ## design words: length -> Array[String], in file order (generation order!)
+var _prefixes := {}              ## see prefixes()
+var _prefixes_of := -1           ## how many words `_prefixes` was built from
 var known := {}                  ## every accepted WORD -> true (design words included)
 
 
@@ -46,6 +48,19 @@ func add_words(words: Array, length: int) -> void:
 			continue
 		known[word] = true
 		by_length[length].append(word)
+
+
+## Word length -> every beginning of the known words of that length, whole words included.
+## A solver asks for the table of its board's width.
+func prefixes() -> Dictionary:
+	if _prefixes_of != known.size():
+		_prefixes.clear()
+		_prefixes_of = known.size()
+		for w in known:
+			var by: Dictionary = _prefixes.get_or_add(String(w).length(), {})
+			for n in range(1, String(w).length() + 1):
+				by[String(w).left(n)] = true
+	return _prefixes
 
 
 func has(word: String) -> bool:

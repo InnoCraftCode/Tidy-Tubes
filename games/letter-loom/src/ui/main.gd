@@ -105,16 +105,21 @@ func _scale_to(b: Button, to: Vector2, seconds: float, trans: Tween.TransitionTy
 func _swap(screen: Control) -> void:
 	var old := current
 	current = screen
+	Telemetry.event("screen_view", {"screen_name": String(screen.get_script().get_global_name())})
 	Music.play("level" if screen is LoomScreen else "home")
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# a screen coming back (the parked home screen) had its taps switched off when it left
+	screen.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 	if screen.get_parent() == null:
 		add_child(screen)
 	else:
 		move_child(screen, -1) # prepared behind the splash: bring it to the front
 	var dir := _slide_dir(old, screen)
 	if old != null:
-		# no tap reaches the old screen while it leaves
-		old.propagate_call("set", ["mouse_filter", Control.MOUSE_FILTER_IGNORE])
+		# no tap reaches the old screen while it leaves. One switch for the whole screen, undone
+		# in one place when it comes back: setting every child to "ignore" (as before 2026-12-10)
+		# was never undone, so the home screen reused after a page took no taps at all.
+		old.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 		if Game.reduce_motion:
 			old.queue_free()
 		elif dir != 0:
@@ -247,6 +252,12 @@ func offer_gate(chapter: int) -> void:
 	if not (current is HomeScreen):
 		show_home()
 	current.offer_gate.call_deferred(chapter)
+
+
+func play_rush() -> void:
+	var s := RushScreen.new()
+	s.main = self
+	_swap(s)
 
 
 func play_daily() -> void:

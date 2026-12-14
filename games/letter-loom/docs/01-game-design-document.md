@@ -22,6 +22,9 @@ until **every row reads a word**.
 - Hint: one column travels to its place and is pinned (teal dot).
 
 ## 3. Progression
+**Superseded on 2026-11-30 by level rules version 2** (README, `puzzle_gen.gd`): waves of ten, word decks, four
+twists (nail 22, tie 42, veil 72, mirror 112), 12 themes, weekday dailies. Board sizes below still hold.
+
 | Levels | Board (rows x letters) | Purpose |
 |---|---|---|
 | 1-3 | 3 x 3 | learn to slide |

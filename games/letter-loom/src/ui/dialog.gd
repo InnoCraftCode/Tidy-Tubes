@@ -90,8 +90,8 @@ func close() -> void:
 	if closing:
 		return
 	closing = true
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	propagate_call("set", ["mouse_filter", Control.MOUSE_FILTER_IGNORE])
+	mouse_filter = Control.MOUSE_FILTER_IGNORE # the screen underneath takes taps at once
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	if Game.reduce_motion:
 		queue_free()
 		return

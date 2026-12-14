@@ -26,7 +26,7 @@ func _shot(name: String) -> void:
 
 
 func _run() -> void:
-	root.size = Vector2i(720, 1280)
+	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 1: # second argument: window size, e.g. 720x1100 (short) or 720x1600 (tall)
 		var wh := args[1].split("x")

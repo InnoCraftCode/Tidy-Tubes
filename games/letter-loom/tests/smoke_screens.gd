@@ -37,6 +37,7 @@ func _run() -> void:
 	await _frames(3)
 	main.show_settings()
 	await _frames(3)
+	print("Smoke: privacy policy row=%s" % str(main.current.rows.any(func(r): return r.title == "Privacy policy")))
 	main.current._toggle("large_letters")
 	main.current._toggle("high_contrast")
 	await _frames(3)
@@ -113,10 +114,13 @@ func _run() -> void:
 	main.show_home()
 	await _frames(25)
 	var won := 0
-	for n in [1, 2, 3, 4, 13, 20, 31, 61, 62, 81]:
+	for n in [1, 2, 4, 20, 22, 42, 62, 72, 112, 149]:
 		main.play_level(n)
 		await _frames(3)
 		var s = main.current
+		if s.dialog != null:
+			s.dialog.queue_free()  # the card that introduces a twist
+			await _frames(2)
 		s.idle_t = 99.0            # the guide appears
 		await _frames(3)
 		s.drag_col = 0             # a drag in progress, then released one tile down
@@ -137,7 +141,7 @@ func _run() -> void:
 		await _frames(40)          # win card, stars, confetti
 		if n == 62:
 			s._grant_double()
-		if n == 13:
+		if n == 20:
 			s._define(s.state.row_text(0)) # a tap on a word after the win
 			await _frames(3)
 	print("Smoke: %d of 10 levels won with hints" % won)
@@ -197,8 +201,35 @@ func _run() -> void:
 	main.current._claim()
 	await _frames(30)
 	print("Smoke: tapestries claimed=%d" % game.tapestries_claimed)
+	for w in ["TIGER", "HORSE", "EAGLE", "SHEEP", "CAMEL"]:
+		game.met_words[w] = true
+	var coins_c: int = game.coins
 	main.show_words()
 	await _frames(4)
+	main.current._family(0)
+	await _frames(4)
+	print("Smoke: collection coins %d -> %d" % [coins_c, game.coins])
+	# Word Rush: start, solve three boards, let the clock run out
+	main.play_rush()
+	await _frames(4)
+	var rush = main.current
+	rush.dialog.queue_free()
+	await _frames(2)
+	rush._start_run()
+	for k in 3:
+		await _frames(2)
+		for m in 8:
+			if rush.gap > 0.0:
+				break
+			var h: Array = LoomSolver.hint(rush.state, game.words)
+			rush.moves += 1
+			rush._apply(rush.state.shifted(h[0], h[1]))
+		rush.gap = 0.0
+		rush._next_board()
+	var rush_boards: int = rush.index
+	rush.left = 0.01
+	await _frames(6)
+	print("Smoke: rush boards=%d score=%d best=%d card=%s" % [rush_boards, rush.score, game.rush_best, str(rush.dialog != null)])
 	main.show_style()
 	await _frames(4)
 	for kind in ["purl", "tiles", "bg"]:

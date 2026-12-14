@@ -6,6 +6,11 @@ const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 4
 
 var words: WordList
+var met_words := {}              ## WORD of a family -> true once it stood on a won board (saved)
+var collections_claimed := {}    ## Collections.id -> true (saved)
+var rush_best := 0               ## best Word Rush score (saved)
+var rush_day := -1               ## day of the coins counted in rush_paid (saved)
+var rush_paid := 0
 var unlocked := 1                ## highest campaign level that can be played
 var stars := {}                  ## "level" -> best stars (1-3)
 var gift_day := -1               ## day of the free-coin videos counted in gift_videos (saved)
@@ -45,6 +50,7 @@ var reduce_motion := false
 var large_letters := false
 var high_contrast := false
 var reminders_on := true
+var analytics_on := true         ## usage statistics + crash reports (autoload Telemetry), as Knotlight
 var save_enabled := true         ## tests turn it off
 var launches := 0                ## app starts (saved): no app open ad on the very first one
 var last_app_open := 0           ## Unix time of the last app open ad (saved)
@@ -390,6 +396,46 @@ func add_bonus_word(word: String) -> bool:
 	return true
 
 
+## The words of a won board join their families (Collections).
+func meet_words(board: LoomState) -> void:
+	for r in board.rows:
+		var word := board.row_text(r)
+		if Collections.family_of(word) >= 0:
+			met_words[word] = true
+
+
+func collections_ready() -> int:
+	var n := 0
+	for f in Collections.count():
+		if Collections.ready(f, met_words, collections_claimed):
+			n += 1
+	return n
+
+
+## Pays the next goal of a family, once, with a connection. Returns the coins (0 = nothing paid).
+func claim_collection(family: int) -> int:
+	if not online or not Collections.ready(family, met_words, collections_claimed):
+		return 0
+	var goal := Collections.next_goal(family, collections_claimed)
+	collections_claimed[Collections.id(family, goal)] = true
+	coins += Collections.COINS[goal]
+	save()
+	return Collections.COINS[goal]
+
+
+## A Word Rush run ended: best score and capped coins. Returns the coins paid.
+func record_rush(boards: int, score: int) -> int:
+	if rush_day != today():
+		rush_day = today()
+		rush_paid = 0
+	var amount := Rush.coins(boards, rush_paid)
+	rush_paid += amount
+	rush_best = maxi(rush_best, score)
+	earn(amount)
+	save()
+	return amount
+
+
 func definition(word: String) -> String:
 	if _definitions.is_empty():
 		var f := FileAccess.open("res://data/words/definitions.txt", FileAccess.READ)
@@ -452,6 +498,7 @@ func buy_style(id: String) -> bool:
 		if not spend(int(item["price"])):
 			return false
 		owned_styles[id] = true
+		_event("shop_purchase", {"item": id, "price": int(item["price"])})
 	match Styles.kind_of(id):
 		"purl":
 			purl_style = id
@@ -542,6 +589,9 @@ func maybe_app_open(away_s: int) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if ads != null and ads.has_method("on_app_focus"):
+			ads.call("on_app_focus", what == NOTIFICATION_APPLICATION_FOCUS_IN)
 	if what == NOTIFICATION_APPLICATION_RESUMED:
 		check_connection()
 	if what == NOTIFICATION_APPLICATION_PAUSED:
@@ -569,16 +619,24 @@ func buzz(ms: int) -> void:
 
 # ---------------------------------------------------------------- save
 
+## Telemetry by name: tests load this script without the autoloads, where the identifier fails.
+func _event(name: String, params := {}) -> void:
+	var t := get_node_or_null("/root/Telemetry")
+	if t != null:
+		t.event(name, params)
+
+
 func save() -> void:
 	if not save_enabled:
 		return
-	var data := {"version": SAVE_VERSION, "unlocked": unlocked, "stars": stars, "coins": coins, "hints": hints,
+	var data := {"met_words": met_words, "collections_claimed": collections_claimed,
+		"rush_best": rush_best, "rush_day": rush_day, "rush_paid": rush_paid, "version": SAVE_VERSION, "unlocked": unlocked, "stars": stars, "coins": coins, "hints": hints,
 		"daily_day": daily_day, "daily_moves": daily_moves, "daily_stars": daily_stars, "daily_streak": daily_streak,
 		"daily_days": daily_days, "archive_open": archive_open, "gates_opened": gates_opened, "gift_day": gift_day, "gift_videos": gift_videos, "chest_at": chest_at, "star_chests_claimed": star_chests_claimed, "wheel_free_day": wheel_free_day, "wheel_video_day": wheel_video_day, "wheel_video_spins": wheel_video_spins, "missions_day": missions_day, "missions_progress": missions_progress, "missions_claimed": missions_claimed, "missions_bonus": missions_bonus, "word_book": word_book,
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
-		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on}
+		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on, "analytics_on": analytics_on}
 	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return
@@ -609,6 +667,11 @@ func load_save() -> void:
 		daily_days[str(daily_day)] = daily_stars
 	archive_open = _dict(d, "archive_open")
 	gates_opened = _dict(d, "gates_opened")
+	met_words = _dict(d, "met_words")
+	collections_claimed = _dict(d, "collections_claimed")
+	rush_best = maxi(0, int(d.get("rush_best", 0)))
+	rush_day = int(d.get("rush_day", -1))
+	rush_paid = maxi(0, int(d.get("rush_paid", 0)))
 	gift_day = int(d.get("gift_day", -1))
 	gift_videos = maxi(0, int(d.get("gift_videos", 0)))
 	chest_at = maxi(0, int(d.get("chest_at", 0)))
@@ -640,6 +703,7 @@ func load_save() -> void:
 	large_letters = bool(d.get("large_letters", false))
 	high_contrast = bool(d.get("high_contrast", false))
 	reminders_on = bool(d.get("reminders_on", true))
+	analytics_on = bool(d.get("analytics_on", true))
 
 
 ## A saved style id, or the free default when it is unknown or no longer owned.

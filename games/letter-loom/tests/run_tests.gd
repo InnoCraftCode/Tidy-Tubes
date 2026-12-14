@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless tests of the rules, the generator and the solver.
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run_tests.gd
 
+const FROZEN := "4c2b96af70266b9716d0f91261ca8494ee0aa54135441cc49cf0545ba113e0b2"
 var passed := 0
 var failed := 0
 var words: WordList
@@ -30,6 +31,9 @@ func _init() -> void:
 	_star_chest_tests()
 	_mission_tests()
 	_wheel_tests()
+	_rush_tests()
+	_collection_tests()
+	_frozen_level_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -128,7 +132,24 @@ func _rule_tests() -> void:
 	var apart := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 1], [0, 1, 0])
 	check(LoomSolver.par(apart, words) == -1 or not LoomSolver.winning(apart, words).has(PackedInt32Array([0, 0, 0])),
 		"the solver never separates tied columns")
-	check(not PuzzleGen.has_tie(80) and PuzzleGen.has_tie(81) and not PuzzleGen.has_tie(82), "ties start at level 81, one level in three")
+	# Mirror columns: 0 and 2 slide in opposite directions, in one move.
+	var mirror := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0], [0, 1, 0])
+	mirror.dir[2] = -1
+	var turned := mirror.shifted(0, 1)
+	check(turned.offset[0] == 1 and turned.offset[2] == 2 and turned.has_mirror(), "mirror columns go opposite ways")
+	check(turned.shifted(2, 1).key() == mirror.key(), "pulling the other mirror column undoes it")
+	check(LoomSolver.par(turned, words) == 1, "a mirror pair out of place is one move")
+	# A nailed column never moves, for the player or the solver.
+	var nail := LoomState.make(["CAT", "DOG", "SUN"], [1, 0, 0])
+	nail.nailed = 0
+	check(nail.shifted(0, 1).key() == nail.key(), "a nailed column does not slide")
+	check(LoomSolver.par(nail, words) == 2, "the others must come to the nailed column")
+	nail.nailed = -1
+	check(LoomSolver.par(nail, words) == 1, "without the nail, one move is enough")
+	# A veil follows its letter.
+	var veil := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0])
+	veil.veils = {Vector2i(0, 1): true}
+	check(veil.veiled(0, 1) and not veil.veiled(1, 1) and veil.shifted(1, 1).veiled(1, 1), "a veil travels with its letter")
 	var all := s.shifted(0, 1).shifted(1, 1).shifted(2, 1)
 	check(all.is_won(words) and all.row_text(0) == "SUN", "every column slid alike is still won")
 
@@ -148,15 +169,24 @@ func _generator_tests() -> void:
 	var b := PuzzleGen.level(7, words)
 	check(a.key() == b.key() and a.solved == b.solved, "a level number always gives the same puzzle")
 	check(PuzzleGen.size_for(1) == [3, 3] and PuzzleGen.size_for(61) == [5, 5], "board sizes grow with the level")
-	for n in range(1, 151):
+	var last_seen := {}
+	var shortest_rest := 9999
+	var by_place := {}
+	for n in range(1, 301):
 		var p := PuzzleGen.level(n, words)
 		var size := PuzzleGen.size_for(n)
 		check(p.rows == size[0] and p.cols == size[1], "L%d: board size" % n)
 		check(not p.is_won(words), "L%d: starts unsolved" % n)
 		var par := LoomSolver.par(p, words)
+		var twists := PuzzleGen.twists_for(n)
 		check(par >= 1 and par <= p.cols - 1, "L%d: par %d is between 1 and cols - 1" % [n, par])
-		check(par >= maxi(1, p.cols - (3 if PuzzleGen.has_tie(n) else 2)), "L%d: needs enough moves (par %d)" % [n, par])
-		check(p.has_ties() == PuzzleGen.has_tie(n), "L%d: tied columns only where planned" % n)
+		check(p.has_mirror() == twists.has("mirror") and (p.nailed >= 0) == twists.has("nail")
+			and p.veils.is_empty() != twists.has("veil") and p.has_ties() == (twists.has("tie") or twists.has("mirror")), "L%d: exactly the planned twists" % n)
+		var share := minf(1.0, float(PuzzleGen.WAVE[(n - 1) % 10]) + minf(0.15, n / 3000.0))
+		var wanted := maxi(1, roundi(share * PuzzleGen.hardest(p.rows, p.cols, twists)))
+		check(absi(par - wanted) <= 1, "L%d: par %d follows the wave (%d)" % [n, par, wanted])
+		if n > 120:
+			by_place[(n - 1) % 10] = int(by_place.get((n - 1) % 10, 0)) + par
 		# Playing the hints wins in exactly par moves.
 		var s := p
 		var used := 0
@@ -168,7 +198,40 @@ func _generator_tests() -> void:
 		var distinct := {}
 		for w in p.solved:
 			distinct[w] = true
+			if PuzzleGen.theme_index(n) < 0:
+				if last_seen.has(w):
+					shortest_rest = mini(shortest_rest, n - int(last_seen[w]))
+				last_seen[w] = n
 		check(distinct.size() == p.rows, "L%d: all words differ" % n)
+	check(shortest_rest >= 60, "a word rests at least 60 levels (shortest %d)" % shortest_rest)
+	check(by_place[8] > by_place[0] * 1.4, "the ninth level of a wave is clearly harder than the first (%d, %d)" % [by_place[8], by_place[0]])
+	for t in PuzzleGen.TWISTS:
+		check(PuzzleGen.twists_for(t[1]) == [t[0]], "%s is first met alone" % t[0])
+		for n in range(1, t[1]):
+			check(not PuzzleGen.twists_for(n).has(t[0]), "L%d: no %s before its introduction" % [n, t[0]])
+	# The pruned search finds exactly the positions a full search finds.
+	for n in [2, 22, 35, 42]:
+		var p := PuzzleGen.level(n, words)
+		var groups := p.groups()
+		var total := int(pow(p.rows, groups.size()))
+		var brute := 0
+		for index in total:
+			var s := p
+			var k := index
+			var legal := true
+			for g in groups:
+				var steps := k % p.rows
+				k /= p.rows
+				if steps != 0 and p.nailed >= 0 and p.group[p.nailed] == g:
+					legal = false
+				s = s.shifted(p.group.find(g), steps)
+			if legal and s.is_won(words):
+				brute += 1
+		check(LoomSolver.winning(p, words).size() == brute, "L%d: the solver misses nothing (%d ways)" % [n, brute])
+	check(PuzzleGen.weekday(0) == 3 and PuzzleGen.weekday(4) == 0, "1970-01-01 was a Thursday, the 5th a Monday")
+	for d in range(20787, 20787 + 28):
+		var p := PuzzleGen.daily(d, words)
+		check(p != null and LoomSolver.par(p, words) >= 1, "daily %d can be won" % d)
 	check(PuzzleGen.day_number(0) == 0 and PuzzleGen.day_number(86400 * 3 + 5) == 3, "day number from a Unix time")
 	var d1 := PuzzleGen.daily(20500, words)
 	var d2 := PuzzleGen.daily(20500, words)
@@ -195,37 +258,38 @@ func _economy_tests() -> void:
 
 
 func _pacing_tests() -> void:
-	# Owner's rules of 2026-11-25 (as Knotlight): every 2nd win from level 6, 60 s apart.
+	# Owner's rules of 2026-11-25 (as Knotlight): every 2nd win; since 2026-12-14 from level 4, 45 s apart.
 	var p := AdPacing.new()
 	var shown := 0
-	for level in range(1, 6):
+	for level in range(1, 4):
 		if p.on_win(level, level * 100.0):
 			shown += 1
-	check(shown == 0, "no interstitial during the first five levels")
+	check(shown == 0, "no interstitial during the first three levels")
 	var q := AdPacing.new()
 	check(not q.on_win(20, 1000.0), "not on the first win of a session")
 	check(q.on_win(21, 1100.0), "allowed on the second win")
 	q.on_full_screen_ad(1100.0)
-	check(not q.on_win(22, 1120.0) and not q.on_win(23, 1150.0), "never within 60 s of another full-screen ad")
+	check(not q.on_win(22, 1120.0) and not q.on_win(23, 1140.0), "never within 45 s of another full-screen ad")
 	check(not q.on_win(24, 1200.0) and q.on_win(25, 1210.0), "then again every second win")
+	check(AdPacing.new().on_win(4, 500.0) == false and AdPacing.MIN_LEVEL == 3, "interstitials start after level 3")
 	var r := AdPacing.new()
-	check(r.on_daily(500.0) and r.on_purchase(500.0) and r.on_popup_closed(500.0), "after a daily, a purchase or a closed offer card")
+	check(r.on_daily(500.0) and r.on_rush(500.0) and r.on_purchase(500.0) and r.on_popup_closed(500.0), "after a daily, a rush run, a purchase or a closed offer card")
 	r.on_full_screen_ad(500.0)
-	check(not r.on_daily(540.0) and not r.on_purchase(550.0) and not r.on_popup_closed(559.0), "all respect the 60 s gap")
+	check(not r.on_daily(530.0) and not r.on_rush(535.0) and not r.on_purchase(540.0) and not r.on_popup_closed(544.0), "all respect the 45 s gap")
 	check(r.wins == 0, "they do not count as level wins")
 	check(AdPacing.EVERY_WINS >= 2, "AdMob: at most one interstitial per two user actions")
 	# banner: puzzle screen only, not on the teaching levels
-	check(not AdPacing.banner_allowed(1, false) and not AdPacing.banner_allowed(3, false), "no banner on the first levels")
-	check(AdPacing.banner_allowed(4, false) and AdPacing.banner_allowed(1, true), "banner from level 4 and on daily puzzles")
-	# app open: never on the first launch, only past level 10, after an hour away, once per 4 h
+	check(not AdPacing.banner_allowed(1, false), "no banner on the first level")
+	check(AdPacing.banner_allowed(2, false) and AdPacing.banner_allowed(1, true), "banner from level 2 and on daily puzzles")
+	# app open: never on the first launch, only past level 5, after 15 min away, once an hour
 	var o := AdPacing.new()
 	var now := 1800000000
 	check(not o.app_open_allowed(now, 0, 50, 1 << 30, 1, 10.0), "no app open ad on the very first launch")
-	check(not o.app_open_allowed(now, 0, 8, 1 << 30, 5, 10.0), "no app open ad before level 11")
+	check(not o.app_open_allowed(now, 0, 5, 1 << 30, 5, 10.0), "no app open ad before level 6")
 	check(o.app_open_allowed(now, 0, 50, 1 << 30, 5, 10.0), "a cold start may show one")
-	check(not o.app_open_allowed(now, 0, 50, 1200, 5, 10.0), "not after a short break (20 min)")
-	check(o.app_open_allowed(now, 0, 50, 3600, 5, 10.0), "after an hour away")
-	check(not o.app_open_allowed(now, now - 3 * 3600, 50, 1 << 30, 5, 10.0), "at most one every 4 hours")
+	check(not o.app_open_allowed(now, 0, 50, 600, 5, 10.0), "not after a short break (10 min)")
+	check(o.app_open_allowed(now, 0, 50, 900, 5, 10.0), "after 15 minutes away")
+	check(not o.app_open_allowed(now, now - 3000, 50, 1 << 30, 5, 10.0), "at most one an hour")
 	o.on_full_screen_ad(100.0)
 	check(not o.app_open_allowed(now, 0, 50, 1 << 30, 5, 120.0), "never right after another full-screen ad")
 
@@ -581,3 +645,66 @@ func _wheel_tests() -> void:
 	check(g.spin_free() < 0, "wheel: the free spin is once a day")
 	check(g.spin_after_video() >= 0 and g.spin_after_video() >= 0 and g.spin_after_video() < 0, "wheel: two video spins a day")
 	g.free()
+
+
+func _rush_tests() -> void:
+	for i in 14:
+		var b := Rush.board(123, i, words)
+		check(b != null and LoomSolver.par(b, words) >= 1, "rush: board %d can be solved and is not already won" % i)
+		check(b.solved == Rush.board(123, i, words).solved, "rush: board %d is the same for a seed" % i)
+	check(Rush.next_multiplier(1, 2, 2) == 2 and Rush.next_multiplier(4, 3, 2) == 1, "rush: the multiplier rises at par, else falls to 1")
+	check(Rush.next_multiplier(Rush.MAX_MULTIPLIER, 1, 2) == Rush.MAX_MULTIPLIER, "rush: the multiplier is capped")
+	check(Rush.time_after(Rush.SECONDS) == Rush.SECONDS and Rush.time_after(10.0) == 10.0 + Rush.BONUS_SECONDS, "rush: bonus time, never above the start")
+	check(Rush.coins(0, 0) == 0 and Rush.coins(3, 0) == 9 and Rush.coins(999, 0) == Rush.COINS_PER_RUN, "rush: coins by board, capped a run")
+	check(Rush.coins(999, Rush.COINS_PER_DAY - 5) == 5 and Rush.coins(999, Rush.COINS_PER_DAY) == 0, "rush: coins capped a day")
+	var g = load("res://src/autoload/game.gd").new()
+	g.save_enabled = false
+	check(g.record_rush(4, 300) == 12 and g.rush_best == 300, "rush: a run pays and sets the best")
+	g.record_rush(1, 100)
+	check(g.rush_best == 300, "rush: a worse run keeps the best")
+	g.rush_day -= 1
+	g.rush_paid = Rush.COINS_PER_DAY
+	check(g.record_rush(2, 10) == 6, "rush: a new day pays again")
+	g.online = false
+	var purse: int = g.coins
+	g.record_rush(2, 10)
+	check(g.coins == purse and g.pending_coins == 6, "rush: offline, the coins wait")
+	g.free()
+
+
+func _collection_tests() -> void:
+	check(Collections.family_of("TIGER") == 0 and Collections.family_of("PIANO") == 5 and Collections.family_of("QQQQ") == -1, "collections: a word knows its family")
+	for f in Collections.count():
+		var all := {}
+		for w in PuzzleGen.THEMES[f]["w4"] + PuzzleGen.THEMES[f]["w5"]:
+			all[w] = true
+		check(Collections.found(f, all) >= Collections.GOALS[2], "collections: %s can be completed (%d words)" % [Collections.name_of(f), Collections.found(f, all)])
+		check(PurlTalk.FAMILY.size() > f and PurlTalk.FAMILY[f].size() > 0, "purl: has something to say about %s" % Collections.name_of(f))
+	var g = load("res://src/autoload/game.gd").new()
+	g.save_enabled = false
+	check(g.claim_collection(0) == 0, "collections: nothing to claim at the start")
+	g.meet_words(LoomState.make(["TIGER", "HORSE", "EAGLE", "SHEEP", "CAMEL"], [0, 0, 0, 0, 0]))
+	check(g.met_words.size() == 5 and g.collections_ready() == 1, "collections: a won board fills its family")
+	g.online = false
+	check(g.claim_collection(0) == 0, "collections: offline, the reward waits")
+	g.online = true
+	var before: int = g.coins
+	check(g.claim_collection(0) == Collections.COINS[0] and g.coins == before + Collections.COINS[0], "collections: online, paid")
+	check(g.claim_collection(0) == 0, "collections: never paid twice")
+	g.free()
+	for group in PurlTalk.FAMILY + [PurlTalk.ALMOST, PurlTalk.PERFECT, PurlTalk.LONELY]:
+		for text in group:
+			check(String(text).length() <= 17, "purl: '%s' is short enough to leave the move counter readable" % text)
+	check(PurlTalk.for_word("QQQQ", 3) == "" and PurlTalk.for_word("TIGER", 0) != PurlTalk.for_word("TIGER", 1), "purl: quiet on other words, lines rotate")
+
+
+## The campaign must never change by accident: a fingerprint of 120 levels and 30 dailies.
+func _frozen_level_tests() -> void:
+	var text := ""
+	for n in range(1, 121):
+		var s := PuzzleGen.level(n, words)
+		text += "%s|%s|%s|%s|%d|%s;" % [",".join(Array(s.solved)), s.key(), ",".join(Array(s.group)), ",".join(Array(s.dir)), s.nailed, str(s.veils.keys())]
+	for d in range(20780, 20810):
+		var s := PuzzleGen.daily(d, words)
+		text += "%s|%s;" % [",".join(Array(s.solved)), s.key()]
+	check(text.sha256_text() == FROZEN, "levels: the first 120 levels and 30 dailies are unchanged (%s)" % text.sha256_text())

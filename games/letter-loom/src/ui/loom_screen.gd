@@ -17,6 +17,7 @@ var state: LoomState
 var lit: Array[bool] = []
 var par := 0
 var moves := 0
+var telemetry_started := false     ## level_start sent once; later restarts are level_retry
 var hints := 0
 var day := 0
 
@@ -34,6 +35,11 @@ var mood := ""                   ## Purl's face: "", "oh", "wink"
 var mood_t := 0.0
 var floaters: Array = []         ## rising texts: {text, p, t, col}
 var flyers: Array = []           ## coins flying to the wallet: {from, t, delay}
+var bubble := ""                 ## what Purl is saying (PurlTalk)
+var bubble_t := 0.0
+var talk := 0                    ## rotates Purl's lines
+var almost_said := false         ## "one more row" once per board
+var perfect := false             ## won in par moves without a hint
 var shown_coins := -1.0          ## the wallet counter rolls towards Game.coins
 var stars_shown := 0             ## stars of the win card that already landed (one sound each)
 var offline_card_due := false    ## the "you're offline" card shows once the win card is up
@@ -69,12 +75,7 @@ var dialog: Dialog
 
 
 func _ready() -> void:
-	if daily:
-		day = archive_day if archive_day >= 0 else Game.today()
-		start_state = PuzzleGen.daily(day, Game.words)
-	else:
-		start_state = PuzzleGen.level(level_number, Game.words)
-		board_theme = PuzzleGen.theme_name(level_number)
+	_make_start()
 	board = Control.new()
 	board.clip_contents = true
 	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,12 +99,43 @@ func _ready() -> void:
 	resized.connect(_layout)
 	restart()
 	_layout()
+	_introduce.call_deferred()
 	if AdPacing.banner_allowed(level_number, daily):
 		Game.ads.banner_changed.connect(_layout)
 		Game.want_banner(self)
 		tree_exiting.connect(func():
 			Game.ads.banner_changed.disconnect(_layout)
 			Game.release_banner(self))
+
+
+## The first level of each twist explains it, once (not again when the level is replayed).
+const INTRO := {"nail": ["Nailed column", "A column with brass nails never moves. Bring the others to it!"],
+	"tie": ["Tied columns", "A cord joins two columns: they slide together, in one move."],
+	"veil": ["Veiled letters", "Balls of yarn hide some letters. They open when their row reads a word."],
+	"mirror": ["Mirror columns", "Slide one up and the other goes down, in one move."]}
+
+
+func _introduce() -> void:
+	if daily or not is_inside_tree() or dialog != null or Game.stars_for(level_number) > 0:
+		return
+	var twist := PuzzleGen.introduces(level_number)
+	if twist == "":
+		return
+	dialog = Dialog.open(self, INTRO[twist][0], INTRO[twist][1], [["Let's go", Callable(), false]])
+	var opened := dialog
+	dialog.tree_exited.connect(func():
+		if dialog == opened:
+			dialog = null)
+
+
+## The board to play (Word Rush brings its own).
+func _make_start() -> void:
+	if daily:
+		day = archive_day if archive_day >= 0 else Game.today()
+		start_state = PuzzleGen.daily(day, Game.words)
+	else:
+		start_state = PuzzleGen.level(level_number, Game.words)
+		board_theme = PuzzleGen.theme_name(level_number)
 
 
 ## Out of the puzzle: past puzzles go back to the calendar, the rest to the home screen.
@@ -123,6 +155,9 @@ func _tool(kind: String, action: Callable, skin: String) -> IconButton:
 
 
 func restart() -> void:
+	if not (self is RushScreen): # a rush reports its run once, at the end
+		Telemetry.event("level_retry" if telemetry_started else "level_start", _telemetry_params())
+		telemetry_started = true
 	state = start_state
 	par = LoomSolver.par(state, Game.words)
 	moves = 0
@@ -135,6 +170,9 @@ func restart() -> void:
 	won = false
 	win_t = 0.0
 	doubled = false
+	perfect = false
+	almost_said = false
+	bubble_t = 0.0
 	history.clear()
 	share_lines.clear()
 	if win_panel != null:
@@ -177,7 +215,7 @@ func _win_u() -> float:
 
 func _cell() -> float:
 	var room := _bottom() - 180.0 - 150.0 - 90.0 # header, tool bar, help line
-	var play := minf(minf((size.x - 64.0) / state.cols, room / state.rows), 132.0)
+	var play := minf(minf((size.x - 64.0) / state.cols, room / state.rows), 150.0)
 	# After a win the board shrinks just enough for the win card to sit under it, so every
 	# word stays readable on short screens.
 	var fit := minf(play, (_bottom() - 190.0 - _win_card_h() - 60.0) / state.rows)
@@ -188,8 +226,8 @@ func _board_rect() -> Rect2:
 	var cell := _cell()
 	var w := cell * state.cols
 	var h := cell * state.rows
-	# Centred in the space between the header and the tool bar, a little above the middle.
-	var top := maxf(200.0, 180.0 + (_bottom() - 180.0 - 150.0 - h) * 0.32)
+	# Centred between the header and the tool bar, so no empty band is left above the tools.
+	var top := maxf(200.0, 180.0 + (_bottom() - 180.0 - 150.0 - h) * 0.46)
 	top = lerpf(top, minf(top, 190.0), _win_u())
 	var jolt := 0.0
 	if shake_t > 0.0 and not Game.reduce_motion:
@@ -227,6 +265,12 @@ func _gui_input(event: InputEvent) -> void:
 			var b := _board_rect()
 			if b.grow(8).has_point(event.position):
 				var c := clampi(int((event.position.x - b.position.x) / _cell()), 0, state.cols - 1)
+				if c == state.nailed:
+					_say("This column is nailed down: move the others", 1.8)
+					Sfx.play("nope")
+					mood = "oh"
+					mood_t = 0.8
+					return
 				if locked.has(c):
 					_say("This column is already in place", 1.6)
 					Sfx.play("nope")
@@ -251,11 +295,18 @@ func _gui_input(event: InputEvent) -> void:
 			Game.buzz(4)
 
 
+## A drag cut short by the system (call, notification shade, an ad, app switch): the finger's
+## "up" never reaches the game, so the column is let go here instead of staying stuck.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and drag_col >= 0:
+		_release()
+
+
 func _release() -> void:
 	var c := drag_col
 	var steps := roundi(drag_px / _cell())
 	for k in state.tied(c):
-		settle[k] = [drag_px - steps * _cell(), SNAP]
+		settle[k] = [(drag_px - steps * _cell()) * state.dir[k] * state.dir[c], SNAP]
 	drag_col = -1
 	drag_px = 0.0
 	_acted()
@@ -283,7 +334,9 @@ func _apply(next: LoomState) -> void:
 		if lit[r] and not before[r]:
 			pop[r] = 0.0
 			found += 1
-			Sfx.word(r)
+			Sfx.word(lit.count(true) - 1) # each row adds the next note of the tune
+			talk += 1
+			_bubble(PurlTalk.for_word(state.row_text(r), talk))
 			_row_sparks(r, 9)
 			# A word nobody planned for this board: a bonus, paid the first time it is ever found.
 			var word := state.row_text(r)
@@ -306,6 +359,16 @@ func _apply(next: LoomState) -> void:
 		Game.buzz(25)
 	if state.is_won(Game.words):
 		_win()
+	elif found > 0 and not almost_said and state.rows > 2 and lit.count(true) == state.rows - 1:
+		almost_said = true
+		_bubble(PurlTalk.line(PurlTalk.ALMOST, talk))
+
+
+## Purl speaks for a moment; an empty text leaves the current bubble alone.
+func _bubble(text: String) -> void:
+	if text != "":
+		bubble = text
+		bubble_t = 1.9
 
 
 # ---------------------------------------------------------------- hints
@@ -354,10 +417,11 @@ func _use_hint() -> void:
 	if h.is_empty() or won:
 		return
 	hints += 1
+	Telemetry.event("hint_used", _telemetry_params())
 	history.clear() # a hint pins columns: no undo across it
 	for k in state.tied(h[0]):
 		locked[k] = true
-		settle[k] = [-float(_signed(h[1])) * _cell(), SNAP * 2.0] # the column visibly travels to its place
+		settle[k] = [-float(_signed(h[1])) * state.dir[k] * state.dir[h[0]] * _cell(), SNAP * 2.0] # the column visibly travels to its place
 	_acted()
 	_apply(state.shifted(h[0], h[1]))
 	share_lines.append({"lit": lit.duplicate(), "hint": true})
@@ -367,10 +431,18 @@ func _use_hint() -> void:
 
 
 ## Back one move. The move still counts (stars stay honest); undo itself is free.
+## What every level event carries (numbers only, nothing about the player).
+func _telemetry_params() -> Dictionary:
+	if daily:
+		return {"daily": true, "archive": archive_day >= 0}
+	return {"level": level_number, "daily": false}
+
+
 func _undo() -> void:
 	if won or history.is_empty() or drag_col >= 0:
 		return
 	state = history.pop_back()
+	Telemetry.event("level_undo", _telemetry_params())
 	lit = state.lit_rows(Game.words)
 	settle.clear()
 	_acted()
@@ -413,6 +485,11 @@ func _win() -> void:
 	won = true
 	win_t = 0.0
 	earned = Scoring.stars(moves, hints, par)
+	perfect = hints == 0 and moves <= par
+	Game.meet_words(state)
+	bubble_t = 0.0
+	if perfect:
+		_bubble(PurlTalk.line(PurlTalk.PERFECT, talk))
 	tools.visible = false
 	guide = []
 	var stitches_before := Game.stitches()
@@ -423,6 +500,10 @@ func _win() -> void:
 		paid = Game.record_win(level_number, earned)
 		ad_due = Game.pacing.on_win(level_number, Game.now_s()) and Game.ads.interstitial_ready()
 	stitched = Game.stitches() - stitches_before
+	if not (self is RushScreen):
+		var p := _telemetry_params()
+		p.merge({"stars": earned, "moves": moves, "par": par, "hints": hints})
+		Telemetry.event("daily_complete" if daily else "level_complete", p)
 	# daily missions
 	Game.note_mission("win")
 	if earned >= 3:
@@ -445,12 +526,16 @@ func _win() -> void:
 		Reminders.ask_permission() # a natural break, never at start-up
 	if not Game.reduce_motion:
 		var b := _board_rect()
-		for i in 46:
+		# the celebration changes from level to level, and is fuller for a perfect board
+		var look_i := (day if daily else level_number) % 3
+		var colours: Array = [[Look.HONEY, Look.TEAL, Look.HONEY_DEEP, Look.WOOD], [Color("#E76F51"), Color("#F2B134"), Color("#F7C8D4"), Look.TEAL],
+			[Color("#8E6BBF"), Color("#6FB7E8"), Look.HONEY, Color("#F2F0FF")]][look_i]
+		for i in (80 if perfect else 46):
 			var a := randf_range(-PI * 0.85, -PI * 0.15)
 			particles.append({"p": Vector2(randf_range(b.position.x, b.end.x), b.position.y + 20.0),
 				"v": Vector2(cos(a), sin(a)) * randf_range(260, 620), "life": randf_range(0.9, 1.6),
 				"rot": randf() * TAU, "spin": randf_range(-8, 8),
-				"c": [Look.HONEY, Look.TEAL, Look.HONEY_DEEP, Look.WOOD][i % 4]})
+				"c": colours[i % 4], "shape": look_i})
 
 
 func _show_win_panel() -> void:
@@ -619,6 +704,9 @@ func _process(delta: float) -> void:
 	combo_t = maxf(0.0, combo_t - delta)
 	shake_t = maxf(0.0, shake_t - delta)
 	mood_t = maxf(0.0, mood_t - delta)
+	bubble_t = maxf(0.0, bubble_t - delta)
+	if not won and level_number > 10 and not daily and dialog == null and idle_t >= 25.0 and idle_t - delta < 25.0:
+		_bubble(PurlTalk.line(PurlTalk.LONELY, talk)) # stuck for a while: a kind word, never an ad
 	if mood_t <= 0.0:
 		mood = ""
 	if shown_coins < 0.0:
@@ -673,7 +761,7 @@ func _process(delta: float) -> void:
 ## Pixels the column is away from its resting place right now (drag or settling).
 func _column_px(c: int) -> float:
 	if drag_col >= 0 and state.group[c] == state.group[drag_col]:
-		return drag_px
+		return drag_px * state.dir[c] * state.dir[drag_col]
 	if settle.has(c):
 		if Game.reduce_motion:
 			return 0.0
@@ -684,15 +772,23 @@ func _column_px(c: int) -> float:
 
 # ---------------------------------------------------------------- drawing
 
-func _draw() -> void:
-	var title := "Level %d" % level_number
+func _title() -> String:
 	if daily:
-		title = "Daily puzzle" if archive_day < 0 else "Daily  -  %s" % ArchiveScreen.date_label(day)
-	elif board_theme != "":
-		title = "Level %d  -  %s" % [level_number, board_theme]
-	Look.headline(self, Vector2(100, 76), title, size.x - 300, 40 if title.length() < 16 else 32, Color.WHITE, Look.PLUM, 8, HORIZONTAL_ALIGNMENT_LEFT)
+		return "Daily puzzle" if archive_day < 0 else "Daily  -  %s" % ArchiveScreen.date_label(day)
+	if board_theme != "":
+		return "Level %d  -  %s" % [level_number, board_theme]
+	return "Level %d" % level_number
+
+
+func _sub() -> String:
+	return "Moves %d  /  Par %d" % [moves + hints * Scoring.HINT_COST, par]
+
+
+func _draw() -> void:
+	var title := _title()
+	Look.headline(self, Vector2(100, 76), title, size.x - 300, 40 if title.length() < 16 else 32, Look.PLUM_DEEP, Color.WHITE, 8, HORIZONTAL_ALIGNMENT_LEFT)
 	# moves and par in a pill under the title
-	var sub := "Moves %d  /  Par %d" % [moves + hints * Scoring.HINT_COST, par]
+	var sub := _sub()
 	var sub_w := Look.font().get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 36.0
 	Look.pill(self, Rect2(100, 96, sub_w, 40))
 	draw_string(Look.font(), Vector2(118, 124), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
@@ -714,6 +810,8 @@ func _draw() -> void:
 	frame.shadow_offset = Vector2(0, 6)
 	draw_style_box(frame, b.grow(16))
 	for y in [b.position.y - 16.0, b.end.y]:
+		if Look.beam(self, Rect2(b.position.x - 36, y - 6, b.size.x + 72, 28)):
+			continue
 		var bar := StyleBoxFlat.new()
 		bar.bg_color = Look.WOOD
 		bar.border_color = Look.WOOD_DARK
@@ -729,7 +827,15 @@ func _draw() -> void:
 		var s := _signed(guide[1])
 		help = "Slide this column %s" % ("down" if s > 0 else "up")
 	elif moves == 0 and hints == 0:
-		help = "Two columns are tied: they slide together." if state.has_ties() else "Slide a column up or down."
+		help = "Slide a column up or down."
+		if state.has_mirror():
+			help = "Mirror columns: one goes up, the other down."
+		elif state.has_ties():
+			help = "Two columns are tied: they slide together."
+		elif state.nailed >= 0:
+			help = "The nailed column never moves."
+		elif not state.veils.is_empty():
+			help = "Veiled letters show when their row is a word."
 		if board_theme != "":
 			help = "Theme: %s. Every word is about it." % board_theme.to_lower()
 	draw_string(Look.font(), Vector2(0, b.end.y + 70), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK_SOFT)
@@ -746,6 +852,15 @@ func _draw_board() -> void:
 				halo.bg_color = Color(Look.HONEY, 0.22 + (0.18 * sin(pop[r] / 0.9 * PI) if pop.has(r) else 0.0))
 				halo.set_corner_radius_all(int(cell * 0.22))
 				board.draw_style_box(halo, Rect2(0, r * cell, board.size.x, cell).grow(-1))
+		if not won and state.rows > 2 and lit.count(true) == state.rows - 1:
+			# almost there: the last row glows softly, waiting for its word
+			var wait_row := lit.find(false)
+			var ring := StyleBoxFlat.new()
+			ring.draw_center = false
+			ring.border_color = Color(Look.HONEY_DEEP, 0.6 if Game.reduce_motion else 0.45 + 0.35 * sin(t * 4.0))
+			ring.set_border_width_all(4)
+			ring.set_corner_radius_all(int(cell * 0.22))
+			board.draw_style_box(ring, Rect2(0, wait_row * cell, board.size.x, cell).grow(-2))
 	for c in state.cols:
 		var px := _column_px(c)
 		var whole := floori(px / cell)
@@ -770,6 +885,21 @@ func _draw_board() -> void:
 				lift.set_corner_radius_all(int(cell * 0.2))
 				board.draw_style_box(lift, Rect2(rect.position + Vector2(0, 8), rect.size))
 			board.draw_style_box(Look.tile_box(glow), rect)
+			if c == state.nailed and not glow: # a darker wood tint: this column does not move
+				var fixed := StyleBoxFlat.new()
+				fixed.bg_color = Color(Look.WOOD, 0.28)
+				fixed.set_corner_radius_all(int(cell * 0.2))
+				board.draw_style_box(fixed, rect.grow(-2))
+			if not glow and not won and state.veiled(r, c):
+				# a ball of yarn hides the letter until its row reads a word
+				var m := rect.get_center() - Vector2(0, 4)
+				var br := rect.size.x * 0.27
+				if Look.sprite(board, "yarn", m, br * 2.3):
+					continue
+				board.draw_circle(m, br, Color("#8E6BBF"))
+				for turn in 3:
+					board.draw_arc(m, br * (0.85 - turn * 0.25), 0.4 + turn * 0.9, 3.4 + turn * 0.9, 14, Color(1, 1, 1, 0.45), 3.0, true)
+				continue
 			var size_px := int(cell * (0.68 if Game.large_letters else 0.56))
 			board.draw_string(Look.bold(), rect.position + Vector2(0, rect.size.y * 0.5 + size_px * 0.34),
 				state.letter(r, c), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size_px, Look.tile_ink(glow))
@@ -784,7 +914,7 @@ func _draw_overlay() -> void:
 	if not guide.is_empty() and not won and drag_col < 0:
 		var dir := 1.0 if _signed(guide[1]) > 0 else -1.0
 		for c in state.tied(guide[0]):
-			_draw_guide_column(Rect2(b.position.x + c * cell, b.position.y, cell, b.size.y), dir, cell)
+			_draw_guide_column(Rect2(b.position.x + c * cell, b.position.y, cell, b.size.y), dir * state.dir[c] * state.dir[guide[0]], cell)
 	# Tied columns: a teal cord over the top bar joins them, with a knot above each.
 	for g in state.groups():
 		var members: Array[int] = []
@@ -797,11 +927,24 @@ func _draw_overlay() -> void:
 		var first := b.position.x + (members[0] + 0.5) * cell
 		var last := b.position.x + (members[members.size() - 1] + 0.5) * cell
 		overlay.draw_line(Vector2(first, y), Vector2(last, y), Look.TEAL_DEEP, 6.0, true)
+		var mirror := false
+		for c in members:
+			mirror = mirror or state.dir[c] < 0
 		for c in members:
 			var x := b.position.x + (c + 0.5) * cell
 			overlay.draw_line(Vector2(x, y), Vector2(x, b.position.y - 8.0), Look.TEAL_DEEP, 6.0, true)
 			overlay.draw_circle(Vector2(x, y), 11.0, Look.TEAL_DEEP)
-			overlay.draw_circle(Vector2(x, y), 7.0, Look.TEAL)
+			overlay.draw_circle(Vector2(x, y), 7.0, Color("#F28C5B") if mirror else Look.TEAL)
+			if mirror: # arrows on the cord: one up, the other down
+				var up := -1.0 if state.dir[c] > 0 else 1.0
+				var tip := Vector2(x, y + up * 25.0)
+				overlay.draw_polyline(PackedVector2Array([tip + Vector2(-11, -up * 11.0), tip, tip + Vector2(11, -up * 11.0)]), Color("#C85A28"), 6.0, true)
+	if state.nailed >= 0: # two brass nails through the bars
+		var nx := b.position.x + (state.nailed + 0.5) * cell
+		for ny in [b.position.y - 8.0, b.end.y + 8.0]:
+			overlay.draw_circle(Vector2(nx, ny + 2.0), 12.0, Look.WOOD_DARK)
+			overlay.draw_circle(Vector2(nx, ny), 11.0, Color("#D9A441"))
+			overlay.draw_circle(Vector2(nx - 3.0, ny - 3.0), 4.0, Color(1, 1, 1, 0.6))
 	# Purl sits on the top bar, looks at the dragged column and hops when a word appears.
 	var hop := 0.0 if Game.reduce_motion else sin(clampf(hop_t / 0.45, 0.0, 1.0) * PI)
 	if won and not Game.reduce_motion:
@@ -810,6 +953,8 @@ func _draw_overlay() -> void:
 	if drag_col >= 0:
 		look = clampf((b.position.x + (drag_col + 0.5) * cell - (b.end.x - 30.0)) / 200.0, -1.0, 1.0)
 	Look.purl(overlay, Vector2(b.end.x - 30.0, b.position.y - 44.0), 27.0, t, hop, 1.0 if won or hop_t > 0.0 else 0.0, look, mood)
+	if bubble_t > 0.0:
+		_draw_bubble(Vector2(b.end.x - 66.0, b.position.y - 60.0))
 	for p in particles:
 		var alpha := clampf(p["life"] * 2.0, 0.0, 1.0)
 		if p.get("kind", "") == "spark":
@@ -817,7 +962,15 @@ func _draw_overlay() -> void:
 			Look.spark(overlay, p["p"], p["r"] * (0.4 + 0.6 * sin(k * PI)), Color(p["c"], alpha), p["rot"])
 			continue
 		overlay.draw_set_transform(p["p"], p["rot"], Vector2.ONE)
-		overlay.draw_rect(Rect2(-7, -4, 14, 8), Color(p["c"], alpha))
+		match int(p.get("shape", 0)):
+			1:
+				overlay.draw_circle(Vector2(-3, 0), 5.5, Color(p["c"], alpha)) # petals
+				overlay.draw_circle(Vector2(3, 0), 5.5, Color(p["c"], alpha))
+			2:
+				overlay.draw_circle(Vector2.ZERO, 8.0, Color(p["c"], alpha)) # little balls of yarn
+				overlay.draw_arc(Vector2.ZERO, 4.5, 0.3, 3.4, 8, Color(1, 1, 1, 0.5 * alpha), 1.5)
+			_:
+				overlay.draw_rect(Rect2(-7, -4, 14, 8), Color(p["c"], alpha))
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for f in floaters: # "+2" rising from a bonus word
 		var u: float = f["t"] / 1.2
@@ -850,6 +1003,21 @@ func _draw_overlay() -> void:
 		_draw_win()
 
 
+## Purl's speech bubble, to the left of Purl, its tail at `tip`.
+func _draw_bubble(tip: Vector2) -> void:
+	var a := clampf(bubble_t / 0.25, 0.0, 1.0)
+	var w := Look.bold().get_string_size(bubble, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 36.0
+	var r := Rect2(maxf(12.0, tip.x - 14.0 - w), tip.y - 24.0, w, 46)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(1, 1, 1, 0.96 * a)
+	box.set_corner_radius_all(20)
+	box.shadow_color = Color(Look.WOOD_DARK, 0.22 * a)
+	box.shadow_size = 8
+	overlay.draw_style_box(box, r)
+	overlay.draw_colored_polygon(PackedVector2Array([Vector2(r.end.x - 4, tip.y - 8), tip, Vector2(r.end.x - 4, tip.y + 10)]), Color(1, 1, 1, 0.96 * a))
+	overlay.draw_string(Look.bold(), r.position + Vector2(0, 32), bubble, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color(Look.INK, a))
+
+
 func _draw_guide_column(col: Rect2, dir: float, cell: float) -> void:
 	var pulse := 0.5 if Game.reduce_motion else 0.5 + 0.5 * sin(t * 5.0)
 	var ring := StyleBoxFlat.new()
@@ -879,7 +1047,7 @@ func _draw_win() -> void:
 	box.shadow_color = Color(Look.WOOD_DARK, 0.3 * u)
 	box.shadow_size = 14
 	overlay.draw_style_box(box, card)
-	overlay.draw_string(Look.bold(), Vector2(card.position.x, card.position.y + 58), "Every row is a word!",
+	overlay.draw_string(Look.bold(), Vector2(card.position.x, card.position.y + 58), "Perfect!" if perfect else "Every row is a word!",
 		HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 38, Color(Look.INK, u))
 	for i in 3:
 		var appear := clampf((win_t - 0.25 - i * 0.15) / 0.2, 0.0, 1.0)

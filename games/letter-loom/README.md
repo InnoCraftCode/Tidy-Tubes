@@ -24,6 +24,8 @@ Separate game: do not mix code or art with Knotlight or Tidy Tubes (only techniq
 | `tools/` | `build_accept_lists.gd` (accept lists from ENABLE), `build_definitions.gd` (definitions from WordNet), `make_music.gd` (music loop) |
 | `tests/run_tests.gd` | Headless tests: words, rules, solver, 150 generated levels, themes, tapestry, share grid, reminders, progress (5434 checks) |
 | `tests/smoke_screens.gd` | Plays levels, hints, wins, dialogs headless. Run it with a time limit: a script error never quits Godot |
+| `tests/smoke_input.gd` | Real taps through the viewport: the home screen still answers after a page or a dialog, a tap during a slide does nothing (regression of 2026-12-10) |
+| `tests/ad_watchdog.gd` | AdMob provider with a fake plugin: an ad that never shows still releases the game (no reward), one full-screen ad at a time (~12 s) |
 | `tests/capture_screens.gd` | Renders 15 screens to PNG (needs a window) |
 | `tests/make_icon.gd` | Renders the icon and Android launcher layers into `assets/icons/` |
 
@@ -55,6 +57,18 @@ Package id: **com.ben.laama.purlword** (final once uploaded).
   band, page can scroll 220 below level 1, no Home button) and draws over it the star/coin pills, the
   gear, then a bottom bar with Play + Daily and Past / Tapestry / Words / Shop. `main.show_levels()`
   now opens the home. Review: `tests/capture_home.gd`.
+- **Level rules version 2** (2026-11-30, owner: nobody plays yet, levels may change): waves of ten levels
+  (`PuzzleGen.WAVE`), words dealt from shuffled decks (everyday words first), twists `nail` (22), `tie` (42), `veil` (72)
+  and `mirror` (112), two at once on peaks from 90, 12 themes, dailies from easy Monday to expert Sunday.
+  `LoomSolver` prunes by word beginnings (0.4 ms a level on average on the dev PC). Measure: `tools/level_report.gd`.
+  Review: `tests/capture_twists.gd`. After the first public release: append only. Old sources:
+  `backups/2026-11-30-purlword-levels`. Any older text in this file about levels 81+ ties is superseded.
+- **Word Rush, word families, talking Purl** (2026-11-29, owner: "add more in the game, attractive"; not in an
+  AAB yet, next versionCode 13): `rush.gd` + `rush_screen.gd` (90 s of small boards, from level 10, coins capped
+  a day, no ads inside, extends LoomScreen), `collections.gd` (six families, three goals each, cards above the
+  word book, claims need a connection), `purl_talk.gd` (speech bubbles), the last row glows, rows play a rising
+  tune, "Perfect!" win and three celebrations. A test freezes levels 1-120 and 30 dailies (`FROZEN`): it must
+  only change on purpose. Review: `tests/capture_rush.gd`.
 - **Daily reasons to come back** (night of 2026-11-27, all pure + tested, claims need a connection):
   star chests every 50 stars (`star_chests.gd`), three daily missions with a bonus chest
   (`missions.gd`, page `missions_screen.gd`), a lucky wheel with one free spin a day and two video spins
@@ -116,9 +130,36 @@ Package id: **com.ben.laama.purlword** (final once uploaded).
   password only in the git-ignored `release-signing.properties`. **Back both files up**: losing them
   blocks every update. Export with the `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables (see Knotlight's
   release plan), preset "Android Release" -> `build/purlword-release.aab`. versionCode bumps every build
-  (1.0.0 = 10 with the plum icon; 9 had the cream icon; 8: 6 had the map opening on the wrong levels, 7 the old flat look; neither uploaded).
+  (1.0.0 = 14 on 2026-12-02: Firebase Analytics + Crashlytics; 13 on 2026-12-01: privacy policy link in Settings, Word Rush, level rules v2; 10 with the plum icon; 9 had the cream icon; 8: 6 had the map opening on the wrong levels, 7 the old flat look; neither uploaded).
 
 Credits to show before release: WordNet licence (`data/words/WORDNET-LICENSE.txt`), fonts (OFL).
 
 Not done yet (see the roadmap in the design document): real AdMob plugin and consent, name availability check, release preset and upload
 key, store kit, Play Games leaderboards, Firebase.
+
+## 2026-12-14: sharper look, richer icons, more ads (AAB 1.0.2 = versionCode 16)
+
+- **1080p**: the game already draws at the phone's own resolution; button skins are now painted at
+  3 texels per unit (`button_art.gd`, `HiResBox`) and every `tests/capture_*.gd` renders 1080 x 1920.
+- **Icons**: `Look.grad_poly / grad_rr / orb / gloss` shade the icons (light from above, rim, gloss)
+  instead of flat fills; new coloured bar icons, gold star chest, target for missions.
+- **Ads (owner: more ads)**: interstitials from level 4 (was 6), 45 s apart (was 60), also after a
+  Word Rush run; banner from level 2 (was 4); app open ad past level 5, after 15 min away, at most
+  one an hour (was level 10, 1 h, 4 h). `EVERY_WINS` stays 2 (AdMob guidance). GDD section 8 still
+  shows older numbers.
+
+## 2026-12-14: AAB 1.0.4 = versionCode 18 (1.0.3 + 13 more 3D map props; not uploaded; 17 = 1.0.3). Next 19.
+
+## 3D-rendered icons (started after the 1.0.2 AAB, shipped in 1.0.3)
+
+`tools/render_icons_3d.gd` (needs a window) builds each icon as a small 3D model from primitives,
+lights it and saves `assets/icons3d/<kind>.png` (256 px, transparent, imported with mipmaps: after a
+first import set `mipmaps/generate=true` in the new `.import` file and import again). `Look.icon3d()`
+serves them; `Look.icon()` and `Look.coin()` draw the picture when it exists, the vector icon otherwise.
+Done: coin, star (HUD), both chests, calendar, tapestry, book, bag, target, wheel, stopwatch body,
+letter tiles (grey model tinted by the tile style: `Look.tint`, `ButtonArt.picture`), map level buttons,
+trees, pines, bushes, rocks, haystacks, houses (3 aligned layers: body, tinted roof, lit windows), windmill tower, lighthouse, fountain, clouds (`Look.sprite`).
+Also 3D since 2026-12-14: home, back, gear, undo, restart, bulb icons, the two loom bars (`Look.beam`), the veil yarn ball; Purl keeps its drawn face over a shaded body.
+Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glow`), out-of-focus yarn balls, 3D floating tiles. Map ground: edge shading, soft hills, 3D grass tufts, shaded road.
+More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
+Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.

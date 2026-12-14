@@ -6,6 +6,8 @@ extends Control
 ## Draws and routes taps only; the settings live in Game.
 
 const ROW_H := 88.0
+## Google Play wants the policy reachable from inside the game too, not only on the store page.
+const PRIVACY_URL := "https://innocraftcode.github.io/purlword/privacy-policy/"
 
 var main: Node
 var back: IconButton
@@ -35,8 +37,12 @@ func _ready() -> void:
 	_group([["Large letters", "Bigger tiles and text in the puzzle", "large_letters"],
 		["High contrast", "Stronger colours and outlines", "high_contrast"],
 		["Calm animations", "Less motion on every screen", "reduce_motion"]])
+	if Telemetry.ready(): # only builds that carry Firebase collect anything
+		_section("Privacy")
+		_group([["Usage statistics", "Anonymous play stats and crash reports", "analytics_on"]])
 	_section("About")
-	var about := [["Credits", "Words, definitions, fonts", _credits]]
+	var about := [["Credits", "Words, definitions, fonts", _credits],
+		["Privacy policy", "Opens in your browser", _privacy_policy]]
 	if Game.ads.privacy_required():
 		about.append(["Privacy options", "Choose how ads use your data", func(): Game.ads.show_privacy()])
 	_group(about)
@@ -105,6 +111,8 @@ func _toggle(setting: String) -> void:
 		Music.set_enabled(Game.music_on)
 	if setting == "haptics_on":
 		Game.buzz(20)
+	if setting == "analytics_on":
+		Telemetry.apply_consent()
 	if setting == "reminders_on":
 		Reminders.reschedule()
 
@@ -118,6 +126,13 @@ func _credits() -> void:
 		"Fonts: Baloo 2 and Nunito, SIL Open Font License.",
 		"Music, sounds and art: made for Purlword."]
 	dialog = Dialog.open(self, "Credits", "\n".join(lines), [["Close", Callable(), false]])
+
+
+## The address is shown when no browser can open it.
+func _privacy_policy() -> void:
+	Sfx.play("tap")
+	if OS.shell_open(PRIVACY_URL) != OK:
+		dialog = Dialog.open(self, "Privacy policy", PRIVACY_URL, [["Close", Callable(), false]])
 
 
 func _draw() -> void:

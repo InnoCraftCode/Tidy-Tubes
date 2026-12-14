@@ -20,7 +20,7 @@ const CAPTIONS := [
 var main: Control
 var out := "user://store"
 var L                            ## the Look script, loaded once the autoloads exist
-var shots := {}                  ## name -> Image (720 x 1280 game frame)
+var shots := {}                  ## name -> Image (1080 x 1920 game frame)
 
 
 func _init() -> void:
@@ -45,7 +45,7 @@ func _grab(name: String) -> void:
 
 func _run() -> void:
 	L = load("res://src/ui/look.gd")
-	root.size = Vector2i(720, 1280)
+	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var game = root.get_node("Game")
 	game.save_enabled = false
 	game.sound_on = false

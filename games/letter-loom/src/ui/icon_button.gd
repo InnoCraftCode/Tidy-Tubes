@@ -43,8 +43,8 @@ func _draw() -> void:
 	if caption == "":
 		Look.icon(self, kind, Vector2(size.x / 2.0, size.y / 2.0 - 3.0 + sink), minf(size.x, size.y) * 0.46, col)
 	else:
-		var s := minf(size.y * 0.42, 46.0)
-		Look.icon(self, kind, Vector2(size.x / 2.0, size.y * 0.40 + sink), s, col)
+		var s := minf(size.y * 0.46, 54.0)
+		Look.icon(self, kind, Vector2(size.x / 2.0, size.y * 0.38 + sink), s, col)
 		draw_string(Look.font(), Vector2(0, size.y - 22.0 + sink), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 19, col)
 	if badge != "":
 		var at := Vector2(size.x - 14.0, 14.0)
