@@ -148,7 +148,7 @@ key, store kit, Play Games leaderboards, Firebase.
   one an hour (was level 10, 1 h, 4 h). `EVERY_WINS` stays 2 (AdMob guidance). GDD section 8 still
   shows older numbers.
 
-## 2026-12-14: AAB 1.0.4 = versionCode 18 (1.0.3 + 13 more 3D map props; not uploaded; 17 = 1.0.3). Next 19.
+## 2026-12-14: AAB 1.0.5 = versionCode 19 (2.5D pass: docs/AUDIT.md + docs/PLAN.md; safe area, sunk board, cast shadows, 3D wheel and Purl; not uploaded; 18 = 1.0.4, 17 = 1.0.3). Next 20.
 
 ## 3D-rendered icons (started after the 1.0.2 AAB, shipped in 1.0.3)
 
