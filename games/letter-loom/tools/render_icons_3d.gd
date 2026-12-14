@@ -342,6 +342,7 @@ func _pine_top() -> Node3D:
 	var white := _mat(NEUTRAL, 0.75)
 	for k in 3:
 		_cone(n, 0.95 - k * 0.22, 0.95, white, Vector3(0, -0.6 + k * 0.58, 0))
+	n.rotation_degrees = Vector3(16, 0, 0)
 	return n
 
 

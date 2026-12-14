@@ -511,10 +511,16 @@ func _props_static() -> void:
 			var p := Vector2(pc["x"], _sy(pc["yb"]))
 			if _visible(p.y):
 				_piece(pc["kind"], p, 0.0, MapScenery.night(_f_at(p.y)), pc["c"])
+		var near_last: Array = [] # far objects first, so the nearest one is drawn over the others
 		for pp in d["placed"]:
 			var p := Vector2(pp["x"], _sy(pp["yb"]))
 			if _visible(p.y):
-				_prop(pp["kind"], p, pp["s"], pp["pr"], 0.0, MapScenery.night(_f_at(p.y)))
+				near_last.append([p.y, pp])
+		near_last.sort_custom(func(a, b): return a[0] < b[0])
+		for item in near_last:
+			var pp: Dictionary = item[1]
+			var p := Vector2(pp["x"], item[0])
+			_prop(pp["kind"], p, pp["s"], pp["pr"], 0.0, MapScenery.night(_f_at(p.y)))
 
 
 ## What moves among the props (butterflies, water, ducks, sails, smoke) and the night glows.
@@ -589,7 +595,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 		"pine":
 			_pine(p, s, t, seed)
 		"bush":
-			_ell(p + Vector2(4, 8) * s, 26 * s, 12 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(4, 8) * s, 26 * s, 12 * s)
 			if not Look.sprite(cv, "bush", p + Vector2(0, -2) * s, 54 * s, Look.tint(leaf)):
 				for k in 3:
 					cv.draw_circle(p + Vector2(-12 + k * 12, -2 + absf(k - 1) * 4) * s, 13 * s, leaf_dark if k != 1 else leaf)
@@ -601,7 +607,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				var q := p + Vector2(cos(k * 1.9 + seed) * 16, sin(k * 2.3 + seed) * 10) * s
 				_flower(q, 5.0 * s, PETALS[(seed + k) % PETALS.size()])
 		"flowerbed":
-			_ell(p + Vector2(0, 4), 42 * s, 24 * s, Color(0, 0, 0, 0.10))
+			_shadow(p + Vector2(0, 4), 42 * s, 24 * s)
 			_ell(p, 40 * s, 22 * s, Color("#F4F1E6"))
 			_ell(p, 34 * s, 17 * s, Color("#8B5E3C"))
 			for row in 3:
@@ -611,7 +617,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 		"butterflies":
 			_flower(p, 5.0 * s, c)
 		"bench":
-			_ell(p + Vector2(4, 10), 30 * s, 8 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(4, 10), 30 * s, 8 * s)
 			if Look.sprite(cv, "bench", p + Vector2(0, 2) * s, 60 * s):
 				return
 			cv.draw_rect(Rect2(p + Vector2(-28, -6) * s, Vector2(56, 8) * s), Color("#A0703F"))
@@ -629,7 +635,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				cv.draw_circle(q + Vector2(-r * 0.4, -r * 0.3), r * 0.22, Color.WHITE)
 				cv.draw_circle(q + Vector2(r * 0.35, -r * 0.1), r * 0.16, Color.WHITE)
 		"log":
-			_ell(p + Vector2(3, 8), 34 * s, 9 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(3, 8), 34 * s, 9 * s)
 			if Look.sprite(cv, "log", p, 64 * s):
 				return
 			cv.draw_rect(Rect2(p + Vector2(-30, -9) * s, Vector2(60, 18) * s), Color("#8A5A32"))
@@ -644,7 +650,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				if k % 2 == 0:
 					cv.draw_line(top, top + Vector2(0, 9) * s, Color("#7A4E2A"), 4.0 * s, true)
 		"rock":
-			_ell(p + Vector2(4, 6) * s, 22 * s, 9 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(4, 6) * s, 22 * s, 9 * s)
 			if not Look.sprite(cv, "rock", p, 44 * s):
 				_ell(p, 20 * s, 14 * s, Color("#9AA0A6"))
 				_ell(p + Vector2(-5, -4) * s, 8 * s, 5 * s, Color("#BFC4C9"))
@@ -667,14 +673,14 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 		"field":
 			_field(p, s, seed)
 		"haystack":
-			_ell(p + Vector2(5, 10) * s, 24 * s, 9 * s, Color(0, 0, 0, 0.13))
+			_shadow(p + Vector2(5, 10) * s, 24 * s, 9 * s)
 			if not Look.sprite(cv, "haystack", p + Vector2(0, -5) * s, 42 * s):
 				cv.draw_circle(p, 20 * s, Color("#E3B94F"))
 				cv.draw_rect(Rect2(p + Vector2(-20, 0) * s, Vector2(40, 10) * s), Color("#E3B94F"))
 				for k in 4:
 					cv.draw_line(p + Vector2(-14 + k * 9, -10) * s, p + Vector2(-12 + k * 9, 8) * s, Color("#C99A35"), 1.5, true)
 		"umbrella":
-			_ell(p + Vector2(8, 10) * s, 30 * s, 12 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(8, 10) * s, 30 * s, 12 * s)
 			if Look.icon3d("umbrella_a") != null:
 				cv.draw_rect(Rect2(p + Vector2(18, 16) * s, Vector2(30, 14) * s), Color("#5B8BD9"))
 				Look.sprite(cv, "umbrella_b", p + Vector2(0, -14) * s, 78 * s)
@@ -687,7 +693,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 			cv.draw_circle(p, 3 * s, Color("#6B4A2B"))
 			cv.draw_rect(Rect2(p + Vector2(18, 16) * s, Vector2(30, 14) * s), Color("#5B8BD9")) # a towel
 		"palm":
-			_ell(p + Vector2(14, 14) * s, 30 * s, 10 * s, Color(0, 0, 0, 0.12))
+			_shadow(p + Vector2(14, 14) * s, 30 * s, 10 * s)
 			if Look.sprite(cv, "palm", p + Vector2(2, 6) * s, 66 * s):
 				return
 			cv.draw_line(p + Vector2(0, 26) * s, p, Color("#9C6B3C"), 6.0 * s, true)
@@ -795,7 +801,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 		"windmill":
 			if still:
 				_field(p + Vector2(0, 52), 1.15, ch)
-				_ell(p + Vector2(10, 30), 34, 12, Color(0, 0, 0, 0.14))
+				_shadow(p + Vector2(10, 30), 34, 12)
 				if not Look.sprite(cv, "windmill", p + Vector2(0, -12), 46.0):
 					cv.draw_colored_polygon(PackedVector2Array([p + Vector2(-22, 30), p + Vector2(22, 30), p + Vector2(14, -34), p + Vector2(-14, -34)]), Color("#F2E6D0"))
 					cv.draw_colored_polygon(PackedVector2Array([p + Vector2(-18, -32), p + Vector2(18, -32), p + Vector2(0, -54)]), Color("#C0504D"))
@@ -817,7 +823,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 				cv.draw_circle(hub, 6, Color("#6B4A2B"))
 		"lighthouse":
 			if still:
-				_ell(p + Vector2(12, 40), 30, 10, Color(0, 0, 0, 0.14))
+				_shadow(p + Vector2(12, 40), 30, 10)
 				_ell(p + Vector2(0, 40), 46, 16, Color("#9AA0A6")) # its rock
 				if not Look.sprite(cv, "lighthouse", p + Vector2(0, -16), 40.0):
 					for k in 4:
@@ -937,7 +943,7 @@ func _bridge(cross: Vector2, dir: Vector2) -> void:
 
 func _tree(p: Vector2, s: float, t: float, seed: int) -> void:
 	var sway := 0.0 if Game.reduce_motion else sin(t * 1.2 + seed) * 2.0 * s
-	_ell(p + Vector2(10, 22) * s, 30 * s, 11 * s, Color(0, 0, 0, 0.13))
+	_shadow(p + Vector2(10, 22) * s, 30 * s, 11 * s)
 	cv.draw_rect(Rect2(p + Vector2(-4, 4) * s, Vector2(8, 20) * s), Color("#8A5A32"))
 	if not Look.sprite(cv, "tree_top", p + Vector2(sway, -8 * s), 60 * s, Look.tint(leaf)):
 		cv.draw_circle(p + Vector2(sway, -6 * s), 26 * s, leaf_dark)
@@ -950,7 +956,7 @@ func _tree(p: Vector2, s: float, t: float, seed: int) -> void:
 
 func _pine(p: Vector2, s: float, t: float, seed: int) -> void:
 	var sway := 0.0 if Game.reduce_motion else sin(t * 1.1 + seed) * 1.5 * s
-	_ell(p + Vector2(10, 24) * s, 24 * s, 9 * s, Color(0, 0, 0, 0.13))
+	_shadow(p + Vector2(10, 24) * s, 24 * s, 9 * s)
 	cv.draw_rect(Rect2(p + Vector2(-4, 12) * s, Vector2(8, 14) * s), Color("#7A4E2A"))
 	if Look.sprite(cv, "pine_top", p + Vector2(sway * 0.5, -15 * s), 54 * s, Look.tint(leaf_dark.lerp(leaf, 0.5))):
 		return
@@ -980,7 +986,7 @@ func _house(p: Vector2, s: float, roof: Color, t: float, seed: int, night: float
 				var q := chimney + Vector2(3.5 * s + sin(u * 5.0 + seed) * 5.0, -u * 34.0 * s)
 				cv.draw_circle(q, (3.0 + u * 6.0) * s, Color(0.95, 0.95, 0.95, 0.55 * (1.0 - u)))
 		return
-	_ell(p + Vector2(10, 24) * s, 34 * s, 10 * s, Color(0, 0, 0, 0.14))
+	_shadow(p + Vector2(10, 24) * s, 34 * s, 10 * s)
 	if Look.icon3d("house_body") != null:
 		var hc := p + Vector2(0, -4) * s
 		Look.sprite(cv, "house_body", hc, 96 * s)
@@ -1027,6 +1033,11 @@ func _butterfly(p: Vector2, s: float, phase: float, c: Color) -> void:
 		cv.draw_circle(Vector2(0, 4) * s, 4.0 * s, c.darkened(0.15))
 	cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	cv.draw_line(p + Vector2(0, -6) * s, p + Vector2(0, 6) * s, Look.INK, 2.0, true)
+
+
+## The one shadow every object casts: soft, down and to the right (the light is at the top left).
+func _shadow(c: Vector2, rx: float, ry: float) -> void:
+	Look.glow(cv, c + Vector2(rx * 0.14, ry * 0.25), rx * 1.4, ry * 1.6, Color(0.04, 0.1, 0.04, 0.36))
 
 
 func _ell(c: Vector2, rx: float, ry: float, col: Color) -> void:
