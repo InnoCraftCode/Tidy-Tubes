@@ -13,6 +13,7 @@ var prepared: Control            ## the home screen being built behind the splas
 var parked: Control              ## the home screen kept (hidden) while a page is open, reused on back
 var backdrop: Control
 var t := 0.0
+var _tick := 0
 
 
 func _ready() -> void:
@@ -36,7 +37,10 @@ func _process(delta: float) -> void:
 	t += delta
 	Look.parallax = Look.parallax.lerp(Look.parallax_target, minf(1.0, delta * 8.0))
 	Look.parallax_target = Vector2.ZERO # the level screen asks again every frame while it wants one
-	backdrop.queue_redraw()
+	# the backdrop drifts slowly: every other frame is enough, except while it follows a dragged column
+	_tick += 1
+	if _tick % 2 == 0 or Look.parallax.length_squared() > 0.01:
+		backdrop.queue_redraw()
 
 
 ## Coins earned offline have arrived: a short toast over any screen.

@@ -99,3 +99,19 @@ une partie est peut-être déjà traitée.
 1. Firebase : le jeu utilise le projet `purlword` ; tu as aussi créé `purlword-53d79`. Lequel est le bon pour la sortie ?
 2. Les chiffres de difficulté du backlog : veux-tu que je les re-mesure avant de toucher au générateur ?
 3. Purl en 3D : acceptes-tu de perdre une partie des apparences de la boutique si elles ne se transposent pas ?
+
+## 9. Mise à jour après exécution du plan (14 décembre 2026, soir)
+
+Mesuré avec `tools/level_report.gd` sur 1000 niveaux : le diagnostic du backlog du 27 novembre est dépassé.
+
+| Point de l'audit | Mesure d'aujourd'hui | Statut |
+|---|---|---|
+| G1 difficulté plafonnée | Niveaux 401 à 1000 : par 3 pour 78 %, par 4 pour 7 %, par 2 pour 15 % ; vagues de 10 niveaux (par moyen 2,0 à 3,5) ; 4 variantes (clou, lien, voile, miroir) et leurs combinaisons | traité avant cet audit ; le par 4 reste rare |
+| G2 vocabulaire étroit | 1450 mots de 5 lettres, 1571 mots différents sur 1000 niveaux, un mot ne revient pas avant 212 niveaux | traité |
+| P6 calcul sur le fil principal | Construction d'un niveau : 0,6 ms en moyenne, 13,7 ms au pire (PC) | plus un risque ; pas de fil séparé nécessaire |
+| B1 rien de commité | 5 commits faits (état 1.0.4, zone sûre, plateau, carte, roue et Purl) | traité |
+| B2 zone sûre | `main.safe_insets()` et `_fit()` ; vérifié avec une encoche simulée, pas encore sur téléphone | traité côté code |
+| R2, R3, R4, R5, R7 (roue), R8 | Ombre unique, plateau creusé avec montants, parallaxe, corps de Purl en 3D, grande roue en 3D, tri du fond vers l'avant | traités |
+| P3 fond redessiné à chaque image | Une image sur deux, sauf pendant un glissement | réduit de moitié |
+| P1 mesures sur téléphone | Téléphone branché mais débogage USB non autorisé | **toujours ouvert** |
+| G3 accueil chargé | Maquette à te montrer avant de changer l'interface | **toujours ouvert** |

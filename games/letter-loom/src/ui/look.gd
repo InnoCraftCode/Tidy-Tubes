@@ -283,11 +283,12 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 		tail.append(at + Vector2(-r * (0.8 + u * 1.1), r * (0.55 + 0.22 * sin(u * 7.0 + t * 2.0)) * (0.5 + u * 0.5)))
 	ci.draw_polyline(tail, deep, 4.0, true)
 	ci.draw_set_transform(at, 0.0, Vector2(1.0 / stretch, stretch))
-	ci.draw_circle(Vector2.ZERO, r, deep)
-	orb(ci, Vector2.ZERO, r - 3.0, body.lightened(0.22), body.darkened(0.14), false)
-	for k in 4: # strands of yarn wound around the ball
-		var a := -0.9 + k * 0.5
-		ci.draw_arc(Vector2(cos(a), sin(a)) * r * 0.25, r * 0.72, a + 0.6, a + 2.3, 14, Color(deep, 0.55), 2.5, true)
+	if not sprite(ci, "purl_body", Vector2.ZERO, r * 2.0, tint(body.lightened(0.08))):
+		ci.draw_circle(Vector2.ZERO, r, deep)
+		orb(ci, Vector2.ZERO, r - 3.0, body.lightened(0.22), body.darkened(0.14), false)
+		for k in 4: # strands of yarn wound around the ball
+			var a := -0.9 + k * 0.5
+			ci.draw_arc(Vector2(cos(a), sin(a)) * r * 0.25, r * 0.72, a + 0.6, a + 2.3, 14, Color(deep, 0.55), 2.5, true)
 	_purl_pattern(ci, r, t, deep)
 	ci.draw_circle(Vector2(-r * 0.38, -r * 0.42), r * 0.16, Color(1, 1, 1, 0.35)) # a little shine
 	var blink := fmod(t, 3.4) > 3.25

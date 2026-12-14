@@ -712,6 +712,45 @@ func _duck() -> Node3D:
 	return n
 
 
+# ---------------------------------------------------------------- the big wheel and Purl
+## The rim of the big wheel, face-on, its middle empty: the game draws the prize slices under it.
+func _wheel_rim() -> Node3D:
+	var n := Node3D.new()
+	_torus(n, 1.28, 1.5, _gold(), Vector3.ZERO, Vector3(90, 0, 0))
+	for k in 24:
+		var a := k * TAU / 24.0
+		_ball(n, 0.06, _mat(Color(0.72, 0.7, 0.62), 0.3), Vector3(cos(a), sin(a), 0) * 1.39 + Vector3(0, 0, 0.1))
+	return n
+
+
+func _wheel_hub() -> Node3D:
+	var n := Node3D.new()
+	_disc(n, 1.2, 0.3, _gold())
+	var dome := _ball(n, 1.0, _gold(HONEY_DEEP), Vector3(0, 0, 0.1))
+	dome.scale.z = 0.4
+	_extrude(n, _star_pts(0.6), 0.12, _mat(ICON_WHITE, 0.3), Vector3(0, 0, 0.42))
+	return n
+
+
+func _wheel_pointer() -> Node3D:
+	var n := Node3D.new()
+	var red := _mat(Color("#C83A32"), 0.35)
+	_extrude(n, PackedVector2Array([Vector2(0, -1.2), Vector2(-0.55, 0.45), Vector2(0.55, 0.45)]), 0.4, red)
+	_ball(n, 0.6, red, Vector3(0, 0.55, 0))
+	_ball(n, 0.24, _mat(ICON_WHITE, 0.3), Vector3(0, 0.55, 0.5))
+	return n
+
+
+## Purl's body: a grey ball of wound yarn, tinted by the equipped style. The face stays drawn.
+func _purl_body() -> Node3D:
+	var n := Node3D.new()
+	_ball(n, 1.3, _mat(NEUTRAL, 0.8), Vector3.ZERO)
+	var strand := _mat(Color(0.43, 0.43, 0.43), 0.8)
+	for k in 6:
+		_torus(n, 1.24, 1.325, strand, Vector3.ZERO, Vector3(64 + k * 9, -30 + k * 14, 8 + k * 21))
+	return n
+
+
 # ---------------------------------------------------------------- rendering
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
@@ -773,6 +812,8 @@ func _run() -> void:
 		"umbrella_b": [_umbrella.bind("b"), 256, false], "palm": [_palm, 256, true], "bench": [_bench, 192, true],
 		"log": [_log, 192, true], "mushrooms": [_mushrooms, 192, true], "flower": [_flower, 96, true],
 		"boat": [_boat, 160, true], "bridge": [_bridge, 384, true], "well": [_well, 160, true], "duck": [_duck, 128, true],
+		"wheel_rim": [_wheel_rim, 768, true], "wheel_hub": [_wheel_hub, 256, true], "wheel_pointer": [_wheel_pointer, 160, true],
+		"purl_body": [_purl_body, 320, true],
 	}
 	var done := {}
 	for kind in icons:

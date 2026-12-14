@@ -167,7 +167,7 @@ func _draw() -> void:
 	draw_string(Look.font(), Vector2(0, 140), "One free spin every day", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
 	var c := _center()
 	var r := _radius()
-	draw_circle(c + Vector2(0, 10), r + 18.0, Color(Look.WOOD_DARK, 0.25))
+	Look.glow(self, c + Vector2(10, 26), (r + 18.0) * 1.25, (r + 18.0) * 1.25, Color(Look.WOOD_DARK, 0.5))
 	draw_circle(c, r + 18.0, Look.PLUM_DEEP)
 	for k in 24: # little lights around the rim
 		var a := k * TAU / 24.0
@@ -195,14 +195,24 @@ func _draw() -> void:
 			Look.icon(self, "bulb", Vector2(0, -20), 30.0, Color.WHITE)
 			draw_string(Look.bold(), Vector2(-50, 18), "x%d" % int(prize[2]), HORIZONTAL_ALIGNMENT_CENTER, 100, 28, Color.WHITE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(c, 46.0, Color.WHITE)
-	draw_circle(c, 38.0, Look.HONEY)
-	Look.star(self, c, 22.0, Color.WHITE)
+	# light across the face, then the 3D rim, hub and pointer over the flat slices
+	Look.glow(self, c + Vector2(-r * 0.28, -r * 0.32), r * 0.95, r * 0.95, Color(1, 1, 1, 0.2))
+	var rim3d := Look.sprite(self, "wheel_rim", c, (r + 20.0) * 2.0)
+	if rim3d:
+		for k in 24:
+			var la := k * TAU / 24.0
+			if ((int(t * 6.0) + k) % 2 == 0) if spin_t >= 0.0 else (k % 2 == 0):
+				Look.glow(self, c + Vector2(cos(la), sin(la)) * (r + 20.0) * 0.927, 11, 11, Color(1.0, 0.93, 0.6, 0.95))
+	if not Look.sprite(self, "wheel_hub", c, 104.0):
+		draw_circle(c, 46.0, Color.WHITE)
+		draw_circle(c, 38.0, Look.HONEY)
+		Look.star(self, c, 22.0, Color.WHITE)
 	# the pointer at the top
 	var tip := c + Vector2(0, -r + 18.0)
-	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-26, -52), tip + Vector2(26, -52)]), Look.BADGE)
-	draw_circle(tip + Vector2(0, -50), 14.0, Look.BADGE)
-	draw_circle(tip + Vector2(0, -50), 6.0, Color.WHITE)
+	if not Look.sprite(self, "wheel_pointer", tip + Vector2(0, -34), 52.0):
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-26, -52), tip + Vector2(26, -52)]), Look.BADGE)
+		draw_circle(tip + Vector2(0, -50), 14.0, Look.BADGE)
+		draw_circle(tip + Vector2(0, -50), 6.0, Color.WHITE)
 	for p in confetti:
 		draw_set_transform(p["p"], p["rot"], Vector2.ONE)
 		draw_rect(Rect2(-7, -4, 14, 8), Color(p["c"], clampf(p["life"] * 2.0, 0.0, 1.0)))
