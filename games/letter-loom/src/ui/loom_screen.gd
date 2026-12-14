@@ -691,6 +691,8 @@ func _wallet() -> Vector2:
 func _process(delta: float) -> void:
 	t += delta
 	idle_t += delta
+	if drag_col >= 0 and not Game.reduce_motion: # the backdrop drifts against the pulled column
+		Look.parallax_target = Vector2(0, clampf(-drag_px * 0.09, -30.0, 30.0))
 	hop_t = maxf(0.0, hop_t - delta)
 	message_t = maxf(0.0, message_t - delta)
 	for c in settle.keys():
@@ -809,6 +811,18 @@ func _draw() -> void:
 	frame.shadow_size = 10
 	frame.shadow_offset = Vector2(0, 6)
 	draw_style_box(frame, b.grow(16))
+	# the tray is sunk into the loom: shade under the top bar and along the left side, light on the bottom lip
+	var tray := b.grow_individual(12, 14, 12, 14)
+	var dark := Color(Look.WOOD_DARK, 0.34)
+	var clear := Color(Look.WOOD_DARK, 0.0)
+	draw_polygon(PackedVector2Array([tray.position, Vector2(tray.end.x, tray.position.y), Vector2(tray.end.x, tray.position.y + 38), Vector2(tray.position.x, tray.position.y + 38)]), PackedColorArray([dark, dark, clear, clear]))
+	var side := Color(Look.WOOD_DARK, 0.2)
+	draw_polygon(PackedVector2Array([tray.position, tray.position + Vector2(24, 0), Vector2(tray.position.x + 24, tray.end.y), Vector2(tray.position.x, tray.end.y)]), PackedColorArray([side, clear, clear, side]))
+	draw_polygon(PackedVector2Array([Vector2(tray.position.x, tray.end.y - 16), Vector2(tray.end.x, tray.end.y - 16), tray.end, Vector2(tray.position.x, tray.end.y)]), PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.45), Color(1, 1, 1, 0.45)]))
+	for x in [b.position.x - 22.0, b.end.x + 22.0]: # the two uprights of the loom
+		draw_set_transform(Vector2(x, b.position.y - 10.0), PI / 2.0, Vector2.ONE)
+		Look.beam(self, Rect2(0, -11, b.size.y + 20.0, 22))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for y in [b.position.y - 16.0, b.end.y]:
 		if Look.beam(self, Rect2(b.position.x - 36, y - 6, b.size.x + 72, 28)):
 			continue
@@ -884,6 +898,8 @@ func _draw_board() -> void:
 				lift.bg_color = Color(Look.WOOD_DARK, 0.22)
 				lift.set_corner_radius_all(int(cell * 0.2))
 				board.draw_style_box(lift, Rect2(rect.position + Vector2(0, 8), rect.size))
+			# every tile rests on the tray: a soft shadow down and to the right, wider under a lifted column
+			Look.glow(board, rect.get_center() + Vector2(4, rect.size.y * (0.52 if held else 0.45)), rect.size.x * (0.6 if held else 0.52), rect.size.y * (0.26 if held else 0.2), Color(0.32, 0.18, 0.05, 0.42 if held else 0.34))
 			board.draw_style_box(Look.tile_box(glow), rect)
 			if c == state.nailed and not glow: # a darker wood tint: this column does not move
 				var fixed := StyleBoxFlat.new()

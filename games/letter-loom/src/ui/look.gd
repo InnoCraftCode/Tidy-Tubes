@@ -144,6 +144,12 @@ static func glow(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -
 	ci.draw_texture_rect(soft(), Rect2(c - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, col)
 
 
+## Depth: the level screen asks for a small shift while a column is dragged; far things move
+## less than near ones. main.gd eases `parallax` towards `parallax_target` and clears the target.
+static var parallax := Vector2.ZERO
+static var parallax_target := Vector2.ZERO
+
+
 static func backdrop(ci: CanvasItem, size: Vector2, t: float) -> void:
 	var id := Game.bg_style
 	var top := Styles.colour(id, "top")
@@ -164,13 +170,13 @@ static func backdrop(ci: CanvasItem, size: Vector2, t: float) -> void:
 		var yw := 170.0 + k * 46.0
 		var yy := size.y + yw - fmod(tt * (5.0 + k * 1.6) + k * 517.0, size.y + yw * 2.0)
 		var yx := size.x * fmod(0.16 + k * 0.31, 1.0) + sin(tt * 0.23 + k * 2.0) * 26.0
-		sprite(ci, "yarn_soft", Vector2(yx, yy), yw, Color(tint(thread.lerp(top, 0.45)), 0.34))
+		sprite(ci, "yarn_soft", Vector2(yx, yy) + parallax * 0.6, yw, Color(tint(thread.lerp(top, 0.45)), 0.34))
 	# soft lights drifting up
 	for k in 9:
 		var by := size.y + 80.0 - fmod(tt * (9.0 + k * 2.0) + k * 173.0, size.y + 160.0)
 		var bx := size.x * fmod(0.07 + k * 0.29, 1.0) + sin(tt * 0.5 + k) * 20.0
 		var br := 30.0 + (k % 4) * 22.0
-		glow(ci, Vector2(bx, by), br, br, Color(1, 1, 1, 0.26))
+		glow(ci, Vector2(bx, by) + parallax * 1.0, br, br, Color(1, 1, 1, 0.26))
 	for k in 5:
 		var pts := PackedVector2Array()
 		var y0 := size.y * (0.12 + 0.19 * k)
@@ -185,7 +191,7 @@ static func backdrop(ci: CanvasItem, size: Vector2, t: float) -> void:
 		var y := size.y + 60.0 - fmod(tt * speed + k * 211.0, size.y + 140.0)
 		var x := size.x * fmod(0.13 + k * 0.37, 1.0)
 		var rot := sin(tt * 0.4 + k) * 0.35
-		ci.draw_set_transform(Vector2(x, y), rot, Vector2.ONE)
+		ci.draw_set_transform(Vector2(x, y) + parallax * 1.8, rot, Vector2.ONE)
 		var r := Rect2(-20, -20, 40, 40)
 		if tile != null:
 			ci.draw_texture_rect(tile, r, false, Color(1.3, 1.3, 1.3, 0.5))

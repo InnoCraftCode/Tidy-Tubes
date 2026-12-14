@@ -34,6 +34,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	Look.parallax = Look.parallax.lerp(Look.parallax_target, minf(1.0, delta * 8.0))
+	Look.parallax_target = Vector2.ZERO # the level screen asks again every frame while it wants one
 	backdrop.queue_redraw()
 
 
