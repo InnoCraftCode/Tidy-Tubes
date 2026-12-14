@@ -102,12 +102,40 @@ func _scale_to(b: Button, to: Vector2, seconds: float, trans: Tween.TransitionTy
 
 # ---------------------------------------------------------------- screens
 
+## Test hook: [top, bottom] margins in screen units; a negative x means "ask the device".
+static var safe_override := Vector2(-1, -1)
+
+
+## The margins a phone needs at the top (notch, punch-hole camera) and the bottom (gesture bar),
+## in this root's units. Zero on a desktop and whenever the window already sits inside the safe area.
+func safe_insets() -> Vector2:
+	if safe_override.x >= 0.0:
+		return safe_override
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.y <= 1.0 or safe.size.y <= 0:
+		return Vector2.ZERO
+	var k := size.y / win.y
+	return Vector2(clampf(safe.position.y, 0.0, win.y * 0.08), clampf(win.y - safe.end.y, 0.0, win.y * 0.08)) * k
+
+
+## Keeps a screen inside the safe area; the shared backdrop still fills the whole window.
+func _fit(screen: Control) -> void:
+	var inset := safe_insets()
+	screen.offset_top = inset.x
+	screen.offset_bottom = -inset.y
+	screen.clip_contents = inset != Vector2.ZERO # nothing of the screen shows in the margins
+
+
 func _swap(screen: Control) -> void:
 	var old := current
 	current = screen
 	Telemetry.event("screen_view", {"screen_name": String(screen.get_script().get_global_name())})
 	Music.play("level" if screen is LoomScreen else "home")
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fit(screen)
 	# a screen coming back (the parked home screen) had its taps switched off when it left
 	screen.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
 	if screen.get_parent() == null:
@@ -134,8 +162,9 @@ func _swap(screen: Control) -> void:
 	screen.modulate.a = 0.0
 	var tw := screen.create_tween().set_parallel(true)
 	tw.tween_property(screen, "modulate:a", 1.0, FADE_IN).set_delay(FADE_OUT * 0.5)
-	screen.position.y = 36.0
-	tw.tween_property(screen, "position:y", 0.0, FADE_IN + 0.1).set_delay(FADE_OUT * 0.5) \
+	var rest := screen.position.y # the safe-area margin, when the phone has one
+	screen.position.y = rest + 36.0
+	tw.tween_property(screen, "position:y", rest, FADE_IN + 0.1).set_delay(FADE_OUT * 0.5) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
@@ -201,6 +230,7 @@ func prepare_home() -> Control:
 		prepared.preparing = true
 		prepared.modulate.a = 0.0
 		prepared.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_fit(prepared)
 		add_child(prepared)
 		move_child(prepared, current.get_index() if current != null else 1)
 	return prepared
