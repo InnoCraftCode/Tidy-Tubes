@@ -58,6 +58,7 @@ var t := 0.0
 ## direction to go (level 1: every move; levels 2-3: after 4 s without action; up to level 10:
 ## after 10 s). Never on the daily puzzle.
 var idle_t := 0.0
+var laid_banner := -1.0          ## banner height the children were last placed for
 var guide: Array = []            ## [column, steps down] or empty
 var hop_t := 0.0                 ## Purl hops while > 0
 var particles: Array = []
@@ -236,6 +237,7 @@ func _board_rect() -> Rect2:
 
 
 func _layout() -> void:
+	laid_banner = _banner()
 	if board == null or state == null:
 		return
 	var b := _board_rect()
@@ -691,6 +693,11 @@ func _wallet() -> Vector2:
 func _process(delta: float) -> void:
 	t += delta
 	idle_t += delta
+	# The real banner shows and hides on Android's own thread, without always telling us: the frame is
+	# drawn from its live height, so the board and the tools must follow it too (phone, 2026-12-15).
+	var banner_now := _banner()
+	if not is_equal_approx(banner_now, laid_banner):
+		_layout()
 	if drag_col >= 0 and not Game.reduce_motion: # the backdrop drifts against the pulled column
 		Look.parallax_target = Vector2(0, clampf(-drag_px * 0.09, -30.0, 30.0))
 	hop_t = maxf(0.0, hop_t - delta)

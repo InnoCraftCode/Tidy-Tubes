@@ -1,8 +1,8 @@
 {
   "appName": "Purlword",
   "packageId": "com.ben.laama.purlword",
-  "versionName": "1.0.5",
-  "versionCode": 19,
+  "versionName": "1.0.6",
+  "versionCode": 20,
   "category": "Jeux > Mots (Word)",
   "tags": [
     "Mots",
@@ -93,7 +93,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.5\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
+      "releaseNotes": "Version 1.0.6\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
       "captions": [
         "Slide the columns. Make every row a word.",
         "One slide can light up a whole row",
@@ -134,7 +134,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.5\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
+      "releaseNotes": "Version 1.0.6\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.\n• Smoother to play: the map and buttons always answer after you visit a page or watch a video.\n• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.",
       "captions": [
         "Slide the columns. Make every row a word.",
         "One slide can light up a whole row",

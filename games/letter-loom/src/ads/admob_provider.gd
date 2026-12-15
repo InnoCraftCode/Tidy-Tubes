@@ -138,10 +138,12 @@ func _watchdog(ticket: int) -> void:
 
 func show_banner() -> void:
 	plugin.showBanner()
+	banner_changed.emit.call_deferred() # screens that only listen (tapestry, word book) re-place their content
 
 
 func hide_banner() -> void:
 	plugin.hideBanner()
+	banner_changed.emit.call_deferred()
 
 
 ## Banner height in screen pixels (0 when none is showing).
