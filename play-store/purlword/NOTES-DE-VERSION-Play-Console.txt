@@ -1,16 +1,18 @@
 ﻿<en-US>
 Version 1.0.7
 • Welcome to Purlword! Slide the columns until every row is a word.
-• A daily puzzle for everyone, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.
-• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.
-• Smoother to play: the map and buttons always answer after you visit a page or watch a video.
-• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.
+• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.
+• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.
+• A 3D look for the tiles, icons, loom and map.
+• Clearer map: lighter clouds over the path, the levels under Play stay readable.
+• The Back button now closes an open window instead of leaving the game.
 </en-US>
 <en-GB>
 Version 1.0.7
 • Welcome to Purlword! Slide the columns until every row is a word.
-• A daily puzzle for everyone, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.
-• Play anywhere, even offline: coins you earn offline wait safely and arrive as soon as you reconnect.
-• Smoother to play: the map and buttons always answer after you visit a page or watch a video.
-• A brand-new 3D look: letter tiles, icons, the loom and the whole map now have depth and light.
+• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.
+• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.
+• A 3D look for the tiles, icons, loom and map.
+• Clearer map: lighter clouds over the path, the levels under Play stay readable.
+• The Back button now closes an open window instead of leaving the game.
 </en-GB>
