@@ -12,6 +12,7 @@ var current: Control
 var prepared: Control            ## the home screen being built behind the splash (see prepare_home)
 var parked: Control              ## the home screen kept (hidden) while a page is open, reused on back
 var backdrop: Control
+var _cap: ColorRect               ## fills the top safe margin for screens that ask (see _paint_cap)
 var t := 0.0
 var _tick := 0
 
@@ -28,6 +29,10 @@ func _ready() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.draw.connect(func(): Look.backdrop(backdrop, backdrop.size, t))
 	add_child(backdrop)
+	_cap = ColorRect.new()
+	_cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cap.visible = false
+	add_child(_cap)
 	get_tree().node_added.connect(_on_node_added)
 	Game.pending_collected.connect(_on_pending_collected)
 	show_splash()
@@ -41,6 +46,21 @@ func _process(delta: float) -> void:
 	_tick += 1
 	if _tick % 2 == 0 or Look.parallax.length_squared() > 0.01:
 		backdrop.queue_redraw()
+	_paint_cap()
+
+
+## The strip beside the camera, above the safe area: a screen whose top is a picture (the sky of
+## the home map) continues it there with `safe_top_color()`; otherwise the backdrop shows.
+func _paint_cap() -> void:
+	var top := safe_insets().x
+	var on := top > 0.0 and current != null and is_instance_valid(current) and current.has_method("safe_top_color")
+	_cap.visible = on
+	if not on:
+		return
+	_cap.position = Vector2.ZERO
+	_cap.size = Vector2(size.x, top + 1.0)
+	_cap.color = current.call("safe_top_color")
+	_cap.modulate.a = current.modulate.a # fades in with its screen
 
 
 ## Coins earned offline have arrived: a short toast over any screen.
@@ -359,9 +379,22 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if current is SplashScreen:
 			return
+		if not (current is RushScreen) and _close_dialog(current): # Rush cards have no "just close"
+			return # an open card closes first: Back never leaves the game from under it
 		if current is LoomScreen and current.archive_day >= 0:
 			show_archive()
 		elif current is HomeScreen:
 			get_tree().quit()
 		else:
 			show_home()
+
+
+## Closes the open Dialog of a screen, if any (its buttons' actions do not run).
+func _close_dialog(screen: Node) -> bool:
+	if screen == null:
+		return false
+	for d in screen.find_children("*", "Dialog", true, false):
+		if not d.closing:
+			d.close()
+			return true
+	return false

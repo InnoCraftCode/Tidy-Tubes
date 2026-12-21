@@ -153,6 +153,11 @@ func _gate_opened() -> void:
 
 
 ## Shown again after being parked while a page or a puzzle was open: what may have changed.
+## The sky goes on above the safe area, beside the camera (asked by main).
+func safe_top_color() -> Color:
+	return map.world.sky_top_color() if map != null and map.world != null else Look.PAPER
+
+
 func refresh() -> void:
 	_refresh_play()
 	tapestry_button.badge = "!" if Game.tapestry_to_claim() else ""
@@ -463,6 +468,15 @@ func _draw_offers(o: Control) -> void:
 ## Over the map: the pills in the sky band, the offline note, the bottom bar.
 func _draw_hud() -> void:
 	var o := overlay
+	if bar_top > 0.0:
+		# the land sinks into shade under Play and the bar: what they cover reads as "behind",
+		# not as half-hidden levels and stars
+		var from := bar_top - 110.0
+		var dark := Color(0.07, 0.16, 0.10)
+		var full := minf(bar_top + 110.0, size.y) # full shade from the middle of Play down
+		o.draw_polygon(PackedVector2Array([Vector2(0, from), Vector2(size.x, from), Vector2(size.x, full), Vector2(0, full)]),
+			PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), Color(dark, 0.72), Color(dark, 0.72)]))
+		o.draw_rect(Rect2(0, full, size.x, size.y - full), Color(dark, 0.72))
 	Look.pill(o, Rect2(20, 22, 150, 62))
 	var pulse := 1.0 if Game.reduce_motion else 1.0 + 0.08 * sin(t * 3.0)
 	o.draw_set_transform(Vector2(54, 53), 0.0, Vector2(pulse, pulse))

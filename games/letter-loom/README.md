@@ -148,6 +148,8 @@ key, store kit, Play Games leaderboards, Firebase.
   one an hour (was level 10, 1 h, 4 h). `EVERY_WINS` stays 2 (AdMob guidance). GDD section 8 still
   shows older numbers.
 
+## 2026-12-21: AAB 1.0.7 = versionCode 21 (map: sky colour fills the top safe margin, clouds pass over the road at 45 %, shade under Play and the bar; Back closes an open card before leaving the game, except in Rush). Next 22.
+
 ## 2026-12-15: AAB 1.0.6 = versionCode 20 (fix: board and tools did not follow the real banner height, tools hidden under the ad; found on the owner's phone). Next 21.
 
 ## 2026-12-14: AAB 1.0.5 = versionCode 19 (2.5D pass: docs/AUDIT.md + docs/PLAN.md; safe area, sunk board, cast shadows, 3D wheel and Purl; not uploaded; 18 = 1.0.4, 17 = 1.0.3). Next 20.

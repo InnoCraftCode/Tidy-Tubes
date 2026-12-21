@@ -55,6 +55,7 @@ var leaf_light := LEAF_LIGHT
 var days := {}                   ## day (page of 60 levels) -> {props, tufts, patches, placed, pieces}, made when first seen
 var flocks: Array = []           ## {x, y, vx, n, ph}
 var clouds: Array = []           ## {x, y, s}
+const CLOUD_ALPHA := 0.45        ## see draw_clouds
 var glows: Array = []            ## [pos, radius, colour] collected while drawing, lit after the tint
 var beams: Array = []            ## lighthouse lamps [pos] whose beam turns at night
 var next_flock := 1.5
@@ -1050,25 +1051,34 @@ func _ell(c: Vector2, rx: float, ry: float, col: Color) -> void:
 
 # ---------------------------------------------------------------- life above the land
 
-## Clouds and birds, with their shadows on the ground (drawn before the tint: dusk greys them).
+## The clouds themselves, drawn after the road and its levels: they fly over everything, and are
+## thin enough for a level number to read through one. (Under the road, as before 2026-12-21,
+## a cloud looked like a rug: the road and the padlocks crossed it.)
+func draw_clouds() -> void:
+	var night := MapScenery.night(_f_at(ms.size.y * 0.5))
+	for c in clouds:
+		var p := Vector2(c["x"], c["y"])
+		var s: float = c["s"]
+		var shade := Color("#D6E4F5").lerp(Color(0.45, 0.48, 0.66), night)
+		var col := Color.WHITE.lerp(Color(0.62, 0.65, 0.82), night)
+		if Look.sprite(cv, "cloud", p + Vector2(0, -2) * s, 184 * s, Color(Look.tint(col), CLOUD_ALPHA)):
+			continue
+		_ell(p + Vector2(0, 14) * s, 86 * s, 24 * s, Color(shade, CLOUD_ALPHA * 0.9))
+		for k in 5:
+			var r := (36.0 - absf(k - 2) * 7.0) * s
+			cv.draw_circle(p + Vector2(-56 + k * 28, -absf(k - 2) * -6.0 - 4.0) * s, r, Color(shade, CLOUD_ALPHA * 0.92))
+			cv.draw_circle(p + Vector2(-56 + k * 28 - 3, -absf(k - 2) * -6.0 - 9.0) * s, r * 0.9, Color(col, CLOUD_ALPHA))
+
+
+## Cloud shadows and birds, with the weather (drawn before the tint: dusk greys them).
 func draw_sky_life() -> void:
 	var t: float = ms.t
 	_weather(t)
-	var night := MapScenery.night(_f_at(ms.size.y * 0.5))
 	for c in clouds:
 		var p := Vector2(c["x"], c["y"])
 		var s: float = c["s"]
 		for k in 5:
 			cv.draw_circle(p + Vector2(70, 110) + Vector2(-56 + k * 28, 0) * s, (36.0 - absf(k - 2) * 6.0) * s, Color(0.1, 0.2, 0.1, 0.08))
-		var shade := Color("#D6E4F5").lerp(Color(0.45, 0.48, 0.66), night)
-		var col := Color.WHITE.lerp(Color(0.62, 0.65, 0.82), night)
-		if Look.sprite(cv, "cloud", p + Vector2(0, -2) * s, 184 * s, Color(Look.tint(col), 0.96)):
-			continue
-		_ell(p + Vector2(0, 14) * s, 86 * s, 24 * s, Color(shade, 0.9))
-		for k in 5:
-			var r := (36.0 - absf(k - 2) * 7.0) * s
-			cv.draw_circle(p + Vector2(-56 + k * 28, -absf(k - 2) * -6.0 - 4.0) * s, r, Color(shade, 0.92))
-			cv.draw_circle(p + Vector2(-56 + k * 28 - 3, -absf(k - 2) * -6.0 - 9.0) * s, r * 0.9, Color(col, 0.95))
 	for f in flocks:
 		var dir := 1.0 if f["vx"] > 0.0 else -1.0
 		for k in int(f["n"]):
@@ -1162,6 +1172,11 @@ func draw_lights() -> void:
 
 
 # ---------------------------------------------------------------- the sky band (header)
+
+## The colour at the very top of the sky band, for the strip above the safe area.
+func sky_top_color() -> Color:
+	return MapScenery.sky_top(_f_at(sky_h))
+
 
 func draw_sky() -> void:
 	var w: float = ms.size.x

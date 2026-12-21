@@ -269,6 +269,7 @@ func _draw() -> void:
 	if _visible(at.y):
 		var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * 0.35
 		Look.purl(self, at + Vector2(0, -NODE_R - 44.0), 30.0, t, hop, 0.8, 0.0)
+	world.draw_clouds()
 	_draw_header()
 	draw_us = Time.get_ticks_usec() - t0
 
