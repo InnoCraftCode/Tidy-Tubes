@@ -1,8 +1,8 @@
 {
   "appName": "Purlword",
   "packageId": "com.ben.laama.purlword",
-  "versionName": "1.0.7",
-  "versionCode": 21,
+  "versionName": "1.0.9",
+  "versionCode": 23,
   "category": "Jeux > Mots (Word)",
   "tags": [
     "Mots",
@@ -24,7 +24,7 @@
   "screenshots": [
     {
       "file": "01-slide.png",
-      "caption": "Slide the columns. Make every row a word.",
+      "caption": "Slide columns and rows. Make every row a word.",
       "alt": "A Purlword level: a five by five board of letter tiles on a wooden loom, the second column being slid down, the move counter at the top, Purl the teal yarn ball on the loom and the Undo, Hint and Restart buttons below."
     },
     {
@@ -68,9 +68,9 @@
       "code": "en-US",
       "name": "English (United States)",
       "title": "Purlword: Daily Word Puzzle",
-      "shortDescription": "Slide the columns until every row is a word. A cozy daily word puzzle.",
+      "shortDescription": "Slide columns and rows until every row is a word. A cozy daily word puzzle.",
       "fullDescription": [
-        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down. Slide the columns until every row reads a word, and the whole board lights up in honey gold.",
+        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down, and every row slides left and right. Slide them until every row reads a word, and the whole board lights up in honey gold.",
         "",
         "HOW TO PLAY",
         "• Drag a column up or down. Letters that leave the bottom come back at the top.",
@@ -93,9 +93,9 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.7\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.\n• A 3D look for the tiles, icons, loom and map.\n• Clearer map: lighter clouds over the path, the levels under Play stay readable.\n• The Back button now closes an open window instead of leaving the game.",
+      "releaseNotes": "Version 1.0.9\n• Welcome to Purlword! Slide columns and rows until every row is a word.\n• New: rows slide left and right too, for smarter puzzles.\n• New: pick your difficulty in Settings, from Very easy to Expert.\n• A fresh hand-drawn look for the tiles, the map, Purl and the menus.\n• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch and a style shop.",
       "captions": [
-        "Slide the columns. Make every row a word.",
+        "Slide columns and rows. Make every row a word.",
         "One slide can light up a whole row",
         "Solve it in the fewest moves for three stars",
         "A new daily puzzle, the same for everyone",
@@ -109,9 +109,9 @@
       "code": "en-GB",
       "name": "English (United Kingdom)",
       "title": "Purlword: Daily Word Puzzle",
-      "shortDescription": "Slide the columns until every row is a word. A cosy daily word puzzle.",
+      "shortDescription": "Slide columns and rows until every row is a word. A cosy daily word puzzle.",
       "fullDescription": [
-        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down. Slide the columns until every row reads a word, and the whole board lights up in honey gold.",
+        "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down, and every row slides left and right. Slide them until every row reads a word, and the whole board lights up in honey gold.",
         "",
         "HOW TO PLAY",
         "• Drag a column up or down. Letters that leave the bottom come back at the top.",
@@ -134,9 +134,9 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.7\n• Welcome to Purlword! Slide the columns until every row is a word.\n• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.\n• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.\n• A 3D look for the tiles, icons, loom and map.\n• Clearer map: lighter clouds over the path, the levels under Play stay readable.\n• The Back button now closes an open window instead of leaving the game.",
+      "releaseNotes": "Version 1.0.9\n• Welcome to Purlword! Slide columns and rows until every row is a word.\n• New: rows slide left and right too, for smarter puzzles.\n• New: pick your difficulty in Settings, from Very easy to Expert.\n• A fresh hand-drawn look for the tiles, the map, Purl and the menus.\n• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch and a style shop.",
       "captions": [
-        "Slide the columns. Make every row a word.",
+        "Slide columns and rows. Make every row a word.",
         "One slide can light up a whole row",
         "Solve it in the fewest moves for three stars",
         "A new daily puzzle, the same for everyone",

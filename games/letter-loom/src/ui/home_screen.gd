@@ -461,6 +461,9 @@ func _draw_offers(o: Control) -> void:
 		if offline:
 			tb.bg_color = Color("#8A8F98")
 		tb.set_corner_radius_all(14)
+		if not Look.ART_3D:
+			tb.border_color = Look.INK_LINE
+			tb.set_border_width_all(3)
 		o.draw_style_box(tb, tag)
 		o.draw_string(Look.bold(), tag.position + Vector2(0, 21), label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)
 
@@ -506,15 +509,26 @@ func _draw_hud() -> void:
 	box.shadow_color = Color(0, 0, 0, 0.28)
 	box.shadow_size = 18
 	box.shadow_offset = Vector2(0, 6)
+	if not Look.ART_3D: # drawn look: an ink line round the bar instead of a soft glow
+		box.border_color = Look.INK_LINE
+		box.set_border_width_all(4)
+		box.border_width_top = 4
 	o.draw_style_box(box, bar)
 	# the raised Daily button, cradled by the bar, with a slow turning glow while it waits
 	o.draw_circle(daily_c, 64.0, Color(Look.PLUM_DEEP, 0.95))
 	if not Game.daily_done() and not Game.reduce_motion:
 		var glow := 0.5 + 0.5 * sin(t * 2.4)
 		o.draw_circle(daily_c, 58.0 + glow * 6.0, Color(Look.HONEY, 0.25 * glow))
+	if not Look.ART_3D:
+		o.draw_circle(daily_c + Vector2(0, 2), 56.0, Look.INK_LINE)
 	o.draw_circle(daily_c + Vector2(0, 5), 52.0, Look.HONEY_DEEP)
-	o.draw_circle(daily_c, 52.0, Look.HONEY)
-	o.draw_circle(daily_c + Vector2(-16, -20), 14.0, Color(1, 1, 1, 0.35))
+	if not Look.ART_3D:
+		o.draw_circle(daily_c, 52.0, Look.ink_of(Look.HONEY_DEEP))
+	o.draw_circle(daily_c, 49.0 if not Look.ART_3D else 52.0, Look.HONEY)
+	if Look.ART_3D:
+		o.draw_circle(daily_c + Vector2(-16, -20), 14.0, Color(1, 1, 1, 0.35))
+	else:
+		Look.gloss(o, daily_c, 49.0, 0.6)
 	var label := "Done" if Game.daily_done() else "Daily"
 	o.draw_string(Look.bold(), Vector2(daily_c.x - 60.0, bar.position.y + 86.0), label, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 19, Color(1, 1, 1, 0.92))
 	var streak := Game.current_streak()
@@ -523,5 +537,8 @@ func _draw_hud() -> void:
 		var tb := StyleBoxFlat.new()
 		tb.bg_color = Color("#FF7A45")
 		tb.set_corner_radius_all(14)
+		if not Look.ART_3D:
+			tb.border_color = Look.INK_LINE
+			tb.set_border_width_all(3)
 		o.draw_style_box(tb, tag)
 		o.draw_string(Look.bold(), tag.position + Vector2(0, 21), "%d" % streak, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)

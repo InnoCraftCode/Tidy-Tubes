@@ -76,6 +76,8 @@ static func box(top: Color, bottom: Color, edge: Color, pressed := false) -> Sty
 
 
 static func _make(top: Color, bottom: Color, edge: Color, pressed: bool) -> ImageTexture:
+	if not Look.ART_3D:
+		return _make_drawn(top, bottom, edge, pressed)
 	var pw := W * SCALE
 	var ph := H * SCALE
 	var img := Image.create(pw, ph, false, Image.FORMAT_RGBA8)
@@ -110,11 +112,53 @@ static func _make(top: Color, bottom: Color, edge: Color, pressed: bool) -> Imag
 	return ImageTexture.create_from_image(img)
 
 
+## The drawn look: an ink outline round the whole key, a flat face, a flat darker edge under it
+## with an ink line between the two, and a crisp white highlight along the top of the face.
+static func _make_drawn(top: Color, bottom: Color, edge: Color, pressed: bool) -> ImageTexture:
+	const LINE := 3.0
+	var pw := W * SCALE
+	var ph := H * SCALE
+	var img := Image.create(pw, ph, false, Image.FORMAT_RGBA8)
+	var sink := DEPTH - DEPTH_PRESSED if pressed else 0.0
+	var face_bottom := H - DEPTH
+	var ink := Look.ink_of(edge)
+	var face := top.lerp(bottom, 0.35)
+	var whole := Rect2(0, sink, W, H - sink)
+	var inside := whole.grow(-LINE)
+	var face_line := Rect2(LINE, sink + LINE, W - LINE * 2.0, face_bottom - sink - LINE)
+	var face_rect := Rect2(LINE, sink + LINE, W - LINE * 2.0, face_bottom - sink - LINE * 2.0)
+	var shine := Rect2(LINE + 7.0, sink + LINE + 4.0, W - LINE * 2.0 - 14.0, 6.0)
+	@warning_ignore("integer_division")
+	var half := pw / 2 # the skin is symmetric: paint the left half, mirror it
+	for y in ph:
+		for x in half:
+			var px := Vector2(x + 0.5, y + 0.5) / SCALE
+			var out := Color(0, 0, 0, 0)
+			out = _over(out, ink, _coverage(px, whole))
+			out = _over(out, edge, _coverage(px, inside, RADIUS - LINE))
+			out = _over(out, ink, _coverage(px, face_line, RADIUS - LINE))
+			out = _over(out, face, _coverage(px, face_rect, RADIUS - LINE))
+			out = _over(out, Color(1, 1, 1, 0.5 * face.a), _coverage(px, shine, 3.0))
+			img.set_pixel(x, y, out)
+			img.set_pixel(pw - 1 - x, y, out)
+	return ImageTexture.create_from_image(img)
+
+
+## col laid over dst with coverage k ("over" compositing, so translucent skins stay translucent).
+static func _over(dst: Color, col: Color, k: float) -> Color:
+	var fa := col.a * k
+	if fa <= 0.0:
+		return dst
+	var a := fa + dst.a * (1.0 - fa)
+	var rgb := (Color(col.r, col.g, col.b) * fa + Color(dst.r, dst.g, dst.b) * dst.a * (1.0 - fa)) / a
+	return Color(rgb.r, rgb.g, rgb.b, a)
+
+
 ## 0..1: how much of the texel lies inside the rounded rect (1-texel anti-aliasing).
-static func _coverage(p: Vector2, r: Rect2) -> float:
+static func _coverage(p: Vector2, r: Rect2, radius := RADIUS) -> float:
 	var c := r.get_center()
-	var half := r.size / 2.0 - Vector2(RADIUS, RADIUS)
+	var half := r.size / 2.0 - Vector2(radius, radius)
 	var q := (p - c).abs() - half
 	var outside := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length()
-	var d := outside + minf(maxf(q.x, q.y), 0.0) - RADIUS
+	var d := outside + minf(maxf(q.x, q.y), 0.0) - radius
 	return clampf(0.5 - d * SCALE, 0.0, 1.0)

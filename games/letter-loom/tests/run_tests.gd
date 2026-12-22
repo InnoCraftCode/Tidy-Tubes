@@ -2,7 +2,8 @@ extends SceneTree
 ## Headless tests of the rules, the generator and the solver.
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run_tests.gd
 
-const FROZEN := "4c2b96af70266b9716d0f91261ca8494ee0aa54135441cc49cf0545ba113e0b2"
+## Rules v3 (2026-12-21, rows slide too): every level changed once, asked by the owner.
+const FROZEN := "7fdadd4ff56c7f53c68cf52d4b95025bdf9fa2c44071560e23d71f28e64a4f8f"
 var passed := 0
 var failed := 0
 var words: WordList
@@ -33,6 +34,7 @@ func _init() -> void:
 	_wheel_tests()
 	_rush_tests()
 	_collection_tests()
+	_difficulty_tests()
 	_frozen_level_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -122,46 +124,67 @@ func _rule_tests() -> void:
 	check(not d.is_won(words), "a board with a non-word row is not won")
 	var lit := d.lit_rows(words)
 	check(lit[0] and not lit[1] and lit[2], "only the rows that read a word are lit")
+	# Rows slide too (rules v3): left or right, wrapping round.
+	var right := s.rolled(0, 1)
+	check(right.row_text(0) == "TCA" and right.row_text(1) == "DOG" and s.rolled(0, -1).row_text(0) == "ATC", "a row slides right or left and wraps")
+	check(right.rolled(0, -1).key() == s.key() and s.rolled(1, 3).key() == s.key(), "sliding a row back, or a full turn, restores the board")
+	check(d.rolled(2, 1).shifted(1, -1).row_text(0) == "CAT", "rows and columns mix on one board")
 	# Tied columns: 0 and 2 form one group and slide together.
 	var tied := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0], [0, 1, 0])
 	check(tied.tied(0) == [0, 2] and tied.tied(1) == [1] and tied.has_ties() and not s.has_ties(), "tied() lists the group")
 	var both := tied.shifted(2, 1)
-	check(both.offset[0] == 1 and both.offset[2] == 1 and both.offset[1] == 0, "tied columns slide together")
-	check(both.row_text(0) == "SAN" and both.shifted(0, -1).key() == tied.key(), "and slide back together")
+	check(both.row_text(0) == "SAN" and both.row_text(1) == "COT", "tied columns slide together")
+	check(both.shifted(0, -1).key() == tied.key(), "and slide back together")
 	check(LoomSolver.par(both, words) == 1, "a tied pair out of place is one move")
-	var apart := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 1], [0, 1, 0])
-	check(LoomSolver.par(apart, words) == -1 or not LoomSolver.winning(apart, words).has(PackedInt32Array([0, 0, 0])),
-		"the solver never separates tied columns")
+	var column_moves := tied.all_moves().filter(func(m): return m[0] == LoomState.COLUMN)
+	check(column_moves.size() == 2 * 2 and tied.all_moves().size() == 4 + 3 * 2, "a tied pair is one move: 2 groups x 2 steps, and 3 rows x 2 steps")
 	# Mirror columns: 0 and 2 slide in opposite directions, in one move.
 	var mirror := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0], [0, 1, 0])
-	mirror.dir[2] = -1
+	mirror.dir = PackedInt32Array([1, 1, -1])
 	var turned := mirror.shifted(0, 1)
-	check(turned.offset[0] == 1 and turned.offset[2] == 2 and turned.has_mirror(), "mirror columns go opposite ways")
+	check(turned.row_text(0) == "SAG" and turned.has_mirror(), "mirror columns go opposite ways")
 	check(turned.shifted(2, 1).key() == mirror.key(), "pulling the other mirror column undoes it")
 	check(LoomSolver.par(turned, words) == 1, "a mirror pair out of place is one move")
-	# A nailed column never moves, for the player or the solver.
+	# A nailed column never slides up or down; rows still carry its letters across.
 	var nail := LoomState.make(["CAT", "DOG", "SUN"], [1, 0, 0])
 	nail.nailed = 0
 	check(nail.shifted(0, 1).key() == nail.key(), "a nailed column does not slide")
-	check(LoomSolver.par(nail, words) == 2, "the others must come to the nailed column")
-	nail.nailed = -1
-	check(LoomSolver.par(nail, words) == 1, "without the nail, one move is enough")
-	# A veil follows its letter.
+	check(nail.rolled(0, 1).key() != nail.key(), "a row slides across the nailed column")
+	check(nail.all_moves().filter(func(m): return m[0] == LoomState.COLUMN and m[1] == 0).is_empty(), "the solver never pulls the nailed column")
+	# A veil follows its letter, down a column or along a row.
 	var veil := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0])
 	veil.veils = {Vector2i(0, 1): true}
 	check(veil.veiled(0, 1) and not veil.veiled(1, 1) and veil.shifted(1, 1).veiled(1, 1), "a veil travels with its letter")
+	check(veil.rolled(0, 1).veiled(0, 2) and not veil.rolled(0, 1).veiled(0, 1), "a veil travels along its row")
 	var all := s.shifted(0, 1).shifted(1, 1).shifted(2, 1)
 	check(all.is_won(words) and all.row_text(0) == "SUN", "every column slid alike is still won")
+	# The trail: the way back to the designed words, two slides of one line merged into one.
+	var away := s.shifted(1, 1).rolled(0, 1)
+	check(away.trail.size() == 2 and away.way_back() == [LoomState.ROW, 0, 2], "the trail keeps the moves, the way back undoes the last")
+	check(away.moved(away.way_back()).trail.size() == 1, "going back shortens the trail")
+	var twice := s.rolled(2, 1).rolled(2, 1)
+	check(twice.trail.size() == 1 and twice.rolled(2, 1).trail.is_empty() and twice.rolled(2, 1).key() == s.key(), "slides of one row merge, a full turn leaves no trail")
+	check(both.trail.size() == 1 and both.shifted(0, 1).trail.size() == 1, "slides of tied columns merge too")
 
 
 func _solver_tests() -> void:
 	var s := LoomState.make(["CAT", "DOG", "SUN"], [0, 1, 0])
 	check(LoomSolver.par(s, words) == 1, "one column out of place: par 1")
 	var h := LoomSolver.hint(s, words)
-	check(h.size() == 2 and s.shifted(h[0], h[1]).is_won(words), "the hint wins a par-1 board")
+	check(h.size() == 3 and s.moved(h).is_won(words), "the hint wins a par-1 board")
 	check(LoomSolver.par(LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0]), words) == 0, "a won board has par 0")
 	check(LoomSolver.hint(LoomState.make(["CAT", "DOG", "SUN"], [2, 2, 2]), words).is_empty(), "no hint on a won board")
-	check(LoomSolver.winning(s, words).size() >= 3, "at least the three turns of the design win")
+	var row := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0]).rolled(1, 1)
+	check(LoomSolver.shortest(row, words, 2) == 1 and row.moved(LoomSolver.hint(row, words)).is_won(words), "a row out of place: one move, and the hint finds it")
+	# Far from a win, the hint walks back along the trail: it always ends on words.
+	var far := LoomState.make(["CAT", "DOG", "SUN"], [0, 0, 0])
+	for m in [[LoomState.COLUMN, 0, 1], [LoomState.ROW, 1, 1], [LoomState.COLUMN, 2, 2], [LoomState.ROW, 0, 2], [LoomState.COLUMN, 1, 1]]:
+		far = far.moved(m)
+	var used := 0
+	while not far.is_won(words) and used < 8:
+		far = far.moved(LoomSolver.hint(far, words))
+		used += 1
+	check(far.is_won(words) and used <= 5, "hints win a scrambled board in at most its trail (%d)" % used)
 
 
 func _generator_tests() -> void:
@@ -172,6 +195,8 @@ func _generator_tests() -> void:
 	var last_seen := {}
 	var shortest_rest := 9999
 	var by_place := {}
+	var rolled_levels := 0
+	var long_levels := 0
 	for n in range(1, 301):
 		var p := PuzzleGen.level(n, words)
 		var size := PuzzleGen.size_for(n)
@@ -179,7 +204,11 @@ func _generator_tests() -> void:
 		check(not p.is_won(words), "L%d: starts unsolved" % n)
 		var par := LoomSolver.par(p, words)
 		var twists := PuzzleGen.twists_for(n)
-		check(par >= 1 and par <= p.cols - 1, "L%d: par %d is between 1 and cols - 1" % [n, par])
+		check(par >= 1 and par == p.trail.size() and par <= PuzzleGen.hardest(p.rows, p.cols, twists), "L%d: par %d is the scramble, at most the hardest" % [n, par])
+		check(n >= PuzzleGen.ROWS_FROM or p.trail.all(func(m): return m[0] == LoomState.COLUMN), "L%d: no row slides in the scramble before ROWS_FROM" % n)
+		if n >= PuzzleGen.ROWS_FROM and par >= 2:
+			rolled_levels += 1 if p.trail.any(func(m): return m[0] == LoomState.ROW) else 0
+			long_levels += 1
 		check(p.has_mirror() == twists.has("mirror") and (p.nailed >= 0) == twists.has("nail")
 			and p.veils.is_empty() != twists.has("veil") and p.has_ties() == (twists.has("tie") or twists.has("mirror")), "L%d: exactly the planned twists" % n)
 		var share := minf(1.0, float(PuzzleGen.WAVE[(n - 1) % 10]) + minf(0.15, n / 3000.0))
@@ -192,7 +221,7 @@ func _generator_tests() -> void:
 		var used := 0
 		while not s.is_won(words) and used < 10:
 			var h := LoomSolver.hint(s, words)
-			s = s.shifted(h[0], h[1])
+			s = s.moved(h)
 			used += 1
 		check(s.is_won(words) and used == par, "L%d: hints win in par moves" % n)
 		var distinct := {}
@@ -203,31 +232,28 @@ func _generator_tests() -> void:
 					shortest_rest = mini(shortest_rest, n - int(last_seen[w]))
 				last_seen[w] = n
 		check(distinct.size() == p.rows, "L%d: all words differ" % n)
+	check(rolled_levels == long_levels, "every board of 2+ moves from ROWS_FROM has a row slide in it (%d of %d)" % [rolled_levels, long_levels])
 	check(shortest_rest >= 60, "a word rests at least 60 levels (shortest %d)" % shortest_rest)
 	check(by_place[8] > by_place[0] * 1.4, "the ninth level of a wave is clearly harder than the first (%d, %d)" % [by_place[8], by_place[0]])
 	for t in PuzzleGen.TWISTS:
 		check(PuzzleGen.twists_for(t[1]) == [t[0]], "%s is first met alone" % t[0])
 		for n in range(1, t[1]):
 			check(not PuzzleGen.twists_for(n).has(t[0]), "L%d: no %s before its introduction" % [n, t[0]])
-	# The pruned search finds exactly the positions a full search finds.
-	for n in [2, 22, 35, 42]:
+	# No shorter way: a plain breadth-first walk over every move finds no win before par (up to 2).
+	for n in [1, 2, 3, 5, 9, 22, 35, 42, 75, 119]:
 		var p := PuzzleGen.level(n, words)
-		var groups := p.groups()
-		var total := int(pow(p.rows, groups.size()))
-		var brute := 0
-		for index in total:
-			var s := p
-			var k := index
-			var legal := true
-			for g in groups:
-				var steps := k % p.rows
-				k /= p.rows
-				if steps != 0 and p.nailed >= 0 and p.group[p.nailed] == g:
-					legal = false
-				s = s.shifted(p.group.find(g), steps)
-			if legal and s.is_won(words):
-				brute += 1
-		check(LoomSolver.winning(p, words).size() == brute, "L%d: the solver misses nothing (%d ways)" % [n, brute])
+		var par := LoomSolver.par(p, words)
+		var layer := [p]
+		var early := false
+		for depth in mini(par - 1, 2):
+			var next := []
+			for st in layer:
+				for m in st.all_moves():
+					var after: LoomState = st.moved(m)
+					early = early or after.is_won(words)
+					next.append(after)
+			layer = next
+		check(not early, "L%d: no win in fewer than par %d moves" % [n, par])
 	check(PuzzleGen.weekday(0) == 3 and PuzzleGen.weekday(4) == 0, "1970-01-01 was a Thursday, the 5th a Monday")
 	for d in range(20787, 20787 + 28):
 		var p := PuzzleGen.daily(d, words)
@@ -696,6 +722,30 @@ func _collection_tests() -> void:
 		for text in group:
 			check(String(text).length() <= 17, "purl: '%s' is short enough to leave the move counter readable" % text)
 	check(PurlTalk.for_word("QQQQ", 3) == "" and PurlTalk.for_word("TIGER", 0) != PurlTalk.for_word("TIGER", 1), "purl: quiet on other words, lines rotate")
+
+
+## The difficulty picked in Settings: Normal is the campaign as designed, the other four keep the
+## words and twists and only move the number of moves a board needs.
+func _difficulty_tests() -> void:
+	check(PuzzleGen.DIFFICULTIES.size() == PuzzleGen.DIFFICULTY_SHIFT.size() and PuzzleGen.DIFFICULTIES[PuzzleGen.NORMAL] == "Normal", "difficulty: five names, Normal in the middle")
+	var totals := [0, 0, 0, 0, 0]
+	var same_board := true
+	var same_words := true
+	var count := 0
+	for n in range(4, 200, 3):
+		var normal := PuzzleGen.level(n, words)
+		same_board = same_board and PuzzleGen.level(n, words, PuzzleGen.NORMAL).key() == normal.key()
+		for d in PuzzleGen.DIFFICULTIES.size():
+			var s := PuzzleGen.level(n, words, d)
+			same_words = same_words and s.solved == normal.solved and s.group == normal.group and s.nailed == normal.nailed
+			totals[d] += LoomSolver.par(s, words)
+		count += 1
+	check(same_board, "difficulty: Normal gives exactly the designed boards")
+	check(same_words, "difficulty: every difficulty keeps the words and twists of the level")
+	for d in range(1, totals.size()):
+		check(totals[d] >= totals[d - 1], "difficulty: %s needs at least as many moves as %s (%d vs %d over %d levels)" % [PuzzleGen.DIFFICULTIES[d], PuzzleGen.DIFFICULTIES[d - 1], totals[d], totals[d - 1], count])
+	check(totals[0] < totals[2] and totals[4] > totals[2], "difficulty: Very easy is clearly easier and Expert clearly harder than Normal %s" % str(totals))
+	print("difficulty: total par over %d levels %s" % [count, str(totals)])
 
 
 ## The campaign must never change by accident: a fingerprint of 120 levels and 30 dailies.

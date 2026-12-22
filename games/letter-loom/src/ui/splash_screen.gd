@@ -107,7 +107,7 @@ func _draw() -> void:
 		var hop := absf(sin(pu * PI * 3.0)) * (1.0 - pu) * 0.8
 		Look.purl(self, Vector2(px, y + cell * 2.55), 34.0, t, hop, 1.0 if pu >= 1.0 else 0.4)
 	var fade := clampf((t - 1.3) / 0.3, 0.0, 1.0)
-	draw_string(Look.font(), Vector2(0, y + cell * 3.5), "Slide the columns. Make every row a word.",
+	draw_string(Look.font(), Vector2(0, y + cell * 3.5), "Slide columns and rows. Make every row a word.",
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color(Look.INK_SOFT, fade))
 	_draw_loading(y + cell * 4.3)
 

@@ -1,7 +1,8 @@
 class_name PuzzleGen
 extends RefCounted
 ## Builds every puzzle from a number: the campaign level or the day. Same number, same puzzle,
-## on every phone (SeedRng). Rules version 2 (2026-11-30, nobody had played version 1). From the
+## on every phone (SeedRng). Rules version 3 (2026-12-21: rows slide too, every level changed once,
+## asked by the owner; version 2 dated 2026-11-30). From the
 ## first public release on, changing anything here or the ORDER of the word files changes the
 ## existing levels: append only, and keep the FROZEN test green.
 ##
@@ -13,6 +14,7 @@ const DAILY_ROWS := 5
 const DAILY_COLS := 5
 const THEMES_FROM := 20          ## every 10th level from here is a themed board
 const COMBO_FROM := 90           ## peaks mix two twists from here
+const ROWS_FROM := 4             ## boards are scrambled with row slides from here (rows always slide)
 ## Share of the hardest possible par, by place in the wave of ten.
 const WAVE := [0.4, 0.5, 0.5, 0.65, 0.7, 0.7, 0.7, 0.85, 1.0, 0.5]
 ## [name, first level]: a nailed column never moves, tied columns slide together, veiled letters
@@ -22,6 +24,11 @@ const DAILY_WAVE := [0.5, 0.5, 0.7, 0.75, 0.75, 1.0, 1.0]   ## Monday (easy) to 
 const DAILY_TWISTS := [[], [], ["nail"], ["tie"], ["veil"], ["mirror"], ["nail", "veil"]]
 ## How many words at the start of each file are the everyday ones: early levels use them first.
 const COMMON := {3: 321, 4: 700, 5: 620}
+## Difficulty the player picks in Settings (saved as an index: never reorder). Each step moves the
+## wanted share of the hardest par; the daily puzzle and Word Rush stay the same for everyone.
+const DIFFICULTIES := ["Very easy", "Easy", "Normal", "Hard", "Expert"]
+const DIFFICULTY_SHIFT := [-0.4, -0.2, 0.0, 0.2, 0.4]
+const NORMAL := 2
 const THEME_REST := 20           ## a themed board avoids the words of the levels this close
 
 ## Themed boards: all designed words on one subject. Every word must be in the accept lists
@@ -81,12 +88,16 @@ static func size_for(level: int) -> Array:
 	return [5, 5]
 
 
-static func level(n: int, words: WordList) -> LoomState:
-	var s := size_for(n)
+## A campaign level. `difficulty` is the player's choice in Settings (see DIFFICULTIES): the words
+## and twists stay the same, only the number of moves the board needs changes. NORMAL is the
+## campaign as designed, so its boards never change.
+static func level(n: int, words: WordList, difficulty := NORMAL) -> LoomState:
 	var chosen := themed_words(n, words) if theme_index(n) >= 0 else deck_words(n, words)
 	# the waves themselves climb gently over the first few hundred levels
 	var share := minf(1.0, float(WAVE[(n - 1) % 10]) + minf(0.15, n / 3000.0))
-	return _arrange(n * 7919 + 17, chosen, twists_for(n), share, words)
+	if difficulty != NORMAL:
+		share = clampf(share + float(DIFFICULTY_SHIFT[clampi(difficulty, 0, DIFFICULTIES.size() - 1)]), 0.1, 1.0)
+	return _arrange(n * 7919 + 17, chosen, twists_for(n), share, words, n >= ROWS_FROM)
 
 
 ## The twists of a level (see TWISTS). A twist's first level has it alone.
@@ -248,26 +259,29 @@ static func build(seed_value: int, rows: int, cols: int, words: WordList, share 
 	return _arrange(seed_value, chosen, [], share, words)
 
 
-## The hardest par a board of this shape can have.
+## The hardest par a board of this shape gets: one move per column group that may slide, and one
+## more for the rows (rules v3).
 static func hardest(rows: int, cols: int, twists: Array) -> int:
 	var groups := cols - (1 if twists.has("tie") or twists.has("mirror") else 0)
-	if twists.has("nail"):
-		return groups - 1
-	if twists.has("mirror"):
-		return groups - 1 # the mirror pair already fixes where every row goes, nearly
-	return groups - ceili(float(groups) / rows)
+	if twists.has("nail") or twists.has("mirror"):
+		return groups # the nail or the mirror pair already fixes where every row goes, nearly
+	return groups - ceili(float(groups) / rows) + 1
 
 
-## Scrambles the chosen words with the twists until the par is the wanted share of the hardest.
-static func _arrange(seed_value: int, chosen: Array, twists: Array, share: float, words: WordList) -> LoomState:
+## Slides the chosen words away from each other, `wanted` moves for the wanted share of the hardest
+## par, then proves (up to LoomSolver.DEEP moves) that no shorter way wins: that number is the par.
+## Row slides join the scramble when `with_rows` (campaign from ROWS_FROM).
+static func _arrange(seed_value: int, chosen: Array, twists: Array, share: float, words: WordList, with_rows := true) -> LoomState:
 	var rng := SeedRng.new(seed_value)
 	var rows := chosen.size()
 	var cols := String(chosen[0]).length()
 	var groups := []
 	var dirs := []
+	var zero := []
 	for c in cols:
 		groups.append(c)
 		dirs.append(1)
+		zero.append(0)
 	if twists.has("tie") or twists.has("mirror"):
 		var a := rng.below(cols)
 		var b := (a + 1 + rng.below(cols - 1)) % cols
@@ -286,54 +300,41 @@ static func _arrange(seed_value: int, chosen: Array, twists: Array, share: float
 		while veils.size() < rows - 2: # different rows, so no word is hidden more than once
 			var cell := Vector2i(veils.size(), rng.below(cols))
 			veils[cell] = true
+	var design := LoomState.make(chosen, zero, groups)
+	design.dir = PackedInt32Array(dirs)
+	design.nailed = nailed
+	design.veils = veils
 	var wanted := maxi(1, roundi(share * hardest(rows, cols, twists)))
+	var moves := design.all_moves()
+	var column_moves := moves.filter(func(m): return m[0] == LoomState.COLUMN)
+	var row_moves := moves.filter(func(m): return m[0] == LoomState.ROW)
 	var best: LoomState = null
-	var best_gap := 99.0
-	for attempt in 150:
-		var slide := {}
-		var offsets := []
-		for c in cols:
-			if not slide.has(groups[c]):
-				slide[groups[c]] = rng.below(rows)
-			offsets.append(slide[groups[c]] * dirs[c])
-		var state := LoomState.make(chosen, offsets, groups)
-		for c in cols:
-			state.dir[c] = dirs[c]
-		state.nailed = nailed
-		state.veils = veils
-		var reach := _design_par(state)
-		if best != null and reach < wanted:
-			continue # cannot be harder than the way back to its own words
-		var p := LoomSolver.par(state, words)
-		if p < 1:
-			continue
+	var best_score := 99
+	for attempt in 40:
+		var state := design
+		var rolled := 0
+		for i in wanted:
+			# rows and columns mixed; the last move of a long scramble is a row now and then
+			var use_rows := with_rows and (rng.below(2) == 0 or (i == wanted - 1 and rolled == 0 and wanted >= 2))
+			var pool: Array = row_moves if use_rows else column_moves
+			var m: Array = pool[rng.below(pool.size())]
+			while not state.trail.is_empty() and state.same_line(state.trail[-1], m):
+				m = pool[rng.below(pool.size())]
+			if m[0] == LoomState.ROW:
+				rolled += 1
+			state = state.moved(m)
+		if state.trail.size() != wanted or state.is_won(words):
+			continue # two slides cancelled out or merged, or it reads words again
+		if LoomSolver.shortest(state, words, mini(wanted - 1, LoomSolver.DEEP)) > 0:
+			continue # a shorter way wins
 		# rows already lit at the start make a board look half done
-		var gap := absf(p - wanted) + (0.4 * maxi(0, state.lit_rows(words).count(true) - 1))
-		if gap < best_gap:
+		var score := maxi(0, state.lit_rows(words).count(true) - 1)
+		if score < best_score:
 			best = state
-			best_gap = gap
-		if gap == 0.0:
+			best_score = score
+		if score == 0:
 			break
-	return best
-
-
-## Moves back to the designed words, in any rotation: never less than the par.
-static func _design_par(state: LoomState) -> int:
-	var best := 99
-	for k in state.rows:
-		var d := 0
-		var ok := true
-		for g in state.groups():
-			var steps := -1
-			for c in state.cols:
-				if state.group[c] == g:
-					var need := posmod((k - state.offset[c]) * state.dir[c], state.rows)
-					if steps >= 0 and steps != need:
-						ok = false
-					steps = need
-			if steps != 0:
-				d += 1
-				ok = ok and (state.nailed < 0 or state.group[state.nailed] != g)
-		if ok:
-			best = mini(best, d)
+	if best == null: # never seen in the tests; one move from the words still makes a fair board
+		best = design.moved(column_moves[0] if not column_moves.is_empty() else row_moves[0])
+	best.par = best.trail.size()
 	return best

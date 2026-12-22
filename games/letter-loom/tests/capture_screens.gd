@@ -60,9 +60,9 @@ func _run() -> void:
 	await _frames(26)
 	var s = main.current
 	var h: Array = LoomSolver.hint(s.state, game.words)
-	s._apply(s.state.shifted(h[0], h[1]))
+	s._apply(s.state.moved(h))
 	s.moves = 1
-	s.drag_col = (h[0] + 1) % s.state.cols
+	s.drag_col = (h[1] + 1) % s.state.cols if h[0] == LoomState.ROW or s.state.nailed != (h[1] + 1) % s.state.cols else h[1]
 	s.drag_px = 46.0
 	await _frames(26)
 	await _shot("03-level-40-dragging")

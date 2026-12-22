@@ -4,7 +4,8 @@ extends Control
 ## A column follows the finger and snaps to whole tiles on release; a row turns honey-gold
 ## the moment it reads a word. One move = one column released on a new position.
 
-const SNAP := 0.12               ## seconds for a released column to settle
+const SNAP := 0.12               ## seconds for a released column or row to settle
+const PICK := 14.0               ## pixels a finger travels before its drag picks a way
 
 var main: Node
 var level_number := 1
@@ -21,12 +22,15 @@ var telemetry_started := false     ## level_start sent once; later restarts are 
 var hints := 0
 var day := 0
 
-var drag_col := -1
-var drag_from := 0.0             ## finger y at press
-var drag_px := 0.0               ## how far the dragged column is pulled (down = positive)
+var drag_col := -1               ## column pulled up or down, -1 = none
+var drag_row := -1               ## row pulled left or right, -1 = none
+var pressing := false            ## a finger is down on the board (its way may not be chosen yet)
+var press_at := Vector2.ZERO     ## where that finger went down
+var drag_from := 0.0             ## finger y (column) or x (row) where the drag starts
+var drag_px := 0.0               ## how far the line is pulled (down or right = positive)
 var drag_steps := 0              ## whole tiles passed, for the slide tick
-var settle := {}                 ## column -> [pixels left, seconds left]
-var locked := {}                 ## column -> true (placed by a hint)
+var settle := {}                 ## column -> [pixels left, seconds left, seconds in all]
+var settle_rows := {}            ## row -> [pixels left, seconds left, seconds in all]
 var pop := {}                    ## row -> seconds since it lit up (the wave runs across its tiles)
 var combo_text := ""             ## "Double!" when one move lights several rows
 var combo_t := 0.0
@@ -114,15 +118,24 @@ const INTRO := {"nail": ["Nailed column", "A column with brass nails never moves
 	"tie": ["Tied columns", "A cord joins two columns: they slide together, in one move."],
 	"veil": ["Veiled letters", "Balls of yarn hide some letters. They open when their row reads a word."],
 	"mirror": ["Mirror columns", "Slide one up and the other goes down, in one move."]}
+## Rules v3 (2026-12-21): told once to every player, on level ROWS_FROM or the first board after it.
+const ROWS_INTRO := ["Rows slide too", "Slide a row left or right: its letters go round. Mix rows and columns to bring every word back."]
 
 
 func _introduce() -> void:
-	if daily or not is_inside_tree() or dialog != null or Game.stars_for(level_number) > 0:
+	if not is_inside_tree() or dialog != null:
 		return
+	var card := []
 	var twist := PuzzleGen.introduces(level_number)
-	if twist == "":
+	if not daily and twist != "" and Game.stars_for(level_number) == 0:
+		card = INTRO[twist]
+	elif not Game.rows_told and (daily or level_number >= PuzzleGen.ROWS_FROM):
+		Game.rows_told = true
+		Game.save()
+		card = ROWS_INTRO
+	if card.is_empty():
 		return
-	dialog = Dialog.open(self, INTRO[twist][0], INTRO[twist][1], [["Let's go", Callable(), false]])
+	dialog = Dialog.open(self, card[0], card[1], [["Let's go", Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -135,7 +148,7 @@ func _make_start() -> void:
 		day = archive_day if archive_day >= 0 else Game.today()
 		start_state = PuzzleGen.daily(day, Game.words)
 	else:
-		start_state = PuzzleGen.level(level_number, Game.words)
+		start_state = PuzzleGen.level(level_number, Game.words, Game.difficulty)
 		board_theme = PuzzleGen.theme_name(level_number)
 
 
@@ -163,9 +176,9 @@ func restart() -> void:
 	par = LoomSolver.par(state, Game.words)
 	moves = 0
 	hints = 0
-	drag_col = -1
+	_cancel_drag()
 	settle.clear()
-	locked.clear()
+	settle_rows.clear()
 	pop.clear()
 	particles.clear()
 	won = false
@@ -264,32 +277,25 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			var b := _board_rect()
-			if b.grow(8).has_point(event.position):
-				var c := clampi(int((event.position.x - b.position.x) / _cell()), 0, state.cols - 1)
-				if c == state.nailed:
-					_say("This column is nailed down: move the others", 1.8)
-					Sfx.play("nope")
-					mood = "oh"
-					mood_t = 0.8
-					return
-				if locked.has(c):
-					_say("This column is already in place", 1.6)
-					Sfx.play("nope")
-					mood = "oh"
-					mood_t = 0.8
-					return
-				drag_col = c
-				drag_from = event.position.y
+			if _board_rect().grow(8).has_point(event.position):
+				pressing = true
+				press_at = event.position
 				drag_px = 0.0
 				drag_steps = 0
-				for k in state.tied(c):
-					settle.erase(k)
 				_acted()
-		elif drag_col >= 0:
+		elif drag_col >= 0 or drag_row >= 0:
 			_release()
-	elif event is InputEventMouseMotion and drag_col >= 0:
-		drag_px = event.position.y - drag_from
+		else:
+			pressing = false # a tap: nothing moves
+	elif event is InputEventMouseMotion and pressing:
+		if drag_col < 0 and drag_row < 0:
+			var moved: Vector2 = event.position - press_at
+			if moved.length() < PICK:
+				return
+			_pick_way(moved)
+			if not pressing:
+				return
+		drag_px = (event.position.y if drag_col >= 0 else event.position.x) - drag_from
 		var steps := roundi(drag_px / _cell())
 		if steps != drag_steps: # a soft tick each time a tile passes
 			drag_steps = steps
@@ -300,22 +306,63 @@ func _gui_input(event: InputEvent) -> void:
 ## A drag cut short by the system (call, notification shade, an ad, app switch): the finger's
 ## "up" never reaches the game, so the column is let go here instead of staying stuck.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and drag_col >= 0:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _dragging():
 		_release()
 
 
-func _release() -> void:
-	var c := drag_col
-	var steps := roundi(drag_px / _cell())
-	for k in state.tied(c):
-		settle[k] = [(drag_px - steps * _cell()) * state.dir[k] * state.dir[c], SNAP]
+## The first few pixels of a drag choose its way: up or down pulls the column under the finger,
+## left or right pulls the row.
+func _pick_way(moved: Vector2) -> void:
+	var b := _board_rect()
+	var c := clampi(int((press_at.x - b.position.x) / _cell()), 0, state.cols - 1)
+	var r := clampi(int((press_at.y - b.position.y) / _cell()), 0, state.rows - 1)
+	settle.clear()
+	settle_rows.clear()
+	if absf(moved.x) > absf(moved.y):
+		drag_row = r
+		drag_from = press_at.x
+		return
+	if not state.can_slide(c):
+		pressing = false
+		_say("This column is nailed down: slide a row or another column", 1.8)
+		Sfx.play("nope")
+		mood = "oh"
+		mood_t = 0.8
+		return
+	drag_col = c
+	drag_from = press_at.y
+
+
+func _dragging() -> bool:
+	return pressing or drag_col >= 0 or drag_row >= 0
+
+
+## Lets go of the board without moving anything (a run that ends, a restart).
+func _cancel_drag() -> void:
 	drag_col = -1
+	drag_row = -1
+	pressing = false
 	drag_px = 0.0
+
+
+func _release() -> void:
+	var steps := roundi(drag_px / _cell())
+	var next: LoomState = null
+	if drag_row >= 0:
+		settle_rows[drag_row] = [drag_px - steps * _cell(), SNAP, SNAP]
+		if posmod(steps, state.cols) != 0:
+			next = state.rolled(drag_row, steps)
+	elif drag_col >= 0:
+		for k in state.tied(drag_col):
+			settle[k] = [(drag_px - steps * _cell()) * state.dir[k] * state.dir[drag_col], SNAP, SNAP]
+		if posmod(steps, state.rows) != 0:
+			next = state.shifted(drag_col, steps)
+	_cancel_drag()
 	_acted()
-	if posmod(steps, state.rows) != 0:
+	if next != null:
 		moves += 1
 		history.append(state)
-		_apply(state.shifted(c, steps))
+		_apply(next)
 		share_lines.append({"lit": lit.duplicate(), "hint": false})
 		_refresh_tools()
 
@@ -376,7 +423,7 @@ func _bubble(text: String) -> void:
 # ---------------------------------------------------------------- hints
 
 func _hint() -> void:
-	if won or drag_col >= 0 or dialog != null:
+	if won or _dragging() or dialog != null:
 		return
 	if Game.hints > 0:
 		Game.hints -= 1
@@ -388,7 +435,7 @@ func _hint() -> void:
 		options.append(["Watch a video", _hint_by_video, false])
 	options.append(["%d coins" % Economy.HINT_PRICE, _hint_by_coins, not options.is_empty()])
 	options.append(["Not now", _offer_closed, true])
-	dialog = Dialog.open(self, "Out of hints", "Purl can put one column in its place.", options)
+	dialog = Dialog.open(self, "Out of hints", "Purl can make one good move for you.", options)
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -420,15 +467,23 @@ func _use_hint() -> void:
 		return
 	hints += 1
 	Telemetry.event("hint_used", _telemetry_params())
-	history.clear() # a hint pins columns: no undo across it
-	for k in state.tied(h[0]):
-		locked[k] = true
-		settle[k] = [-float(_signed(h[1])) * state.dir[k] * state.dir[h[0]] * _cell(), SNAP * 2.0] # the column visibly travels to its place
+	history.clear() # a hint is paid for: no undo across it
+	settle.clear()
+	settle_rows.clear()
+	# the line visibly travels to its place
+	if h[0] == LoomState.ROW:
+		settle_rows[h[1]] = [-float(_signed(h[2], state.cols)) * _cell(), SNAP * 2.0, SNAP * 2.0]
+	else:
+		for k in state.tied(h[1]):
+			settle[k] = [-float(_signed(h[2], state.rows)) * state.dir[k] * state.dir[h[1]] * _cell(), SNAP * 2.0, SNAP * 2.0]
 	_acted()
-	_apply(state.shifted(h[0], h[1]))
+	_apply(state.moved(h))
 	share_lines.append({"lit": lit.duplicate(), "hint": true})
-	for k in state.tied(h[0]):
-		_column_sparks(k)
+	if h[0] == LoomState.ROW:
+		_row_sparks(h[1], 9)
+	else:
+		for k in state.tied(h[1]):
+			_column_sparks(k)
 	_refresh_tools()
 
 
@@ -441,12 +496,13 @@ func _telemetry_params() -> Dictionary:
 
 
 func _undo() -> void:
-	if won or history.is_empty() or drag_col >= 0:
+	if won or history.is_empty() or _dragging():
 		return
 	state = history.pop_back()
 	Telemetry.event("level_undo", _telemetry_params())
 	lit = state.lit_rows(Game.words)
 	settle.clear()
+	settle_rows.clear()
 	_acted()
 	_say("Back one step (moves still count)", 1.6)
 	mood = "oh"
@@ -466,9 +522,10 @@ func _define(word: String) -> void:
 			dialog = null)
 
 
-## Steps down as the shortest way: more than half a turn down is shown as going up.
-func _signed(steps_down: int) -> int:
-	return steps_down if steps_down * 2 <= state.rows else steps_down - state.rows
+## Steps down (or right) as the shortest way round a loop of n tiles: more than half a turn down
+## is shown as going up.
+func _signed(steps: int, n: int) -> int:
+	return steps if steps * 2 <= n else steps - n
 
 
 func _guide_delay() -> float:
@@ -698,14 +755,19 @@ func _process(delta: float) -> void:
 	var banner_now := _banner()
 	if not is_equal_approx(banner_now, laid_banner):
 		_layout()
-	if drag_col >= 0 and not Game.reduce_motion: # the backdrop drifts against the pulled column
-		Look.parallax_target = Vector2(0, clampf(-drag_px * 0.09, -30.0, 30.0))
+	if (drag_col >= 0 or drag_row >= 0) and not Game.reduce_motion: # the backdrop drifts against the pulled line
+		var drift := clampf(-drag_px * 0.09, -30.0, 30.0)
+		Look.parallax_target = Vector2(drift, 0) if drag_row >= 0 else Vector2(0, drift)
 	hop_t = maxf(0.0, hop_t - delta)
 	message_t = maxf(0.0, message_t - delta)
 	for c in settle.keys():
 		settle[c][1] -= delta
 		if settle[c][1] <= 0.0:
 			settle.erase(c)
+	for r in settle_rows.keys():
+		settle_rows[r][1] -= delta
+		if settle_rows[r][1] <= 0.0:
+			settle_rows.erase(r)
 	for r in pop.keys():
 		pop[r] += delta
 		if pop[r] > 0.9:
@@ -740,7 +802,7 @@ func _process(delta: float) -> void:
 	if shake_t > 0.0:
 		_layout()
 	var delay := _guide_delay()
-	if guide.is_empty() and delay >= 0.0 and idle_t >= delay and drag_col < 0 and dialog == null:
+	if guide.is_empty() and delay >= 0.0 and idle_t >= delay and not _dragging() and dialog == null:
 		guide = LoomSolver.hint(state, Game.words)
 	if won:
 		var before := win_t
@@ -774,8 +836,20 @@ func _column_px(c: int) -> float:
 	if settle.has(c):
 		if Game.reduce_motion:
 			return 0.0
-		var left: float = settle[c][1] / (SNAP * (2.0 if locked.has(c) else 1.0))
+		var left: float = settle[c][1] / settle[c][2]
 		return settle[c][0] * ease(clampf(left, 0.0, 1.0), 2.0)
+	return 0.0
+
+
+## Pixels the row is away from its resting place right now (drag or settling).
+func _row_px(r: int) -> float:
+	if drag_row == r:
+		return drag_px
+	if settle_rows.has(r):
+		if Game.reduce_motion:
+			return 0.0
+		var left: float = settle_rows[r][1] / settle_rows[r][2]
+		return settle_rows[r][0] * ease(clampf(left, 0.0, 1.0), 2.0)
 	return 0.0
 
 
@@ -845,16 +919,18 @@ func _draw() -> void:
 	if message_t > 0.0:
 		help = message
 	elif not guide.is_empty():
-		var s := _signed(guide[1])
-		help = "Slide this column %s" % ("down" if s > 0 else "up")
+		if guide[0] == LoomState.ROW:
+			help = "Slide this row %s" % ("right" if _signed(guide[2], state.cols) > 0 else "left")
+		else:
+			help = "Slide this column %s" % ("down" if _signed(guide[2], state.rows) > 0 else "up")
 	elif moves == 0 and hints == 0:
-		help = "Slide a column up or down."
+		help = "Slide a column up or down, or a row left or right."
 		if state.has_mirror():
 			help = "Mirror columns: one goes up, the other down."
 		elif state.has_ties():
 			help = "Two columns are tied: they slide together."
 		elif state.nailed >= 0:
-			help = "The nailed column never moves."
+			help = "The nailed column never slides up or down."
 		elif not state.veils.is_empty():
 			help = "Veiled letters show when their row is a word."
 		if board_theme != "":
@@ -866,7 +942,7 @@ func _draw_board() -> void:
 	var cell := _cell()
 	if cell < 8.0:
 		return # not laid out yet
-	if drag_col < 0:
+	if not _dragging():
 		for r in state.rows: # a warm glow behind every row that reads a word
 			if lit[r]:
 				var halo := StyleBoxFlat.new()
@@ -882,6 +958,10 @@ func _draw_board() -> void:
 			ring.set_border_width_all(4)
 			ring.set_corner_radius_all(int(cell * 0.22))
 			board.draw_style_box(ring, Rect2(0, wait_row * cell, board.size.x, cell).grow(-2))
+	var rolling := {} # rows on the move left or right: drawn on their own, over the columns
+	for r in state.rows:
+		if drag_row == r or settle_rows.has(r):
+			rolling[r] = true
 	for c in state.cols:
 		var px := _column_px(c)
 		var whole := floori(px / cell)
@@ -889,55 +969,72 @@ func _draw_board() -> void:
 		var held := drag_col >= 0 and state.group[c] == state.group[drag_col]
 		var moving := held or settle.has(c)
 		for k in range(-1, state.rows + 1):
+			if rolling.has(k) and not moving:
+				continue
 			var r := posmod(k - whole, state.rows)
 			var glow := lit[r] and (not moving or won) and k >= 0 and k < state.rows
-			var rect := Rect2(c * cell, k * cell + rest, cell, cell).grow(-5)
-			if glow and pop.has(r) and not Game.reduce_motion:
-				# the wave: each tile of the new word jumps a moment after its left neighbour
-				var u := clampf((pop[r] - c * 0.06) / 0.3, 0.0, 1.0)
-				var bump := sin(u * PI)
-				rect = rect.grow(6.0 * bump)
-				rect.position.y -= 8.0 * bump
-			if held:
-				rect = rect.grow(2.0)
-			if held: # a lifted column casts a soft shadow
-				var lift := StyleBoxFlat.new()
-				lift.bg_color = Color(Look.WOOD_DARK, 0.22)
-				lift.set_corner_radius_all(int(cell * 0.2))
-				board.draw_style_box(lift, Rect2(rect.position + Vector2(0, 8), rect.size))
-			# every tile rests on the tray: a soft shadow down and to the right, wider under a lifted column
-			Look.glow(board, rect.get_center() + Vector2(4, rect.size.y * (0.52 if held else 0.45)), rect.size.x * (0.6 if held else 0.52), rect.size.y * (0.26 if held else 0.2), Color(0.32, 0.18, 0.05, 0.42 if held else 0.34))
-			board.draw_style_box(Look.tile_box(glow), rect)
-			if c == state.nailed and not glow: # a darker wood tint: this column does not move
-				var fixed := StyleBoxFlat.new()
-				fixed.bg_color = Color(Look.WOOD, 0.28)
-				fixed.set_corner_radius_all(int(cell * 0.2))
-				board.draw_style_box(fixed, rect.grow(-2))
-			if not glow and not won and state.veiled(r, c):
-				# a ball of yarn hides the letter until its row reads a word
-				var m := rect.get_center() - Vector2(0, 4)
-				var br := rect.size.x * 0.27
-				if Look.sprite(board, "yarn", m, br * 2.3):
-					continue
-				board.draw_circle(m, br, Color("#8E6BBF"))
-				for turn in 3:
-					board.draw_arc(m, br * (0.85 - turn * 0.25), 0.4 + turn * 0.9, 3.4 + turn * 0.9, 14, Color(1, 1, 1, 0.45), 3.0, true)
-				continue
-			var size_px := int(cell * (0.68 if Game.large_letters else 0.56))
-			board.draw_string(Look.bold(), rect.position + Vector2(0, rect.size.y * 0.5 + size_px * 0.34),
-				state.letter(r, c), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size_px, Look.tile_ink(glow))
-		if locked.has(c):
-			board.draw_circle(Vector2(c * cell + cell - 16, 16), 7, Look.TEAL)
+			_draw_tile(Rect2(c * cell, k * cell + rest, cell, cell).grow(-5), r, c, c, glow, held, cell)
+	for r: int in rolling:
+		var px := _row_px(r)
+		var whole := floori(px / cell)
+		var rest := px - whole * cell
+		var held := drag_row == r
+		for k in range(-1, state.cols + 1):
+			var c := posmod(k - whole, state.cols)
+			_draw_tile(Rect2(k * cell + rest, r * cell, cell, cell).grow(-5), r, c, posmod(k, state.cols), won and lit[r], held, cell)
+
+
+## One tile: the letter at row r, column c of the state, drawn in `rect`; `slot` is the board
+## column it stands over (the nail tints the slot, not the letter).
+func _draw_tile(rect: Rect2, r: int, c: int, slot: int, glow: bool, held: bool, cell: float) -> void:
+	if glow and pop.has(r) and not Game.reduce_motion:
+		# the wave: each tile of the new word jumps a moment after its left neighbour
+		var u := clampf((pop[r] - slot * 0.06) / 0.3, 0.0, 1.0)
+		var bump := sin(u * PI)
+		rect = rect.grow(6.0 * bump)
+		rect.position.y -= 8.0 * bump
+	if held:
+		rect = rect.grow(2.0)
+		# a lifted line casts a soft shadow
+		var lift := StyleBoxFlat.new()
+		lift.bg_color = Color(Look.WOOD_DARK, 0.22)
+		lift.set_corner_radius_all(int(cell * 0.2))
+		board.draw_style_box(lift, Rect2(rect.position + Vector2(0, 8), rect.size))
+	# every tile rests on the tray: a soft shadow down and to the right, wider under a lifted line
+	Look.glow(board, rect.get_center() + Vector2(4, rect.size.y * (0.52 if held else 0.45)), rect.size.x * (0.6 if held else 0.52), rect.size.y * (0.26 if held else 0.2), Color(0.32, 0.18, 0.05, 0.42 if held else 0.34))
+	board.draw_style_box(Look.tile_box(glow), rect)
+	if slot == state.nailed and not glow: # a darker wood tint: this column does not slide up or down
+		var fixed := StyleBoxFlat.new()
+		fixed.bg_color = Color(Look.WOOD, 0.28)
+		fixed.set_corner_radius_all(int(cell * 0.2))
+		board.draw_style_box(fixed, rect.grow(-2))
+	if not glow and not won and state.veiled(r, c):
+		# a ball of yarn hides the letter until its row reads a word
+		var m := rect.get_center() - Vector2(0, 4)
+		var br := rect.size.x * 0.27
+		if Look.sprite(board, "yarn", m, br * 2.3):
+			return
+		board.draw_circle(m, br, Color("#8E6BBF"))
+		for turn in 3:
+			board.draw_arc(m, br * (0.85 - turn * 0.25), 0.4 + turn * 0.9, 3.4 + turn * 0.9, 14, Color(1, 1, 1, 0.45), 3.0, true)
+		return
+	var size_px := int(cell * (0.68 if Game.large_letters else 0.56))
+	board.draw_string(Look.bold(), rect.position + Vector2(0, rect.size.y * 0.5 + size_px * 0.34),
+		state.letter(r, c), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size_px, Look.tile_ink(glow))
 
 
 ## Above the board: the guide, Purl, confetti and the win card.
 func _draw_overlay() -> void:
 	var b := _board_rect()
 	var cell := _cell()
-	if not guide.is_empty() and not won and drag_col < 0:
-		var dir := 1.0 if _signed(guide[1]) > 0 else -1.0
-		for c in state.tied(guide[0]):
-			_draw_guide_column(Rect2(b.position.x + c * cell, b.position.y, cell, b.size.y), dir * state.dir[c] * state.dir[guide[0]], cell)
+	if not guide.is_empty() and not won and not _dragging():
+		if guide[0] == LoomState.ROW:
+			var right := 1.0 if _signed(guide[2], state.cols) > 0 else -1.0
+			_draw_guide(Rect2(b.position.x, b.position.y + guide[1] * cell, b.size.x, cell), Vector2(right, 0), cell)
+		else:
+			var down := 1.0 if _signed(guide[2], state.rows) > 0 else -1.0
+			for c in state.tied(guide[1]):
+				_draw_guide(Rect2(b.position.x + c * cell, b.position.y, cell, b.size.y), Vector2(0, down * state.dir[c] * state.dir[guide[1]]), cell)
 	# Tied columns: a teal cord over the top bar joins them, with a knot above each.
 	for g in state.groups():
 		var members: Array[int] = []
@@ -975,6 +1072,8 @@ func _draw_overlay() -> void:
 	var look := 0.0
 	if drag_col >= 0:
 		look = clampf((b.position.x + (drag_col + 0.5) * cell - (b.end.x - 30.0)) / 200.0, -1.0, 1.0)
+	elif drag_row >= 0:
+		look = clampf(drag_px / 200.0, -1.0, 1.0)
 	Look.purl(overlay, Vector2(b.end.x - 30.0, b.position.y - 44.0), 27.0, t, hop, 1.0 if won or hop_t > 0.0 else 0.0, look, mood)
 	if bubble_t > 0.0:
 		_draw_bubble(Vector2(b.end.x - 66.0, b.position.y - 60.0))
@@ -1041,21 +1140,24 @@ func _draw_bubble(tip: Vector2) -> void:
 	overlay.draw_string(Look.bold(), r.position + Vector2(0, 32), bubble, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color(Look.INK, a))
 
 
-func _draw_guide_column(col: Rect2, dir: float, cell: float) -> void:
+## The guide on a column or a row: a pulsing outline and chevrons moving the way it must go
+## (`way` is one of the four unit directions).
+func _draw_guide(area: Rect2, way: Vector2, cell: float) -> void:
 	var pulse := 0.5 if Game.reduce_motion else 0.5 + 0.5 * sin(t * 5.0)
 	var ring := StyleBoxFlat.new()
 	ring.draw_center = false
 	ring.border_color = Color(Look.TEAL, 0.55 + 0.45 * pulse)
 	ring.set_border_width_all(5)
 	ring.set_corner_radius_all(int(cell * 0.2))
-	overlay.draw_style_box(ring, col.grow(2))
+	overlay.draw_style_box(ring, area.grow(2))
 	var travel := 0.0 if Game.reduce_motion else fmod(t * 0.9, 1.0)
-	for i in 3: # chevrons moving the way the column must go
+	var side := Vector2(absf(way.y), absf(way.x))
+	var reach := absf(way.dot(area.size))
+	for i in 3: # chevrons moving the way the line must go
 		var u := fmod(travel + i / 3.0, 1.0)
-		var y := col.get_center().y + dir * (u - 0.5) * col.size.y * 0.7
-		var tip := Vector2(col.get_center().x, y + dir * 12.0)
+		var tip := area.get_center() + way * ((u - 0.5) * reach * 0.7 + 12.0)
 		var alpha := sin(u * PI)
-		overlay.draw_polyline(PackedVector2Array([tip + Vector2(-22, -dir * 22.0), tip, tip + Vector2(22, -dir * 22.0)]),
+		overlay.draw_polyline(PackedVector2Array([tip - way * 22.0 - side * 22.0, tip, tip - way * 22.0 + side * 22.0]),
 			Color(Look.TEAL_DEEP, alpha), 8.0, true)
 
 

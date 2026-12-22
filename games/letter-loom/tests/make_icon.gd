@@ -1,6 +1,7 @@
 ﻿extends SceneTree
 ## Renders the Purlword app icon and the Android launcher layers into assets/icons (needs a
-## window). One bold idea that reads at 48 px: a big golden "P" tile, tilted, wrapped in yarn by
+## window). Drawn look since 2026-12-22: the tile, the yarn and the WORD tiles carry an ink line,
+## Purl is the Blender picture (assets/icons2d/purl_body.png). One bold idea that reads at 48 px: a big golden "P" tile, tilted, wrapped in yarn by
 ## Purl the yarn ball, on a deep plum sunburst (the colour of the game's HUD; stands out on
 ## Google Play's white, unlike the old cream icon).
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/make_icon.gd
@@ -16,6 +17,7 @@ const PLUM_MID := Color("#5B2F78")
 const PLUM_EDGE := Color("#2A1436")
 const YARN := Color("#F0524A")       ## the wrapping thread: coral, the badge colour
 const YARN_DEEP := Color("#B8322C")
+const INK := Color("#1E1027")        ## the drawn look's ink line
 
 
 func _init() -> void:
@@ -136,18 +138,23 @@ func _art(ci: Control, o: Vector2, s: float) -> void:
 	_thread(ci, whole, s)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# the golden tile with a thick 3D edge and a glossy top
+	# the golden tile: an ink line round it, a thick edge, a flat face with its own ink line
 	ci.draw_set_transform(tile_c, tilt, Vector2.ONE)
+	var line := side * 0.035
 	var edge := StyleBoxFlat.new()
 	edge.bg_color = L.HONEY_DEEP
+	edge.border_color = INK
+	edge.set_border_width_all(int(line))
 	edge.set_corner_radius_all(int(side * 0.22))
-	ci.draw_style_box(edge, Rect2(-side / 2, -side / 2 + side * 0.07, side, side))
+	ci.draw_style_box(edge, Rect2(-side / 2, -side / 2, side, side * 1.08).grow(line * 0.5))
 	var face := StyleBoxFlat.new()
 	face.bg_color = L.HONEY
+	face.border_color = INK
+	face.set_border_width_all(int(line))
 	face.set_corner_radius_all(int(side * 0.22))
-	ci.draw_style_box(face, Rect2(-side / 2, -side / 2, side, side))
+	ci.draw_style_box(face, Rect2(-side / 2, -side / 2, side, side).grow(line * 0.5))
 	var gloss := StyleBoxFlat.new()
-	gloss.bg_color = Color("#FFE19A")
+	gloss.bg_color = Color("#FFE7A8")
 	gloss.corner_radius_top_left = int(side * 0.2)
 	gloss.corner_radius_top_right = int(side * 0.2)
 	gloss.corner_radius_bottom_left = int(side * 0.4)
@@ -185,7 +192,7 @@ func _bezier(a: Vector2, b: Vector2, c: Vector2, d: Vector2, n: int) -> PackedVe
 ## A plump strand of yarn: dark outline, coral body, a light twist on top.
 func _thread(ci: CanvasItem, pts: PackedVector2Array, s: float) -> void:
 	var w := s * 0.034
-	ci.draw_polyline(pts, L.TEAL_DEEP, w * 1.5, true)
+	ci.draw_polyline(pts, INK, w * 1.6, true)
 	ci.draw_polyline(pts, L.TEAL, w, true)
 	var hi := PackedVector2Array()
 	for p in pts:
@@ -241,21 +248,30 @@ func _paint_feature(ci: Control, area: Vector2) -> void:
 	_background(ci, 620.0, area, Vector2(260, 240))
 	_art(ci, Vector2(28, 18), 470.0)
 	var font: Font = L.bold()
-	ci.draw_string(font, Vector2(506, 214), "Purlword", HORIZONTAL_ALIGNMENT_LEFT, -1, 118, PLUM_EDGE)
+	ci.draw_string_outline(font, Vector2(500, 212), "Purlword", HORIZONTAL_ALIGNMENT_LEFT, -1, 118, 18, INK)
+	ci.draw_string_outline(font, Vector2(500, 206), "Purlword", HORIZONTAL_ALIGNMENT_LEFT, -1, 118, 14, INK)
 	ci.draw_string(font, Vector2(500, 206), "Purlword", HORIZONTAL_ALIGNMENT_LEFT, -1, 118, Color.WHITE)
-	ci.draw_string(L.font(), Vector2(506, 256), "Slide the columns.", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#EBDDF5"))
+	ci.draw_string(L.font(), Vector2(506, 256), "Slide columns and rows.", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#EBDDF5"))
 	ci.draw_string(L.font(), Vector2(506, 292), "Make every row a word.", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#EBDDF5"))
 	var cell := 74.0
 	for c in 4:
 		var r := Rect2(Vector2(506 + c * (cell + 12), 322), Vector2(cell, cell))
 		var edge := StyleBoxFlat.new()
 		edge.bg_color = L.HONEY_DEEP
+		edge.border_color = INK
+		edge.set_border_width_all(4)
 		edge.set_corner_radius_all(16)
-		ci.draw_style_box(edge, Rect2(r.position + Vector2(0, 7), r.size))
+		ci.draw_style_box(edge, Rect2(r.position, r.size + Vector2(0, 8)).grow(2))
 		var face := StyleBoxFlat.new()
 		face.bg_color = L.HONEY
+		face.border_color = INK
+		face.set_border_width_all(4)
 		face.set_corner_radius_all(16)
-		ci.draw_style_box(face, r)
+		ci.draw_style_box(face, r.grow(2))
+		var shine := StyleBoxFlat.new()
+		shine.bg_color = Color(1, 1, 1, 0.45)
+		shine.set_corner_radius_all(4)
+		ci.draw_style_box(shine, Rect2(r.position + Vector2(10, 7), Vector2(r.size.x - 20, 7)))
 		ci.draw_string(font, r.position + Vector2(0, 56), "WORD"[c], HORIZONTAL_ALIGNMENT_CENTER, cell, 48, L.PLUM)
 	L.spark(ci, Vector2(890, 120), 20.0, Color("#FFE7A3"), 0.3)
 	L.spark(ci, Vector2(930, 330), 12.0, Color("#FFE7A3"), 0.6)

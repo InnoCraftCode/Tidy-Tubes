@@ -51,6 +51,8 @@ var large_letters := false
 var high_contrast := false
 var reminders_on := true
 var analytics_on := true         ## usage statistics + crash reports (autoload Telemetry), as Knotlight
+var difficulty := PuzzleGen.NORMAL  ## index in PuzzleGen.DIFFICULTIES, chosen in Settings (2026-12-21)
+var rows_told := false           ## the "rows slide too" card was shown (saved, rules v3 of 2026-12-21)
 var save_enabled := true         ## tests turn it off
 var launches := 0                ## app starts (saved): no app open ad on the very first one
 var last_app_open := 0           ## Unix time of the last app open ad (saved)
@@ -636,7 +638,7 @@ func save() -> void:
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
-		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on, "analytics_on": analytics_on}
+		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on, "analytics_on": analytics_on, "difficulty": difficulty, "rows_told": rows_told}
 	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return
@@ -704,6 +706,8 @@ func load_save() -> void:
 	high_contrast = bool(d.get("high_contrast", false))
 	reminders_on = bool(d.get("reminders_on", true))
 	analytics_on = bool(d.get("analytics_on", true))
+	difficulty = clampi(int(d.get("difficulty", PuzzleGen.NORMAL)), 0, PuzzleGen.DIFFICULTIES.size() - 1)
+	rows_told = bool(d.get("rows_told", false))
 
 
 ## A saved style id, or the free default when it is unknown or no longer owned.

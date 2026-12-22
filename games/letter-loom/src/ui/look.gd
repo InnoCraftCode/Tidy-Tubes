@@ -284,6 +284,8 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 	ci.draw_polyline(tail, deep, 4.0, true)
 	ci.draw_set_transform(at, 0.0, Vector2(1.0 / stretch, stretch))
 	if not sprite(ci, "purl_body", Vector2.ZERO, r * 2.0, tint(body.lightened(0.08))):
+		if not ART_3D: # drawn look: an ink line round the ball
+			ci.draw_circle(Vector2.ZERO, r + 2.5, ink_of(deep))
 		ci.draw_circle(Vector2.ZERO, r, deep)
 		orb(ci, Vector2.ZERO, r - 3.0, body.lightened(0.22), body.darkened(0.14), false)
 		for k in 4: # strands of yarn wound around the ball
@@ -421,6 +423,7 @@ const PLUM_DEEP := Color("#2F1B3B")
 const GO := Color("#5CC93F")            ## the big play button
 const GO_DEEP := Color("#2F8A2A")
 const BADGE := Color("#F0524A")
+const INK_LINE := Color("#1E1027")      ## the drawn look's outline on plum menus
 
 
 ## Glossy letter tile: a gradient face on a darker depth edge (ButtonArt), honey when lit.
@@ -456,8 +459,16 @@ static func go(b: Button) -> void:
 ## A HUD pill (dark plum, rounded) behind a counter.
 static func pill(ci: CanvasItem, r: Rect2) -> void:
 	var b := StyleBoxFlat.new()
-	b.bg_color = Color(PLUM, 0.88)
 	b.set_corner_radius_all(int(r.size.y / 2.0))
+	if not ART_3D: # drawn look: a hard shadow under it, a flat face and an ink line
+		b.bg_color = Color(PLUM_DEEP, 0.85)
+		ci.draw_style_box(b, Rect2(r.position + Vector2(0, 4), r.size))
+		b.bg_color = PLUM
+		b.border_color = INK_LINE
+		b.set_border_width_all(3)
+		ci.draw_style_box(b, r)
+		return
+	b.bg_color = Color(PLUM, 0.88)
 	b.shadow_color = Color(PLUM_DEEP, 0.25)
 	b.shadow_size = 4
 	b.shadow_offset = Vector2(0, 3)
@@ -491,13 +502,26 @@ static func _al(col: Color, a: float) -> Color:
 
 
 ## A polygon filled with a vertical gradient (light from above). The thin smooth rim keeps
-## its edge from looking jagged. This shading is what lifts the icons out of flat drawing.
+## its edge from looking jagged. In the drawn look (ART_3D false) the fill is flat and the rim
+## is an ink line: the shape's own colour, much darker, as thick as the shape allows.
 static func grad_poly(ci: CanvasItem, pts: PackedVector2Array, top: Color, bottom: Color, rim := true) -> void:
 	var y0 := INF
 	var y1 := -INF
+	var x0 := INF
+	var x1 := -INF
 	for p in pts:
 		y0 = minf(y0, p.y)
 		y1 = maxf(y1, p.y)
+		x0 = minf(x0, p.x)
+		x1 = maxf(x1, p.x)
+	if not ART_3D:
+		var flat := top.lerp(bottom, 0.4)
+		ci.draw_colored_polygon(pts, flat)
+		if rim and flat.a > 0.85:
+			var loop := pts.duplicate()
+			loop.append(pts[0])
+			ci.draw_polyline(loop, ink_of(bottom), clampf(minf(x1 - x0, y1 - y0) * 0.06, 1.5, 4.5), true)
+		return
 	var cols := PackedColorArray()
 	for p in pts:
 		cols.append(top.lerp(bottom, (p.y - y0) / maxf(y1 - y0, 0.001)))
@@ -540,11 +564,17 @@ static func orb(ci: CanvasItem, c: Vector2, r: float, top: Color, bottom: Color,
 	grad_poly(ci, pts, top, bottom, rim)
 
 
-## A soft light on the upper half of a round shape: what makes it read as glossy.
+## A soft light on the upper half of a round shape: what makes it read as glossy. In the drawn
+## look: a crisp white highlight up and to the left, as an illustrator would draw it.
 static func gloss(ci: CanvasItem, c: Vector2, r: float, strength := 0.5) -> void:
 	if _unit.is_empty():
 		orb(ci, c, 0.0, Color.TRANSPARENT, Color.TRANSPARENT, false)
 	var pts := PackedVector2Array()
+	if not ART_3D:
+		for u in _unit:
+			pts.append(c + Vector2(-r * 0.32 + u.x * r * 0.3, -r * 0.46 + u.y * r * 0.15))
+		ci.draw_colored_polygon(pts, Color(1, 1, 1, minf(0.85, strength * 1.3)))
+		return
 	for u in _unit:
 		pts.append(c + Vector2(u.x * r * 0.74, -r * 0.42 + u.y * r * 0.46))
 	grad_poly(ci, pts, Color(1, 1, 1, strength), Color(1, 1, 1, 0.0), false)
@@ -565,11 +595,20 @@ static func _chest(ci: CanvasItem, c: Vector2, s: float, body_col: Color, lid: C
 static var _tex3d := {}
 
 
+## The ink line of a drawn shape: its own colour, much darker and a little purple.
+static func ink_of(col: Color) -> Color:
+	return Color(col.darkened(0.55).lerp(PLUM_DEEP, 0.25), col.a)
+## Drawn 2D look (owner, 2026-12-22): the pictures come from assets/icons2d (cartoon shading and an
+## ink line, rendered by tools/blender/render_drawn.py) and every shape drawn in code uses flat
+## colours and an ink outline. true brings back the 3D renders of assets/icons3d.
+const ART_3D := false
+
+
 ## The rendered 3D picture of an icon, or null when there is none (tools/render_icons_3d.gd
 ## makes them). The model fills about 64 % of its picture.
 static func icon3d(kind: String) -> Texture2D:
 	if not _tex3d.has(kind):
-		var path := "res://assets/icons3d/%s.png" % kind
+		var path := "res://assets/%s/%s.png" % ["icons3d" if ART_3D else "icons2d", kind]
 		_tex3d[kind] = load(path) if ResourceLoader.exists(path) else null
 	return _tex3d[kind]
 

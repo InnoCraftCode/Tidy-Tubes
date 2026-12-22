@@ -7,7 +7,7 @@ extends SceneTree
 ## Captions live in CAPTIONS (keep them in sync with listing.json "captions").
 
 const CAPTIONS := [
-	["01-slide", "Slide the columns.\nMake every row a word."],
+	["01-slide", "Slide columns and rows.\nMake every row a word."],
 	["02-light", "One slide can light\nup a whole row"],
 	["03-stars", "Solve it in the fewest\nmoves for three stars"],
 	["04-daily", "A new daily puzzle,\nthe same for everyone"],
@@ -48,6 +48,7 @@ func _run() -> void:
 	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.rows_told = true # the "rows slide too" card would cover the board
 	game.sound_on = false
 	game.music_on = false
 	game.ads = AdProvider.new() # store shots never show a test ad or banner
@@ -80,9 +81,8 @@ func _run() -> void:
 	var pick := 62
 	for n in range(40, 200):
 		var st := PuzzleGen.level(n, game.words)
-		while LoomSolver.par(st, game.words) > 1:
-			var hn: Array = LoomSolver.hint(st, game.words)
-			st = st.shifted(hn[0], hn[1])
+		while LoomSolver.shortest(st, game.words, 1) < 0:
+			st = st.moved(LoomSolver.hint(st, game.words))
 		if st.lit_rows(game.words).count(true) >= 2:
 			pick = n
 			break
@@ -90,20 +90,23 @@ func _run() -> void:
 	await _frames(30)
 	var s = main.current
 	# every move but the last: most rows already read words, the last column is on its way
-	while LoomSolver.par(s.state, game.words) > 1:
+	while LoomSolver.shortest(s.state, game.words, 1) < 0:
 		var step: Array = LoomSolver.hint(s.state, game.words)
-		s._apply(s.state.shifted(step[0], step[1]))
+		s._apply(s.state.moved(step))
 		s.moves += 1
 	var h: Array = LoomSolver.hint(s.state, game.words)
-	s.drag_col = h[0]
-	s.drag_px = 0.45 * s._cell() * (1.0 if s._signed(h[1]) > 0 else -1.0)
+	if h[0] == LoomState.ROW:
+		s.drag_row = h[1]
+	else:
+		s.drag_col = h[1]
+	s.drag_px = 0.45 * s._cell() * (1.0 if s._signed(h[2], s.state.cols if h[0] == LoomState.ROW else s.state.rows) > 0 else -1.0)
 	await _frames(10)
 	await _grab("02-light")
-	s.drag_col = -1
+	s._cancel_drag()
 	while not s.won:
 		var hh: Array = LoomSolver.hint(s.state, game.words)
 		s.moves += 1
-		s._apply(s.state.shifted(hh[0], hh[1]))
+		s._apply(s.state.moved(hh))
 		await _frames(2)
 	await _frames(80)
 	await _grab("03-stars")

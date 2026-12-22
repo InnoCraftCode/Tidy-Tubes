@@ -148,6 +148,10 @@ key, store kit, Play Games leaderboards, Firebase.
   one an hour (was level 10, 1 h, 4 h). `EVERY_WINS` stays 2 (AdMob guidance). GDD section 8 still
   shows older numbers.
 
+## 2026-12-22: AAB 1.0.9 = versionCode 23 (hand-drawn 2D look: Look.ART_3D false, 52 pictures rendered by tools/blender/render_drawn.py into assets/icons2d with cartoon shading and an ink line, drawn menus, new icon, feature graphic and store screenshots). Next 24.
+
+## 2026-12-22: AAB 1.0.8 = versionCode 22 (rules v3: rows slide left and right as well as columns, every level changed once at the owner's request; 5 difficulties in Settings, Normal = the designed campaign). Next 23.
+
 ## 2026-12-21: AAB 1.0.7 = versionCode 21 (map: sky colour fills the top safe margin, clouds pass over the road at 45 %, shade under Play and the bar; Back closes an open card before leaving the game, except in Rush). Next 22.
 
 ## 2026-12-15: AAB 1.0.6 = versionCode 20 (fix: board and tools did not follow the real banner height, tools hidden under the ad; found on the owner's phone). Next 21.

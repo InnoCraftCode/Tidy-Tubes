@@ -1,18 +1,16 @@
 ﻿<en-US>
-Version 1.0.7
-• Welcome to Purlword! Slide the columns until every row is a word.
-• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch, a word book and a style shop.
-• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.
-• A 3D look for the tiles, icons, loom and map.
-• Clearer map: lighter clouds over the path, the levels under Play stay readable.
-• The Back button now closes an open window instead of leaving the game.
+Version 1.0.9
+• Welcome to Purlword! Slide columns and rows until every row is a word.
+• New: rows slide left and right too, for smarter puzzles.
+• New: pick your difficulty in Settings, from Very easy to Expert.
+• A fresh hand-drawn look for the tiles, the map, Purl and the menus.
+• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch and a style shop.
 </en-US>
 <en-GB>
-Version 1.0.7
-• Welcome to Purlword! Slide the columns until every row is a word.
-• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch, a word book and a style shop.
-• Play anywhere, even offline: coins earned offline arrive as soon as you reconnect.
-• A 3D look for the tiles, icons, loom and map.
-• Clearer map: lighter clouds over the path, the levels under Play stay readable.
-• The Back button now closes an open window instead of leaving the game.
+Version 1.0.9
+• Welcome to Purlword! Slide columns and rows until every row is a word.
+• New: rows slide left and right too, for smarter puzzles.
+• New: pick your difficulty in Settings, from Very easy to Expert.
+• A fresh hand-drawn look for the tiles, the map, Purl and the menus.
+• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch and a style shop.
 </en-GB>

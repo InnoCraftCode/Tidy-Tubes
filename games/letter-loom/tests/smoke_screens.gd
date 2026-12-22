@@ -223,7 +223,7 @@ func _run() -> void:
 				break
 			var h: Array = LoomSolver.hint(rush.state, game.words)
 			rush.moves += 1
-			rush._apply(rush.state.shifted(h[0], h[1]))
+			rush._apply(rush.state.moved(h))
 		rush.gap = 0.0
 		rush._next_board()
 	var rush_boards: int = rush.index

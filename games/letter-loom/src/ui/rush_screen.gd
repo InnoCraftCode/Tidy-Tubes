@@ -73,7 +73,7 @@ func _gui_input(event: InputEvent) -> void:
 
 ## A solved board: points, time, and the next one after a blink. Never the campaign's win.
 func _win() -> void:
-	drag_col = -1
+	_cancel_drag()
 	multiplier = Rush.next_multiplier(multiplier, moves, par)
 	var won_points := Rush.points(multiplier, state.rows)
 	score += won_points
@@ -126,8 +126,7 @@ func _process(delta: float) -> void:
 func _finish() -> void:
 	running = false
 	left = 0.0
-	drag_col = -1
-	drag_px = 0.0
+	_cancel_drag()
 	var best_before: int = Game.rush_best
 	var coins := Game.record_rush(index, score)
 	ad_due = Game.pacing.on_rush(Game.now_s())

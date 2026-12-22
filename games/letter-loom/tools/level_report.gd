@@ -1,6 +1,6 @@
 extends SceneTree
-## Measures the campaign (backlog A-01): par by stretch and by place in the wave, twists, ways to
-## win, rest between two uses of a word, and the time a level takes to build.
+## Measures the campaign (backlog A-01): par by stretch and by place in the wave, twists, rows
+## already lit, rest between two uses of a word, and the time a level takes to build.
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/level_report.gd -- 1000
 
 
@@ -31,7 +31,7 @@ func _init() -> void:
 			total_us += us
 			var par := LoomSolver.par(p, words)
 			pars[par] = int(pars.get(par, 0)) + 1
-			ways += LoomSolver.winning(p, words).size()
+			ways += p.lit_rows(words).count(true)
 			var label := "+".join(PuzzleGen.twists_for(n))
 			twists[label if label != "" else "plain"] = int(twists.get(label if label != "" else "plain", 0)) + 1
 			if n > 120:
@@ -45,7 +45,7 @@ func _init() -> void:
 						rest = mini(rest, n - int(seen[w]))
 				seen[w] = n
 				uses[w] = int(uses.get(w, 0)) + 1
-		print("levels %s  par %s  ways to win %.1f  %s" % [str(b), str(pars), float(ways) / maxi(1, b[1] - b[0] + 1), str(twists)])
+		print("levels %s  par %s  rows lit at start %.2f  %s" % [str(b), str(pars), float(ways) / maxi(1, b[1] - b[0] + 1), str(twists)])
 	for k in 10:
 		var sum := 0
 		for v in place.get(k, []):

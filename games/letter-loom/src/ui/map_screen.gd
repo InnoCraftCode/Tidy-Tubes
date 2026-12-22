@@ -325,9 +325,13 @@ func _draw_node(level: int, p: Vector2) -> void:
 	var face := Look.TEAL if current else (Look.HONEY if stars > 0 else (Look.TILE if open else Look.PAPER_DEEP))
 	var edge := Look.TEAL_DEEP if current else (Look.HONEY_DEEP if stars > 0 else (Look.PAPER_DEEP.darkened(0.18) if open else Look.PAPER_DEEP.darkened(0.08)))
 	if not Look.sprite(self, "node", p - Vector2(0, 2), r * 2.0 + 4.0, Look.tint(face)):
+		# drawn look: an ink ring, the darker lip, the face, and a crisp highlight
+		var ink_line := Look.ink_of(edge)
+		draw_circle(p, r + 3.0, ink_line)
 		draw_circle(p, r, edge)
-		draw_circle(p - Vector2(0, 4), r - 2.0, face)
-		draw_circle(p - Vector2(r * 0.3, r * 0.42), r * 0.22, Color(1, 1, 1, 0.3))
+		draw_circle(p - Vector2(0, 5), r - 1.0, ink_line)
+		draw_circle(p - Vector2(0, 5), r - 3.5, face)
+		Look.gloss(self, p - Vector2(0, 5), r - 3.5, 0.55)
 	var ink := Color.WHITE if current else (Look.INK if open else Color(Look.INK_SOFT, 0.55))
 	var fs := 30 if level < 1000 else (24 if level < 10000 else 18)
 	draw_string(Look.bold(), p + Vector2(-r, fs * 0.3 - 4.0), str(level), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, ink)

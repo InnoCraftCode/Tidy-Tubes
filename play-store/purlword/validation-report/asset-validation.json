@@ -1,7 +1,7 @@
 {
     "game":  "letter-loom",
     "kit":  "play-store\\purlword",
-    "generated":  "2026-12-14T23:40:19",
+    "generated":  "2026-12-22T22:00:29",
     "specSource":  "https://support.google.com/googleplay/android-developer/answer/9866151 (read 2026-10-26)",
     "overall":  "PASS",
     "note":  "Technical validation only. Entries under humanReview need a person; they are never marked PASS by this script.",
@@ -15,7 +15,7 @@
                        "width":  512,
                        "height":  512,
                        "aspectRatio":  1,
-                       "sizeKB":  111,
+                       "sizeKB":  125.6,
                        "checks":  [
                                       {
                                           "name":  "dimensions 512x512",
@@ -51,7 +51,7 @@
                        "width":  1024,
                        "height":  500,
                        "aspectRatio":  2.048,
-                       "sizeKB":  178.3,
+                       "sizeKB":  195.5,
                        "checks":  [
                                       {
                                           "name":  "dimensions 1024x500",
@@ -87,7 +87,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  372.8,
+                       "sizeKB":  342.5,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -133,7 +133,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  377.6,
+                       "sizeKB":  352.6,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -179,7 +179,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  344.8,
+                       "sizeKB":  296,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -225,7 +225,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  363,
+                       "sizeKB":  335.6,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -271,7 +271,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  443.3,
+                       "sizeKB":  455.5,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -317,7 +317,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  242.4,
+                       "sizeKB":  250.7,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -363,7 +363,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  200.3,
+                       "sizeKB":  213.8,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",
@@ -409,7 +409,7 @@
                        "width":  1080,
                        "height":  1920,
                        "aspectRatio":  0.5625,
-                       "sizeKB":  318.1,
+                       "sizeKB":  325.8,
                        "checks":  [
                                       {
                                           "name":  "format PNG or JPEG",

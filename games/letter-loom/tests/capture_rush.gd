@@ -31,7 +31,7 @@ func _solve_one() -> void:
 	var h: Array = LoomSolver.hint(s.state, root.get_node("Game").words)
 	if not h.is_empty():
 		s.moves += 1
-		s._apply(s.state.shifted(h[0], h[1]))
+		s._apply(s.state.moved(h))
 
 
 func _run() -> void:

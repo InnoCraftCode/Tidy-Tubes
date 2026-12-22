@@ -1,89 +1,108 @@
 class_name LoomSolver
 extends RefCounted
-## Exact search for par, hints and tests. Columns are placed left to right and a branch is dropped
-## as soon as one row no longer starts like any known word, so only a tiny part of the rows^columns
-## positions is ever looked at. One move = one column (with the columns tied to it, mirrored ones
-## going the other way) slid by any number of steps. A nailed column never moves. Veils change
-## nothing here: they only hide letters from the player.
+## Short exact searches for the generator, hints and tests (rules v3: rows slide too).
+## With rows and columns both sliding, the positions of a 5 x 5 board run into the millions, so
+## nothing searches them all: a board is built by sliding lines away from its words (PuzzleGen),
+## the search here only proves that no shorter way exists up to a few moves, and the way back
+## along the board's trail always exists. One move = one column (with the columns tied to it,
+## mirrored ones going the other way) or one row, slid by any number of steps. A nailed column
+## never slides up or down. Veils change nothing here: they only hide letters from the player.
+
+const DEEP := 3                  ## longest search the generator runs to prove a par
 
 
-## Every reachable position (offset vector) in which all rows are words.
-static func winning(state: LoomState, words: WordList) -> Array[PackedInt32Array]:
-	var out: Array[PackedInt32Array] = []
-	var starts := PackedStringArray()
-	starts.resize(state.rows)
-	_place(state, words.prefixes().get(state.cols, {}), 0, starts, {}, state.offset.duplicate(), 0, [1 << 30], out, false)
-	return out
-
-
-## Groups that differ between the state and a reachable position = moves needed to get there.
-static func distance(state: LoomState, target: PackedInt32Array) -> int:
-	var d := 0
-	for g in state.groups():
-		for c in state.cols:
-			if state.group[c] == g and state.offset[c] != target[c]:
-				d += 1
-				break
-	return d
-
-
-## The winning position closest to the current one (empty when there is none).
-static func nearest(state: LoomState, words: WordList) -> PackedInt32Array:
-	var out: Array[PackedInt32Array] = []
-	var starts := PackedStringArray()
-	starts.resize(state.rows)
-	_place(state, words.prefixes().get(state.cols, {}), 0, starts, {}, state.offset.duplicate(), 0, [1 << 30], out, true)
-	return PackedInt32Array() if out.is_empty() else out[-1]
-
-
-## Places column c and the ones after it. slid: group -> steps. limit[0]: with `closest`, only
-## positions nearer than the best one found so far are kept.
-static func _place(state: LoomState, prefixes: Dictionary, c: int, starts: PackedStringArray, slid: Dictionary,
-		at: PackedInt32Array, moves: int, limit: Array, out: Array[PackedInt32Array], closest: bool) -> void:
-	if closest and moves >= limit[0]:
-		return
-	if c == state.cols:
-		limit[0] = moves
-		out.append(at.duplicate())
-		return
-	var g := state.group[c]
-	var known := slid.has(g)
-	var tries := state.rows
-	if known or (state.nailed >= 0 and state.group[state.nailed] == g):
-		tries = 1
-	for step in tries:
-		var steps: int = slid[g] if known else step
-		at[c] = posmod(state.offset[c] + steps * state.dir[c], state.rows)
-		var next := PackedStringArray()
-		var ok := true
-		for r in state.rows:
-			var start := starts[r] + state.solved[posmod(r - at[c], state.rows)][c]
-			if not prefixes.has(start):
-				ok = false
-				break
-			next.append(start)
-		if not ok:
-			continue
-		if not known:
-			slid[g] = steps
-		_place(state, prefixes, c + 1, next, slid, at, moves + (1 if not known and steps != 0 else 0), limit, out, closest)
-		if not known:
-			slid.erase(g)
-
-
-## Fewest moves that win from here, -1 when the board cannot be won.
-static func par(state: LoomState, words: WordList) -> int:
-	var target := nearest(state, words)
-	return -1 if target.is_empty() else distance(state, target)
-
-
-## A column to slide and the steps (down) that bring it to the nearest winning position:
-## [column, steps], or [] when already won or unwinnable.
-static func hint(state: LoomState, words: WordList) -> Array:
-	var target := nearest(state, words)
-	if target.is_empty():
+## The shortest list of moves (at most `depth`) that makes every row a word; [] when none is that
+## short or the board is already won.
+static func within(state: LoomState, words: WordList, depth: int) -> Array:
+	if state.is_won(words):
 		return []
-	for c in state.cols:
-		if state.offset[c] != target[c]:
-			return [c, posmod(target[c] - state.offset[c], state.rows)]
+	var moves := state.all_moves()
+	for d in range(1, depth + 1):
+		var path := []
+		if _search(state, words, moves, d, path):
+			return path
 	return []
+
+
+## Fewest moves that win from here when it is at most `depth`, else -1 (0 = already won).
+static func shortest(state: LoomState, words: WordList, depth := DEEP) -> int:
+	if state.is_won(words):
+		return 0
+	var path := within(state, words, depth)
+	return -1 if path.is_empty() else path.size()
+
+
+## The par of a board: the generator's number when it has one, else a short search, else the
+## length of the way back along its trail.
+static func par(state: LoomState, words: WordList) -> int:
+	if state.par >= 0:
+		return state.par
+	var found := shortest(state, words, 2)
+	return found if found >= 0 else state.trail.size()
+
+
+## One move towards a win: [axis, line, steps], or [] when already won.
+## A win within two moves is shown first; otherwise one step back along the board's trail
+## (the way to its designed words, which always exists).
+static func hint(state: LoomState, words: WordList) -> Array:
+	if state.is_won(words):
+		return []
+	var path := within(state, words, 2)
+	if not path.is_empty():
+		return path[0]
+	return state.way_back()
+
+
+static func _search(state: LoomState, words: WordList, moves: Array, left: int, path: Array) -> bool:
+	if left == 1:
+		var last := _winning_move(state, words, moves, path[-1] if not path.is_empty() else [])
+		if last.is_empty():
+			return false
+		path.append(last)
+		return true
+	for m in moves:
+		if not path.is_empty() and state.same_line(path[-1], m):
+			continue # two slides of one line are one move
+		path.append(m)
+		if _search(state.moved(m), words, moves, left - 1, path):
+			return true
+		path.pop_back()
+	return false
+
+
+## A single move that wins from here, [] when there is none. A row slide changes one row only,
+## so it can only win when every other row already reads a word.
+static func _winning_move(state: LoomState, words: WordList, moves: Array, previous: Array) -> Array:
+	var bad := []
+	for r in state.rows:
+		if not words.has(state.row_text(r)):
+			bad.append(r)
+			if bad.size() > 1:
+				break
+	for m in moves:
+		if not previous.is_empty() and state.same_line(previous, m):
+			continue
+		if m[0] == LoomState.ROW:
+			if bad.size() != 1 or m[1] != bad[0]:
+				continue
+			var text := state.row_text(m[1])
+			var turned := text.substr(state.cols - m[2]) + text.substr(0, state.cols - m[2])
+			if words.has(turned):
+				return m
+		elif _column_wins(state, words, m[1], m[2]):
+			return m
+	return []
+
+
+## Every row reads a word once column c (and its group) slides down by `steps`; no copy made.
+static func _column_wins(state: LoomState, words: WordList, c: int, steps: int) -> bool:
+	for r in state.rows:
+		var text := ""
+		for k in state.cols:
+			if state.group[k] == state.group[c]:
+				text += state.letter(posmod(r - steps * state.dir[k] * state.dir[c], state.rows), k)
+			else:
+				text += state.letter(r, k)
+		if not words.has(text):
+			return false
+	return true

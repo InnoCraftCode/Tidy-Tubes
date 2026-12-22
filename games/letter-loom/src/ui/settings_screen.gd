@@ -1,13 +1,16 @@
 class_name SettingsScreen
 extends Control
 ## Settings as a real page (owner, 2026-11-26: "the app must follow the latest UI/UX"): a back
-## arrow and the title at the top, then grouped cards of rows (Sound, Reminders, Accessibility,
+## arrow and the title at the top, then grouped cards of rows (Game, Sound, Reminders, Accessibility,
 ## About). A setting row has an on/off switch whose knob slides; About rows open with a chevron.
 ## Draws and routes taps only; the settings live in Game.
 
 const ROW_H := 88.0
 ## Google Play wants the policy reachable from inside the game too, not only on the store page.
 const PRIVACY_URL := "https://innocraftcode.github.io/purlword/privacy-policy/"
+## Line under "Difficulty", one per PuzzleGen.DIFFICULTIES entry.
+const DIFFICULTY_SUB := ["Very easy: short, relaxing puzzles", "Easy: fewer moves per level",
+	"Normal: the levels as designed", "Hard: more moves per level", "Expert: the most moves every time"]
 
 var main: Node
 var back: IconButton
@@ -15,6 +18,7 @@ var scroll: ScrollContainer
 var list: VBoxContainer
 var rows: Array = []
 var dialog: Dialog
+var difficulty_row: SettingRow
 
 
 func _ready() -> void:
@@ -27,6 +31,9 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 0)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
+	_section("Game")
+	_group([["Difficulty", DIFFICULTY_SUB[Game.difficulty], _pick_difficulty]])
+	difficulty_row = rows.back()
 	_section("Sound")
 	_group([["Sound effects", "Taps, slides and words", "sound_on"],
 		["Music", "Calm loops in menus and levels", "music_on"],
@@ -101,6 +108,24 @@ func _group(items: Array) -> void:
 		row.custom_minimum_size = Vector2(0, ROW_H)
 		list.add_child(row)
 		rows.append(row)
+
+
+## The five difficulties, the current one in gold. It applies from the next level opened.
+func _pick_difficulty() -> void:
+	Sfx.play("tap")
+	var options := []
+	for i in PuzzleGen.DIFFICULTIES.size():
+		var pick := i
+		var current := i == Game.difficulty
+		options.append([PuzzleGen.DIFFICULTIES[i], func(): _set_difficulty(pick), not current, "gold" if current else ""])
+	dialog = Dialog.open(self, "Difficulty", "How many moves each level needs. The daily puzzle stays the same for everyone.", options)
+
+
+func _set_difficulty(value: int) -> void:
+	Game.difficulty = value
+	Game.save()
+	difficulty_row.sub = DIFFICULTY_SUB[value]
+	difficulty_row.queue_redraw()
 
 
 func _toggle(setting: String) -> void:

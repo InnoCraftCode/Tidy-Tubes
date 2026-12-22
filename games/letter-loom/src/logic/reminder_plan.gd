@@ -14,7 +14,7 @@ const MAX := 12                        ## reminders planned each time the app is
 const TITLES := ["A new puzzle is on the loom", "Today's Purlword is ready", "Five words are waiting",
 	"Your daily puzzle is here", "Purl has a new board for you", "Your tapestry wants a stitch",
 	"A few words before the next break?", "The columns are waiting for you"]
-const BODIES := ["Slide the columns until every row is a word.", "Can you solve it at par today?",
+const BODIES := ["Slide columns and rows until every row is a word.", "Can you solve it at par today?",
 	"A few minutes, five words, one good feeling.", "Keep your streak going with today's board.",
 	"New letters, new words. Come and weave them.", "Everyone gets the same puzzle today. How few moves will you need?",
 	"One more level, one more stitch on your tapestry.", "Purl kept your place on the loom."]
