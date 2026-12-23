@@ -32,7 +32,7 @@ static func chest_coins(now_unix: int) -> int:
 ## "2h 05m", "14m", "45s".
 static func clock(seconds: int) -> String:
 	if seconds >= 3600:
-		return "%dh %02dm" % [seconds / 3600, (seconds % 3600) / 60]
+		return Tr.f("%dh %02dm", [seconds / 3600, (seconds % 3600) / 60])
 	if seconds >= 60:
-		return "%dm" % (seconds / 60)
-	return "%ds" % maxi(0, seconds)
+		return Tr.f("%dm", seconds / 60)
+	return Tr.f("%ds", maxi(0, seconds))

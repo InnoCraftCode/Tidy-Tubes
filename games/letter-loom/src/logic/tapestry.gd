@@ -8,8 +8,8 @@ extends RefCounted
 ## Stitch colours (keys used in the pictures; drawn by Look.STITCH).
 ## . cream  h honey  H honey deep  t teal  T teal deep  w wood  W wood dark
 ## r rose  p pink  g green  b sky  o white  k ink
-const PICTURES := [
-	{"name": "Heart", "rows": [
+static var PICTURES := [
+	{"name": Tr.k("Heart"), "rows": [
 		"........",
 		".rr..rr.",
 		"rprrrrrr",
@@ -18,7 +18,7 @@ const PICTURES := [
 		".rrrrrr.",
 		"..rrrr..",
 		"...rr..."]},
-	{"name": "Teacup", "rows": [
+	{"name": Tr.k("Teacup"), "rows": [
 		"...b..b...",
 		"....b..b..",
 		"...b..b...",
@@ -29,7 +29,7 @@ const PICTURES := [
 		"tttttttTT.",
 		".tttttt...",
 		"wWWWWWWWw."]},
-	{"name": "Cottage", "rows": [
+	{"name": Tr.k("Cottage"), "rows": [
 		"............",
 		".....rr.....",
 		"....rrrr....",
@@ -42,7 +42,7 @@ const PICTURES := [
 		"..hhhhhwwh..",
 		"gggggggggggg",
 		"gtgggtgggtgg"]},
-	{"name": "Sailboat", "rows": [
+	{"name": Tr.k("Sailboat"), "rows": [
 		"......W.....",
 		"......Wo....",
 		"......Woo...",
@@ -55,7 +55,7 @@ const PICTURES := [
 		"..wwwwwwww..",
 		"bbbbbbbbbbbb",
 		"btbbbtbbbtbb"]},
-	{"name": "Purl", "rows": [
+	{"name": Tr.k("Purl"), "rows": [
 		"............",
 		"....TTTT....",
 		"..TTttttTT..",
@@ -79,7 +79,7 @@ static var _orders := {}         ## k -> PackedInt32Array
 
 
 static func name_of(k: int) -> String:
-	return PICTURES[k]["name"] if k < PICTURES.size() else "Quilt No. %d" % (k - PICTURES.size() + 1)
+	return Tr.s(PICTURES[k]["name"]) if k < PICTURES.size() else Tr.f("Quilt No. %d", k - PICTURES.size() + 1)
 
 
 ## The picture of tapestry k as rows of stitch keys (square).

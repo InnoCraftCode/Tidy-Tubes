@@ -17,8 +17,8 @@ const MARGIN_TOP := 240.0
 const MARGIN_BOTTOM := 260.0
 const NODE_R := 44.0
 const DRAG_START := 14.0
-const CHAPTER_NAMES := {"garden": "Flower Gardens", "forest": "Whisper Woods", "lake": "Willow Lake",
-	"village": "Thimble Village", "farm": "Windmill Farm", "coast": "Sunny Shore"}
+static var CHAPTER_NAMES := {"garden": Tr.k("Flower Gardens"), "forest": Tr.k("Whisper Woods"), "lake": Tr.k("Willow Lake"),
+	"village": Tr.k("Thimble Village"), "farm": Tr.k("Windmill Farm"), "coast": Tr.k("Sunny Shore")}
 
 var main: Node
 var page := 0                    ## the day under the middle of the screen (header)
@@ -65,7 +65,7 @@ func _ready() -> void:
 	add_child(jump)
 	if not embedded:
 		back = Button.new()
-		back.text = "Home"
+		back.text = Tr.s("Home")
 		Look.soften(back)
 		back.pressed.connect(func():
 			Sfx.play("tap")
@@ -229,7 +229,7 @@ func _process(delta: float) -> void:
 	if far != jump.visible:
 		jump.visible = far
 	if far:
-		jump.text = ("Level %d   v" if cur_y > size.y / 2.0 else "Level %d   ^") % Game.unlocked
+		jump.text = Tr.f("Level %d", Game.unlocked) + ("   v" if cur_y > size.y / 2.0 else "   ^")
 	world.update(delta)
 	world.place_chunks()
 	queue_redraw()
@@ -363,8 +363,8 @@ func _draw_chapter(level: int, p: Vector2) -> void:
 		b.border_color = Look.WOOD
 		b.set_border_width_all(3)
 	draw_style_box(b, r)
-	draw_string(Look.bold(), r.position + Vector2(0, 29), "Chapter %d" % chapter, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Look.INK)
-	var land: String = CHAPTER_NAMES[MapWorld.biome_c(chapter - 1)]
+	draw_string(Look.bold(), r.position + Vector2(0, 29), Tr.f("Chapter %d", chapter), HORIZONTAL_ALIGNMENT_CENTER, w, 24, Look.INK)
+	var land := Tr.s(CHAPTER_NAMES[MapWorld.biome_c(chapter - 1)])
 	if _chapter_open(chapter - 1):
 		draw_string(Look.font(), r.position + Vector2(0, 52), land, HORIZONTAL_ALIGNMENT_CENTER, w, 19, Look.TEAL_DEEP)
 	else:
@@ -415,9 +415,9 @@ func _draw_header() -> void:
 	var shade := Color(0, 0, 0, 0.35)
 	var y0 := 80.0 if embedded else 0.0      # the home HUD row sits above the day title
 	var big := 40 if embedded else 44
-	draw_string(Look.bold(), Vector2(2, 65 + y0), "Day %d" % (page + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, big, shade)
-	draw_string(Look.bold(), Vector2(0, 62 + y0), "Day %d" % (page + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, big, Color.WHITE)
-	var sub := "Levels %d - %d" % [page * PER_PAGE + 1, (page + 1) * PER_PAGE]
+	draw_string(Look.bold(), Vector2(2, 65 + y0), Tr.f("Day %d", page + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, big, shade)
+	draw_string(Look.bold(), Vector2(0, 62 + y0), Tr.f("Day %d", page + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, big, Color.WHITE)
+	var sub := Tr.f("Levels %d - %d", [page * PER_PAGE + 1, (page + 1) * PER_PAGE])
 	draw_string(Look.font(), Vector2(1, 97 + y0), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, 21, shade)
 	draw_string(Look.font(), Vector2(0, 95 + y0), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, 21, Color(1, 1, 1, 0.92))
 	if embedded:

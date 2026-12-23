@@ -1,0 +1,12 @@
+Purlword word lists, language "fr" (generated 2026-12-23 by tools/words/build_lang.js)
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/ , as the sources they are derived from:
+
+- Words and definitions: Wiktionary (https://fr.wiktionary.org), by its contributors, CC BY-SA 4.0,
+  extracted with wiktextract (https://github.com/tatuylonen/wiktextract) as published on kaikki.org.
+  Definitions were shortened and filtered.
+- Word frequencies: FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords),
+  content CC BY-SA 4.0, built from OpenSubtitles (http://www.opensubtitles.org).
+
+The design lists are APPEND ONLY once released: the order of the words is part of every level.

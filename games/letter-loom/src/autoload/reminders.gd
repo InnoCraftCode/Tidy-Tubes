@@ -43,8 +43,8 @@ func reschedule() -> void:
 	var seed_value := int(now / 86400) + Game.unlocked
 	for i in plan.size():
 		at.append(plan[i] * 1000)
-		titles.append(ReminderPlan.title_for(i, seed_value))
-		bodies.append(ReminderPlan.body_for(i, seed_value))
+		titles.append(Tr.s(ReminderPlan.title_for(i, seed_value)))
+		bodies.append(Tr.s(ReminderPlan.body_for(i, seed_value)))
 	plugin.call("schedule", at, titles, bodies)
 
 

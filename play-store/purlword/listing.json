@@ -1,8 +1,8 @@
 {
   "appName": "Purlword",
   "packageId": "com.ben.laama.purlword",
-  "versionName": "1.0.10",
-  "versionCode": 24,
+  "versionName": "1.0.11",
+  "versionCode": 25,
   "category": "Jeux > Mots (Word)",
   "tags": [
     "Mots",
@@ -93,7 +93,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.10\n• Welcome to Purlword! Slide columns and rows until every row is a word.\n• New: a brighter win screen, with your rewards at a glance.\n• Every page now has the same hand-drawn look, and the map side buttons are tidier.\n• Livelier moves: lines spring into place and new words bounce.\n• Pick your difficulty in Settings, from Very easy to Expert.\n• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch and a style shop.",
+      "releaseNotes": "Version 1.0.11\n• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• A brand-new glass design: frosted panes, a glass board and a clean rounded font.\n• Pick your language on first launch, or any time in Settings.\n• The Daily button counts down to the next puzzle.\n• Gentle vibrations as your stars land.\n• Slide columns and rows until every row is a word!",
       "captions": [
         "Slide columns and rows. Make every row a word.",
         "One slide can light up a whole row",
@@ -134,7 +134,7 @@
         "",
         "Definitions from WordNet 3.0, Copyright 2006 by Princeton University."
       ],
-      "releaseNotes": "Version 1.0.10\n• Welcome to Purlword! Slide columns and rows until every row is a word.\n• New: a brighter win screen, with your rewards at a glance.\n• Every page now has the same hand-drawn look, and the map side buttons are tidier.\n• Livelier moves: lines spring into place and new words bounce.\n• Pick your difficulty in Settings, from Very easy to Expert.\n• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch and a style shop.",
+      "releaseNotes": "Version 1.0.11\n• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• A brand-new glass design: frosted panes, a glass board and a clean rounded font.\n• Pick your language on first launch, or any time in Settings.\n• The Daily button counts down to the next puzzle.\n• Gentle vibrations as your stars land.\n• Slide columns and rows until every row is a word!",
       "captions": [
         "Slide columns and rows. Make every row a word.",
         "One slide can light up a whole row",

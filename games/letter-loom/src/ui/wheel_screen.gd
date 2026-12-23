@@ -67,7 +67,7 @@ func _spin_free() -> void:
 	if spin_t >= 0.0:
 		return
 	if not Game.online:
-		_note("Connect to spin", "The free spin waits for a connection.")
+		_note(Tr.s("Connect to spin"), Tr.s("The free spin waits for a connection."))
 		return
 	var i: int = Game.spin_free()
 	if i >= 0:
@@ -78,7 +78,7 @@ func _spin_video() -> void:
 	if spin_t >= 0.0 or Game.wheel_video_left() <= 0:
 		return
 	if not Game.online or not Game.ads.rewarded_ready():
-		_note("No video right now", "Videos need a connection. Try again in a moment.")
+		_note(Tr.s("No video right now"), Tr.s("Videos need a connection. Try again in a moment."))
 		return
 	Game.ads.show_rewarded(func():
 		var i: int = Game.spin_after_video()
@@ -117,14 +117,16 @@ func _landed() -> void:
 			var a := randf_range(-PI, 0.0)
 			confetti.append({"p": c, "v": Vector2(cos(a), sin(a)) * randf_range(200, 520), "life": randf_range(0.8, 1.4),
 				"c": COLORS[k % COLORS.size()], "rot": randf() * TAU})
-	var what := ("+%d coins" % int(prize[1])) if int(prize[1]) > 0 else ("+%d hint%s" % [int(prize[2]), "" if int(prize[2]) == 1 else "s"])
-	_note("You won %s!" % what, "Come back tomorrow for a new free spin.")
+	var title := Tr.f("You won +%d coins!", int(prize[1]))
+	if int(prize[1]) <= 0:
+		title = Tr.f("You won +%d hint!", int(prize[2])) if int(prize[2]) == 1 else Tr.f("You won +%d hints!", int(prize[2]))
+	_note(title, Tr.s("Come back tomorrow for a new free spin."))
 
 
 func _note(title: String, text: String) -> void:
 	if dialog != null:
 		return
-	dialog = Dialog.open(self, title, text, [["OK", Callable(), false]])
+	dialog = Dialog.open(self, title, text, [[Tr.s("OK"), Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -154,17 +156,17 @@ func _process(delta: float) -> void:
 	var free: bool = Game.wheel_free_ready()
 	spin_button.visible = free
 	spin_button.disabled = busy
-	spin_button.text = "Spin  -  free" if Game.online else "Connect to spin"
+	spin_button.text = Tr.s("Spin  -  free") if Game.online else Tr.s("Connect to spin")
 	var left: int = Game.wheel_video_left()
 	video_button.visible = not free
 	video_button.disabled = busy or left <= 0
-	video_button.text = ("Spin again (video)  -  %d left" % left) if left > 0 else "New free spin tomorrow"
+	video_button.text = Tr.f("Spin again (video)  -  %d left", left) if left > 0 else Tr.s("New free spin tomorrow")
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), "Lucky wheel", HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, Look.INK)
-	draw_string(Look.font(), Vector2(0, 140), "One free spin every day", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Lucky wheel"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 50, Look.INK)
+	draw_string(Look.font(), Vector2(0, 140), Tr.s("One free spin every day"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
 	var c := _center()
 	var r := _radius()
 	Look.glow(self, c + Vector2(10, 26), (r + 18.0) * 1.25, (r + 18.0) * 1.25, Color(Look.WOOD_DARK, 0.5))

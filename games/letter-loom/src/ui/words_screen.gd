@@ -21,7 +21,8 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 12)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(column)
-	for f in Collections.count():
+	# the word families are English word lists: other languages show the bonus words only (2026-12-23)
+	for f in (Collections.count() if Game.words_language == "en" else 0):
 		var card := Button.new()
 		card.custom_minimum_size = Vector2(0, 92)
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -40,7 +41,7 @@ func _ready() -> void:
 	found.sort()
 	for w in found:
 		var b := Button.new()
-		b.text = w
+		b.text = Game.word_text(w)
 		b.custom_minimum_size = Vector2(0, 72)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -74,7 +75,7 @@ func _define(word: String) -> void:
 		return
 	Sfx.play("tap")
 	var text := Game.definition(word)
-	dialog = Dialog.open(self, word, text if text != "" else "A word from the game's dictionary (no definition yet).", [["Close", Callable(), true]])
+	dialog = Dialog.open(self, Game.word_text(word), text if text != "" else Tr.s("A word from the game's dictionary (no definition yet)."), [[Tr.s("Close"), Callable(), true]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -90,20 +91,27 @@ func _family(f: int) -> void:
 	if coins > 0:
 		Sfx.play("unlock")
 		Game.buzz(25)
-		text = "+%d coins! Your %s collection grows." % [coins, Collections.name_of(f).to_lower()]
+		text = Tr.f("+%d coins! Your %s collection grows.", [coins, _family_word(f)])
 	elif Collections.ready(f, Game.met_words, Game.collections_claimed):
-		text = "Connect to the internet to collect your reward."
+		text = Tr.s("Connect to the internet to collect your reward.")
 	else:
 		Sfx.play("tap")
 		var g := Collections.next_goal(f, Game.collections_claimed)
-		text = "Every reward collected. Well done!" if g < 0 else "Win boards with %s words: %d of %d found. Reward: %d coins." % [
-			Collections.name_of(f).to_lower(), Collections.found(f, Game.met_words), Collections.GOALS[g], Collections.COINS[g]]
-	dialog = Dialog.open(self, Collections.name_of(f), text, [["OK", Callable(), false]])
+		text = Tr.s("Every reward collected. Well done!") if g < 0 else Tr.f("Win boards with %s words: %d of %d found. Reward: %d coins.", [
+			_family_word(f), Collections.found(f, Game.met_words), Collections.GOALS[g], Collections.COINS[g]])
+	dialog = Dialog.open(self, Collections.name_of(f), text, [[Tr.s("OK"), Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
 			dialog = null)
 	families[f].queue_redraw()
+
+
+## A family name inside a sentence ("your animals collection"): lower case, except in German
+## where nouns keep their capital.
+func _family_word(f: int) -> String:
+	var family := Collections.name_of(f)
+	return family if Tr.current() == "de" else family.to_lower()
 
 
 func _draw_family(card: Button, f: int) -> void:
@@ -112,15 +120,15 @@ func _draw_family(card: Button, f: int) -> void:
 	var goal: int = Collections.GOALS[g if g >= 0 else Collections.GOALS.size() - 1]
 	var ready := Collections.ready(f, Game.met_words, Game.collections_claimed)
 	card.draw_string(Look.bold(), Vector2(24, 40), Collections.name_of(f), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Look.INK)
-	var right := "Complete" if g < 0 else ("Collect  +%d" % Collections.COINS[g] if ready else "%d / %d" % [n, goal])
+	var right := Tr.s("Complete") if g < 0 else (Tr.f("Collect  +%d", Collections.COINS[g]) if ready else "%d / %d" % [n, goal])
 	card.draw_string(Look.bold(), Vector2(card.size.x - 264, 40), right, HORIZONTAL_ALIGNMENT_RIGHT, 240, 24, Look.TEAL_DEEP if ready or g < 0 else Look.INK_SOFT)
 	Look.bar(card, Rect2(24, 56, card.size.x - 48, 16), float(n) / goal, Look.HONEY_DEEP if ready else Look.TEAL)
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), "Word book", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Word book"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
 	var n := Game.word_book.size()
-	var line := "%d bonus word%s found" % [n, "" if n == 1 else "s"]
+	var line := Tr.f("%d bonus word found", n) if n == 1 else Tr.f("%d bonus words found", n)
 	draw_string(Look.font(), Vector2(0, 140), line, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK)
-	var help := "Tap a word to see what it means." if n > 0 else "Make a row read a word nobody planned: it lands here, +%d coins." % Economy.BONUS_WORD_COINS
+	var help := Tr.s("Tap a word to see what it means.") if n > 0 else Tr.f("Make a row read a word nobody planned: it lands here, +%d coins.", Economy.BONUS_WORD_COINS)
 	draw_string(Look.font(), Vector2(0, 180), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 21, Look.INK_SOFT)

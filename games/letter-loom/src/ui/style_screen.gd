@@ -7,7 +7,7 @@ extends Control
 ## Cosmetic only. Draws and routes taps only; prices and saving live in Game/Styles.
 
 const KINDS := ["purl", "fx", "tiles", "bg", "map"]
-const KIND_NAMES := {"purl": "Purl", "fx": "Effects", "tiles": "Tiles", "bg": "Board", "map": "Map"}
+static var KIND_NAMES := {"purl": Tr.k("Purl"), "fx": Tr.k("Effects"), "tiles": Tr.k("Tiles"), "bg": Tr.k("Board"), "map": Tr.k("Map")}
 const COLS := 2
 const CARD_H := 104.0
 const GAP := 12.0
@@ -34,7 +34,7 @@ func _ready() -> void:
 	shown_coins = float(Game.coins)
 	for k in KINDS:
 		var b := Button.new()
-		b.text = KIND_NAMES[k]
+		b.text = Tr.s(KIND_NAMES[k])
 		b.add_theme_font_size_override("font_size", 22)
 		b.pressed.connect(_tab.bind(k))
 		add_child(b)
@@ -149,14 +149,14 @@ func _choose(i: int) -> void:
 	Sfx.play("tap")
 	var need := Styles.level_of(id)
 	if need > Game.unlocked:
-		dialog = Dialog.open(self, item["name"], "A rare style: reach level %d to unlock it, then it costs %d coins." % [need, item["price"]],
-			[["OK", Callable(), true]])
+		dialog = Dialog.open(self, Tr.s(item["name"]), Tr.f("A rare style: reach level %d to unlock it, then it costs %d coins.", [need, item["price"]]),
+			[[Tr.s("OK"), Callable(), true]])
 	elif Game.coins < int(item["price"]):
-		dialog = Dialog.open(self, item["name"], "%d coins needed. Win levels and daily puzzles, open the gift chest and watch free coin videos to earn more." % item["price"],
-			[["OK", Callable(), true]])
+		dialog = Dialog.open(self, Tr.s(item["name"]), Tr.f("%d coins needed. Win levels and daily puzzles, open the gift chest and watch free coin videos to earn more.", item["price"]),
+			[[Tr.s("OK"), Callable(), true]])
 	else:
-		dialog = Dialog.open(self, item["name"], "Get %s for %d coins?" % [item["name"], item["price"]],
-			[["Buy  -  %d coins" % item["price"], _buy.bind(i), false, "gold"], ["Not now", Callable(), true]])
+		dialog = Dialog.open(self, Tr.s(item["name"]), Tr.f("Get %s for %d coins?", [Tr.s(item["name"]), item["price"]]),
+			[[Tr.f("Buy  -  %d coins", item["price"]), _buy.bind(i), false, "gold"], [Tr.s("Not now"), Callable(), true]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -213,7 +213,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), "Style shop", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Style shop"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
 	var spin := absf(cos(t * 2.2)) if not Game.reduce_motion else 1.0
 	draw_set_transform(Vector2(size.x / 2.0 - 40, 124), 0.0, Vector2(maxf(0.25, spin), 1.0))
 	Look.coin(self, Vector2.ZERO, 14)
@@ -305,7 +305,7 @@ func _draw_map_preview() -> void:
 				draw_circle(Vector2(x, y), 3.0, Color(0.95, 1.0, 0.7, 0.5 + 0.5 * sin(tt * 3.0 + k)))
 	var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * 0.2
 	Look.purl(self, Vector2(r.get_center().x, r.get_center().y + 4.0), 30.0, t, hop, 0.6, 0.0)
-	draw_string(Look.bold(), r.position + Vector2(0, 40), String(th["name"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color.WHITE)
+	draw_string(Look.bold(), r.position + Vector2(0, 40), Tr.s(th["name"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color.WHITE)
 
 
 func _draw_card(i: int, item: Dictionary) -> void:
@@ -390,15 +390,15 @@ func _draw_card(i: int, item: Dictionary) -> void:
 				for k in 5:
 					ci.draw_circle(sw + Vector2(-20 + k * 10, -20 + (k % 2) * 8), 2.5, Color.WHITE)
 	var tx := r.position.x + 96.0
-	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y - 4), item["name"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, 26, Look.INK)
-	var sub := "Wearing" if worn else ("Owned" if owned else "")
+	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y - 4), Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, 26, Look.INK)
+	var sub := Tr.s("Wearing") if worn else (Tr.s("Owned") if owned else "")
 	if sub != "":
 		ci.draw_string(Look.font(), Vector2(tx, r.get_center().y + 28), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 21,
 			Look.TEAL_DEEP if worn else Look.INK_SOFT)
 	elif locked:
 		ci.draw_arc(Vector2(tx + 9, r.get_center().y + 15), 6.0, PI, TAU, 10, Look.INK_SOFT, 2.5, true)
 		ci.draw_rect(Rect2(tx + 1, r.get_center().y + 15, 16, 12), Look.INK_SOFT)
-		ci.draw_string(Look.font(), Vector2(tx + 26, r.get_center().y + 29), "Level %d" % need, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Look.INK_SOFT)
+		ci.draw_string(Look.font(), Vector2(tx + 26, r.get_center().y + 29), Tr.f("Level %d", need), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Look.INK_SOFT)
 	else:
 		Look.coin(ci, Vector2(tx + 11, r.get_center().y + 20), 11)
 		ci.draw_string(Look.font(), Vector2(tx + 28, r.get_center().y + 29), str(item["price"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21,

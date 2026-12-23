@@ -58,10 +58,12 @@ static func picture(tex: Texture2D, tint: Color) -> StyleBox:
 
 
 ## top/bottom: face gradient; edge: the depth under it. pressed: the sunk variant.
-static func box(top: Color, bottom: Color, edge: Color, pressed := false) -> StyleBox:
-	var key := "%s|%s|%s|%s" % [top.to_html(), bottom.to_html(), edge.to_html(), pressed]
+## drawn: the drawn key with its ink line whatever the menus look like (the puzzle tiles).
+static func box(top: Color, bottom: Color, edge: Color, pressed := false, drawn := false) -> StyleBox:
+	var glass := Look.GLASS and not drawn and not Look.ART_3D
+	var key := "%s|%s|%s|%s|%s" % [top.to_html(), bottom.to_html(), edge.to_html(), pressed, glass]
 	if not _cache.has(key):
-		_cache[key] = _make(top, bottom, edge, pressed)
+		_cache[key] = _make_glass(top, bottom, edge, pressed) if glass else _make(top, bottom, edge, pressed)
 	var s := HiResBox.new()
 	s.texture = _cache[key]
 	s.left = RADIUS + 2.0
@@ -142,6 +144,48 @@ static func _make_drawn(top: Color, bottom: Color, edge: Color, pressed: bool) -
 			img.set_pixel(x, y, out)
 			img.set_pixel(pw - 1 - x, y, out)
 	return ImageTexture.create_from_image(img)
+
+
+## The glass look: no ink line. A face with a vertical gradient and a glossy upper half, a bright
+## rim along its top, and under it a soft shadow of the button's own colour instead of a hard
+## edge. Pressed, the face sinks and the shadow tightens.
+static func _make_glass(top: Color, bottom: Color, edge: Color, pressed: bool) -> ImageTexture:
+	var pw := W * SCALE
+	var ph := H * SCALE
+	var img := Image.create(pw, ph, false, Image.FORMAT_RGBA8)
+	var sink := DEPTH - DEPTH_PRESSED if pressed else 0.0
+	var face_rect := Rect2(1.5, sink + 1.0, W - 3.0, H - DEPTH - 1.0)
+	var shadow_rect := Rect2(4.0, sink + 4.0, W - 8.0, H - sink - 5.0)
+	var shadow := Color(edge, (0.28 if pressed else 0.45) * edge.a)
+	var rim := face_rect.grow(-1.6)
+	@warning_ignore("integer_division")
+	var half := pw / 2
+	for y in ph:
+		for x in half:
+			var px := Vector2(x + 0.5, y + 0.5) / SCALE
+			var out := Color(0, 0, 0, 0)
+			out = _over(out, shadow, _soft(px, shadow_rect, RADIUS - 2.0, 4.0))
+			var f := _coverage(px, face_rect)
+			if f > 0.0:
+				var u := clampf((px.y - face_rect.position.y) / face_rect.size.y, 0.0, 1.0)
+				var face := top.lerp(bottom, u)
+				face = Color(Color(face.r, face.g, face.b).lerp(Color.WHITE, 0.14 * clampf(1.0 - u * 2.2, 0.0, 1.0)), face.a)
+				out = _over(out, face, f)
+				# the bright rim: inside the face, outside the slightly smaller face, strongest on top
+				var edge_k := f * (1.0 - _coverage(px, rim, RADIUS - 1.6))
+				out = _over(out, Color(1, 1, 1, 0.55 * clampf(1.2 - u * 1.6, 0.15, 1.0)), edge_k)
+			img.set_pixel(x, y, out)
+			img.set_pixel(pw - 1 - x, y, out)
+	return ImageTexture.create_from_image(img)
+
+
+## Like _coverage, with a wide feathered edge (units): soft shadows.
+static func _soft(p: Vector2, r: Rect2, radius: float, feather: float) -> float:
+	var c := r.get_center()
+	var half := r.size / 2.0 - Vector2(radius, radius)
+	var q := (p - c).abs() - half
+	var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - radius
+	return clampf(0.5 - d / feather, 0.0, 1.0)
 
 
 ## col laid over dst with coverage k ("over" compositing, so translucent skins stay translucent).

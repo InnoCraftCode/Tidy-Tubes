@@ -18,8 +18,8 @@ func _ready() -> void:
 	run_seed = int(Time.get_unix_time_from_system()) % 1000000
 	super()
 	hint_button.visible = false
-	_ask("Word Rush", "Solve as many boards as you can in %d seconds. Each one adds %d seconds. Fewest moves in a row: more points!" % [
-		int(Rush.SECONDS), int(Rush.BONUS_SECONDS)], "Start")
+	_ask(Tr.s("Word Rush"), Tr.f("Solve as many boards as you can in %d seconds. Each one adds %d seconds. Solve several in a row with the fewest moves: your points multiply!", [
+		int(Rush.SECONDS), int(Rush.BONUS_SECONDS)]), Tr.s("Start"))
 
 
 func _make_start() -> void:
@@ -31,7 +31,7 @@ func _introduce() -> void:
 
 
 func _ask(title: String, text: String, go: String) -> void:
-	dialog = Dialog.open(self, title, text, [[go, func(): _paced(_start_run), false], ["Home", func(): _paced(func(): main.show_home()), true]])
+	dialog = Dialog.open(self, title, text, [[go, func(): _paced(_start_run), false], [Tr.s("Home"), func(): _paced(func(): main.show_home()), true]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -131,12 +131,12 @@ func _finish() -> void:
 	var coins := Game.record_rush(index, score)
 	ad_due = Game.pacing.on_rush(Game.now_s())
 	Telemetry.event("rush_complete", {"boards": index, "score": score, "coins": coins})
-	var text := "%d points, %d board%s." % [score, index, "" if index == 1 else "s"]
-	text += "  +%d coins." % coins if coins > 0 else ""
-	text += "  Best: %d." % Game.rush_best
+	var text := Tr.f("%d points, %d board.", [score, index]) if index == 1 else Tr.f("%d points, %d boards.", [score, index])
+	text += ("  " + Tr.f("+%d coins.", coins)) if coins > 0 else ""
+	text += "  " + Tr.f("Best: %d.", Game.rush_best)
 	var record := score > best_before and score > 0
 	Sfx.play("win" if record else "unlock")
-	_ask("New record!" if record else "Time's up!", text, "Play again")
+	_ask(Tr.s("New record!") if record else Tr.s("Time's up!"), text, Tr.s("Play again"))
 
 
 func _guide_delay() -> float:
@@ -144,16 +144,16 @@ func _guide_delay() -> float:
 
 
 func _title() -> String:
-	return "Word Rush"
+	return Tr.s("Word Rush")
 
 
 func _sub() -> String:
-	return "%d points" % score + ("   x%d" % multiplier if multiplier > 1 else "")
+	return Tr.f("%d points", score) + ("   x%d" % multiplier if multiplier > 1 else "")
 
 
 func _draw() -> void:
 	super()
 	var r := Rect2(40, 146, size.x - 80, 18)
 	Look.bar(self, r, left / Rush.SECONDS, Look.TEAL if left > 15.0 else Color("#E4572E"), Look.PAPER_DEEP)
-	draw_string(Look.bold(), Vector2(size.x - 330, 70), "%d s" % ceili(left), HORIZONTAL_ALIGNMENT_RIGHT, 130, 34,
+	draw_string(Look.bold(), Vector2(size.x - 330, 70), Tr.f("%d s", ceili(left)), HORIZONTAL_ALIGNMENT_RIGHT, 130, 34,
 		Look.INK if left > 15.0 else Color("#B83A16"))

@@ -24,6 +24,8 @@ func _run() -> void:
 	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.language = "en" # the shots and checks read the same on any PC
+	game.set_language("en") # words and texts in English
 	game.sound_on = false
 	game.music_on = false
 	game.unlocked = 23

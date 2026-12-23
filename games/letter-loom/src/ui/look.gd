@@ -22,7 +22,8 @@ static var _text: Font
 
 static func bold() -> Font:
 	if _bold == null:
-		_bold = _weighted("res://assets/fonts/Baloo2.ttf", 800)
+		# glass look: Nunito heavy, a rounded system-like face (Baloo 2 stays the Devanagari fallback)
+		_bold = _weighted("res://assets/fonts/Nunito.ttf", 900) if GLASS else _weighted("res://assets/fonts/Baloo2.ttf", 800)
 	return _bold
 
 
@@ -36,6 +37,17 @@ static func _weighted(path: String, weight: int) -> Font:
 	var v := FontVariation.new()
 	v.base_font = load(path)
 	v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+	# Other scripts (2026-12-23): Arabic in Baloo Bhaijaan 2 (the Arabic Baloo), Devanagari in Baloo 2
+	# (Nunito has none); Chinese and Japanese fall back to the phone's own fonts.
+	var fallbacks: Array[Font] = []
+	for extra in ["res://assets/fonts/BalooBhaijaan2.ttf", "res://assets/fonts/Baloo2.ttf"]:
+		if extra == path:
+			continue
+		var f := FontVariation.new()
+		f.base_font = load(extra)
+		f.variation_opentype = v.variation_opentype
+		fallbacks.append(f)
+	v.fallbacks = fallbacks
 	return v
 
 
@@ -71,6 +83,13 @@ static func make_theme() -> Theme:
 
 ## The quieter second-rank button (cream with a wooden edge).
 static func soften(b: Button) -> void:
+	if GLASS: # a milky see-through key
+		b.add_theme_stylebox_override("normal", ButtonArt.box(Color(1, 1, 1, 0.9), Color(1, 0.98, 0.95, 0.72), Color(PLUM_DEEP, 0.4)))
+		b.add_theme_stylebox_override("hover", ButtonArt.box(Color(1, 1, 1, 0.95), Color(1, 0.98, 0.95, 0.8), Color(PLUM_DEEP, 0.4)))
+		b.add_theme_stylebox_override("pressed", ButtonArt.box(Color(0.97, 0.95, 0.92, 0.9), Color(0.94, 0.91, 0.87, 0.8), Color(PLUM_DEEP, 0.4), true))
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(state, INK)
+		return
 	b.add_theme_stylebox_override("normal", ButtonArt.box(Color("#FFF8EC"), Color("#F3E2C3"), WOOD))
 	b.add_theme_stylebox_override("hover", ButtonArt.box(Color("#FFFBF3"), Color("#F6E8CE"), WOOD))
 	b.add_theme_stylebox_override("pressed", ButtonArt.box(Color("#F3E2C3"), Color("#E9D3AC"), WOOD_DARK, true))
@@ -437,12 +456,12 @@ static func tile_box(lit: bool) -> StyleBox:
 		b.set_corner_radius_all(18)
 		return b
 	if lit:
-		return ButtonArt.picture(icon3d("tile"), tint(Color("#FFD04A"))) if icon3d("tile") != null else ButtonArt.box(Color("#FFE58F"), Color("#FFB627"), Color("#D2860E"))
+		return ButtonArt.picture(icon3d("tile"), tint(Color("#FFD04A"))) if icon3d("tile") != null else ButtonArt.box(Color("#FFE58F"), Color("#FFB627"), Color("#D2860E"), false, not GLASS)
 	var face := Styles.colour(Game.tile_style, "face")
 	if icon3d("tile") != null:
 		return ButtonArt.picture(icon3d("tile"), tint(face.lightened(0.06)))
 	var edge := Styles.colour(Game.tile_style, "edge")
-	return ButtonArt.box(face.lightened(0.10), face.darkened(0.06), edge.darkened(0.12))
+	return ButtonArt.box(face.lightened(0.10), face.darkened(0.06), edge.darkened(0.12), false, not GLASS)
 
 
 ## The big green play button.
@@ -453,13 +472,16 @@ static func go(b: Button) -> void:
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(state, Color.WHITE)
 	b.add_theme_color_override("font_outline_color", GO_DEEP)
-	b.add_theme_constant_override("outline_size", 8)
+	b.add_theme_constant_override("outline_size", 4 if GLASS else 8)
 
 
 ## A HUD pill (dark plum, rounded) behind a counter.
 static func pill(ci: CanvasItem, r: Rect2) -> void:
 	var b := StyleBoxFlat.new()
 	b.set_corner_radius_all(int(r.size.y / 2.0))
+	if GLASS: # a dark frosted pill with a faint light rim
+		ci.draw_style_box(glass(PLUM, int(r.size.y / 2.0), 3.0), r)
+		return
 	if not ART_3D: # drawn look: a hard shadow under it, a flat face and an ink line
 		b.bg_color = Color(PLUM_DEEP, 0.85)
 		ci.draw_style_box(b, Rect2(r.position + Vector2(0, 4), r.size))
@@ -477,11 +499,76 @@ static func pill(ci: CanvasItem, r: Rect2) -> void:
 
 const CARD_INK := Color("#3A2A33")    ## the drawn look's outline on cream cards
 
+## Soft glass (owner, 2026-12-23: "the design is not like we are in 2026"): menus and cards are
+## frosted panes, a little see-through, with a thin light rim, big corners and a soft coloured
+## shadow instead of the ink line and the hard drop. The puzzle tiles and the map keep the
+## drawn look. false brings back the drawn cards.
+const GLASS := true
+const GLASS_SHADOW := Color(0.18, 0.08, 0.22, 0.16)
+
+
+## A frosted pane behind a control's own drawing: what is under it, blurred and tinted. corner < 0
+## makes it round (a circle or a capsule). Follows the control's size.
+static func frost_under(c: Control, tint: Color, corner := -1.0, rect := Rect2()) -> ColorRect:
+	var fr := ColorRect.new()
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fr.show_behind_parent = true
+	var m := ShaderMaterial.new()
+	m.shader = Dialog.FROST
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("radius", 6.0)
+	fr.material = m
+	c.add_child(fr)
+	var fit := func():
+		var r := rect if rect.size != Vector2.ZERO else Rect2(Vector2.ZERO, c.size)
+		fr.position = r.position
+		fr.size = r.size
+		m.set_shader_parameter("rect_size", r.size)
+		m.set_shader_parameter("corner", minf(r.size.x, r.size.y) / 2.0 if corner < 0.0 else corner)
+	c.resized.connect(fit)
+	fit.call()
+	return fr
+
+
+## A glass key's rim (a StyleBoxFlat): a faint fill, a light edge, a soft shadow; round when big radius.
+static func glass_key(fill: Color, pressed := false) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color(fill, fill.a * (1.4 if pressed else 1.0))
+	b.set_corner_radius_all(999)
+	b.border_color = Color(1, 1, 1, 0.55)
+	b.set_border_width_all(2)
+	b.anti_aliasing_size = 1.2
+	b.set_content_margin_all(8) # no shadow: it would show through the see-through face
+	return b
+
+
+## The outline of a drawn menu shape: the ink line, or a light rim in the glass look.
+static func edge_line() -> Color:
+	return Color(1, 1, 1, 0.9) if GLASS else INK_LINE
+
+
+## A frosted pane. drop > 0 lifts it (a wider, softer shadow); 0 lays it flat.
+static func glass(fill: Color, radius := 28, drop := 5.0) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	var light := fill.get_luminance() > 0.55
+	b.bg_color = Color(fill.lerp(Color.WHITE, 0.25 if light else 0.0), fill.a * (0.86 if light else 0.78))
+	b.set_corner_radius_all(radius)
+	b.border_color = Color(1, 1, 1, (0.9 if light else 0.28) * fill.a)
+	b.set_border_width_all(2)
+	b.anti_aliasing_size = 1.2
+	if drop > 0.0:
+		b.shadow_color = Color(GLASS_SHADOW, GLASS_SHADOW.a * fill.a * minf(1.6, 0.6 + drop / 8.0))
+		b.shadow_size = int(10 + drop * 2.0)
+		b.shadow_offset = Vector2(0, 3.0 + drop * 0.6)
+	return b
+
 
 ## A card of the drawn look (2026-12-22): a hard shadow under it, a flat face and an ink line.
 ## Dialogs, list rows, shop cards, panels and the win card all use it, so every page matches the
 ## map and the menus. The face is kept opaque: the shadow would show through a see-through one.
 static func card(fill: Color, radius := 22, line := 3, drop := 5.0) -> StyleBoxFlat:
+	if GLASS:
+		return glass(fill, radius + 6, drop)
 	var b := StyleBoxFlat.new()
 	b.bg_color = fill
 	b.set_corner_radius_all(radius)
@@ -503,9 +590,9 @@ static func card(fill: Color, radius := 22, line := 3, drop := 5.0) -> StyleBoxF
 static func bar(ci: CanvasItem, r: Rect2, frac: float, fill: Color, track := PAPER_DEEP) -> void:
 	var rad := int(r.size.y / 2.0)
 	var tb := StyleBoxFlat.new()
-	tb.bg_color = track
+	tb.bg_color = Color(track, track.a * 0.7) if GLASS else track
 	tb.set_corner_radius_all(rad)
-	if not ART_3D:
+	if not ART_3D and not GLASS:
 		tb.border_color = CARD_INK
 		tb.set_border_width_all(2)
 	ci.draw_style_box(tb, r)
@@ -515,7 +602,7 @@ static func bar(ci: CanvasItem, r: Rect2, frac: float, fill: Color, track := PAP
 	var fb := StyleBoxFlat.new()
 	fb.bg_color = fill
 	fb.set_corner_radius_all(rad)
-	if not ART_3D:
+	if not ART_3D and not GLASS:
 		fb.border_color = CARD_INK
 		fb.set_border_width_all(2)
 	var fr := Rect2(r.position, Vector2(w, r.size.y))
@@ -528,6 +615,12 @@ static func bar(ci: CanvasItem, r: Rect2, frac: float, fill: Color, track := PAP
 ## Chunky text with an outline and a drop shadow (titles, the logo).
 static func headline(ci: CanvasItem, pos: Vector2, text: String, width: float, size: int, fill: Color,
 		outline := PLUM, outline_w := 10, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:
+	if GLASS: # a soft drop shadow and a thin edge instead of the thick cartoon outline
+		ci.draw_string(bold(), pos + Vector2(0, 3), text, align, width, size, Color(PLUM_DEEP, 0.18))
+		if outline_w > 0 and fill.get_luminance() > 0.7:
+			ci.draw_string_outline(bold(), pos, text, align, width, size, 6, Color(outline, 0.9))
+		ci.draw_string(bold(), pos, text, align, width, size, fill)
+		return
 	ci.draw_string_outline(bold(), pos + Vector2(0, 5), text, align, width, size, outline_w, Color(PLUM_DEEP, 0.35))
 	ci.draw_string_outline(bold(), pos, text, align, width, size, outline_w, outline)
 	ci.draw_string(bold(), pos, text, align, width, size, fill)

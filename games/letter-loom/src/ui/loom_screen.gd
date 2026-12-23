@@ -57,6 +57,7 @@ var stitched := 0                ## stitches this win added to the tapestry
 var history: Array = []          ## undo stack of LoomState (player moves since the last hint)
 var share_lines: Array = []      ## per move: {"lit": Array[bool], "hint": bool}, for the daily share
 var t := 0.0
+var tray_frost: ColorRect         ## glass look: the blurred pane under the board
 
 ## Teaching by showing: on the first levels the column to slide is outlined, with arrows in the
 ## direction to go (level 1: every move; levels 2-3: after 4 s without action; up to level 10:
@@ -81,6 +82,16 @@ var dialog: Dialog
 
 func _ready() -> void:
 	_make_start()
+	if Look.GLASS: # the loom is a pane of frosted glass (behind this screen's own drawing)
+		tray_frost = ColorRect.new()
+		tray_frost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tray_frost.show_behind_parent = true
+		var m := ShaderMaterial.new()
+		m.shader = Dialog.FROST
+		m.set_shader_parameter("tint", Color(1, 1, 1, 0.32))
+		m.set_shader_parameter("radius", 8.0)
+		tray_frost.material = m
+		add_child(tray_frost)
 	board = Control.new()
 	board.clip_contents = true
 	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -114,12 +125,12 @@ func _ready() -> void:
 
 
 ## The first level of each twist explains it, once (not again when the level is replayed).
-const INTRO := {"nail": ["Nailed column", "A column with brass nails never moves. Bring the others to it!"],
-	"tie": ["Tied columns", "A cord joins two columns: they slide together, in one move."],
-	"veil": ["Veiled letters", "Balls of yarn hide some letters. They open when their row reads a word."],
-	"mirror": ["Mirror columns", "Slide one up and the other goes down, in one move."]}
+static var INTRO := {"nail": [Tr.k("Nailed column"), Tr.k("A column with brass nails never moves. Bring the others to it!")],
+	"tie": [Tr.k("Tied columns"), Tr.k("A cord joins two columns: they slide together, in one move.")],
+	"veil": [Tr.k("Veiled letters"), Tr.k("Balls of yarn hide some letters. They open when their row reads a word.")],
+	"mirror": [Tr.k("Mirror columns"), Tr.k("Slide one up and the other goes down, in one move.")]}
 ## Rules v3 (2026-12-21): told once to every player, on level ROWS_FROM or the first board after it.
-const ROWS_INTRO := ["Rows slide too", "Slide a row left or right: its letters go round. Mix rows and columns to bring every word back."]
+static var ROWS_INTRO := [Tr.k("Rows slide too"), Tr.k("Slide a row left or right: its letters go round. Mix rows and columns to bring every word back.")]
 
 
 func _introduce() -> void:
@@ -135,7 +146,7 @@ func _introduce() -> void:
 		card = ROWS_INTRO
 	if card.is_empty():
 		return
-	dialog = Dialog.open(self, card[0], card[1], [["Let's go", Callable(), false]])
+	dialog = Dialog.open(self, Tr.s(card[0]), Tr.s(card[1]), [[Tr.s("Let's go"), Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -324,8 +335,9 @@ func _pick_way(moved: Vector2) -> void:
 		return
 	if not state.can_slide(c):
 		pressing = false
-		_say("This column is nailed down: slide a row or another column", 1.8)
+		_say(Tr.s("This column is nailed down: slide a row or another column"), 1.8)
 		Sfx.play("nope")
+		Game.buzz(15) # a short refusal under the finger
 		mood = "oh"
 		mood_t = 0.8
 		return
@@ -390,7 +402,7 @@ func _apply(next: LoomState) -> void:
 			# A word nobody planned for this board: a bonus, paid the first time it is ever found.
 			var word := state.row_text(r)
 			if not state.solved.has(word) and Game.add_bonus_word(word):
-				_say("Bonus word: %s   +%d coins" % [word, Economy.BONUS_WORD_COINS], 2.4)
+				_say(Tr.f("Bonus word: %s   +%d coins", [word, Economy.BONUS_WORD_COINS]), 2.4)
 				var at := _row_centre(r)
 				floaters.append({"text": "+%d" % Economy.BONUS_WORD_COINS, "p": at, "t": 0.0, "col": Look.HONEY_DEEP})
 				for i in Economy.BONUS_WORD_COINS:
@@ -401,7 +413,7 @@ func _apply(next: LoomState) -> void:
 		hop_t = 0.45
 		Game.buzz(12)
 	if found >= 2 and not state.is_won(Game.words):
-		combo_text = ["", "", "Double!", "Triple!", "Amazing!", "Incredible!"][mini(found, 5)]
+		combo_text = ["", "", Tr.s("Double!"), Tr.s("Triple!"), Tr.s("Amazing!"), Tr.s("Incredible!")][mini(found, 5)]
 		combo_t = 1.1
 		shake_t = 0.22
 		Sfx.play("combo")
@@ -416,7 +428,7 @@ func _apply(next: LoomState) -> void:
 ## Purl speaks for a moment; an empty text leaves the current bubble alone.
 func _bubble(text: String) -> void:
 	if text != "":
-		bubble = text
+		bubble = Tr.s(text) # PurlTalk lines, marked with Tr.k
 		bubble_t = 1.9
 
 
@@ -432,10 +444,10 @@ func _hint() -> void:
 		return
 	var options := []
 	if Game.ads.rewarded_ready():
-		options.append(["Watch a video", _hint_by_video, false])
-	options.append(["%d coins" % Economy.HINT_PRICE, _hint_by_coins, not options.is_empty()])
-	options.append(["Not now", _offer_closed, true])
-	dialog = Dialog.open(self, "Out of hints", "Purl can make one good move for you.", options)
+		options.append([Tr.s("Watch a video"), _hint_by_video, false])
+	options.append([Tr.f("%d coins", Economy.HINT_PRICE), _hint_by_coins, not options.is_empty()])
+	options.append([Tr.s("Not now"), _offer_closed, true])
+	dialog = Dialog.open(self, Tr.s("Out of hints"), Tr.s("Purl can make one good move for you."), options)
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -457,7 +469,7 @@ func _hint_by_coins() -> void:
 	if Game.spend(Economy.HINT_PRICE):
 		_use_hint()
 	else:
-		_say("Not enough coins yet", 2.0)
+		_say(Tr.s("Not enough coins yet"), 2.0)
 		Sfx.play("nope")
 
 
@@ -504,7 +516,7 @@ func _undo() -> void:
 	settle.clear()
 	settle_rows.clear()
 	_acted()
-	_say("Back one step (moves still count)", 1.6)
+	_say(Tr.s("Back one step (moves still count)"), 1.6)
 	mood = "oh"
 	mood_t = 0.8
 	_refresh_tools()
@@ -513,9 +525,9 @@ func _undo() -> void:
 func _define(word: String) -> void:
 	var text := Game.definition(word)
 	if text == "":
-		text = "A word from the game's dictionary (no definition yet)."
+		text = Tr.s("A word from the game's dictionary (no definition yet).")
 	Sfx.play("tap")
-	dialog = Dialog.open(self, word, text, [["Close", Callable(), true]])
+	dialog = Dialog.open(self, Game.word_text(word), text, [[Tr.s("Close"), Callable(), true]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -604,13 +616,13 @@ func _show_win_panel() -> void:
 	# one clear main button, the quieter choices share a row under it (2026-12-22)
 	var main_b: Button
 	if daily:
-		main_b = _win_button("Copy my result", false, win_panel)
+		main_b = _win_button(Tr.s("Copy my result"), false, win_panel)
 		var share := main_b
 		share.pressed.connect(func():
 			DisplayServer.clipboard_set(Scoring.share_text(day, moves + hints * Scoring.HINT_COST, par, earned, share_lines))
-			share.text = "Copied!")
+			share.text = Tr.s("Copied!"))
 	else:
-		main_b = _win_button("Next level", false, win_panel)
+		main_b = _win_button(Tr.s("Next level"), false, win_panel)
 		main_b.add_theme_font_size_override("font_size", 36)
 		Look.go(main_b)
 		main_b.pressed.connect(func(): _leave(func():
@@ -623,15 +635,15 @@ func _show_win_panel() -> void:
 	win_panel.add_child(row)
 	var can_double := paid > 0 and Game.ads.rewarded_ready()
 	var can_weave := not daily and Game.tapestry_to_claim()
-	var home := _win_button("Past puzzles" if archive_day >= 0 else "Home", true, row)
+	var home := _win_button(Tr.s("Past puzzles") if archive_day >= 0 else Tr.s("Home"), true, row)
 	home.pressed.connect(func(): _leave(_back))
 	if can_double:
-		var double := _win_button("x2 (video)" if can_weave else "x2 coins (video)", true, row)
+		var double := _win_button(Tr.s("x2 (video)") if can_weave else Tr.s("x2 coins (video)"), true, row)
 		double.pressed.connect(func():
 			double.disabled = true
 			Game.ads.show_rewarded(_grant_double, func(): Game.pacing.on_full_screen_ad(Game.now_s())))
 	if can_weave:
-		var weave := _win_button("Tapestry", false, row)
+		var weave := _win_button(Tr.s("Tapestry"), false, row)
 		Look.gild(weave)
 		weave.pressed.connect(func(): _leave(func(): main.show_tapestry()))
 	var k := 0
@@ -648,8 +660,8 @@ func _show_win_panel() -> void:
 func _offline_card() -> void:
 	if dialog != null or not is_inside_tree():
 		return
-	var text := "Connect to the internet to collect your %d waiting coins and your rewards. You can keep playing offline." % Game.pending_coins
-	dialog = Dialog.open(self, "You're offline", text, [["OK", Callable(), false]])
+	var text := Tr.f("Connect to the internet to collect your %d waiting coins and your rewards. You can keep playing offline.", Game.pending_coins)
+	dialog = Dialog.open(self, Tr.s("You're offline"), text, [[Tr.s("OK"), Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -785,6 +797,13 @@ func _wallet() -> Vector2:
 func _process(delta: float) -> void:
 	t += delta
 	idle_t += delta
+	if tray_frost != null:
+		var tr := _board_rect().grow(18)
+		if tray_frost.position != tr.position or tray_frost.size != tr.size:
+			tray_frost.position = tr.position
+			tray_frost.size = tr.size
+			(tray_frost.material as ShaderMaterial).set_shader_parameter("rect_size", tr.size)
+			(tray_frost.material as ShaderMaterial).set_shader_parameter("corner", 34.0)
 	# The real banner shows and hides on Android's own thread, without always telling us: the frame is
 	# drawn from its live height, so the board and the tools must follow it too (phone, 2026-12-15).
 	var banner_now := _banner()
@@ -847,6 +866,7 @@ func _process(delta: float) -> void:
 			var lands := 0.45 + i * 0.15
 			if before < lands and win_t >= lands:
 				Sfx.play("star", 1.0 + i * 0.12)
+				Game.buzz(8 + i * 4) # each star lands a little firmer
 				_star_sparks(i)
 		if before < 0.5 and win_t >= 0.5 and win_panel == null:
 			_show_win_panel()
@@ -901,14 +921,14 @@ func _settle_k(left: float) -> float:
 
 func _title() -> String:
 	if daily:
-		return "Daily puzzle" if archive_day < 0 else "Daily  -  %s" % ArchiveScreen.date_label(day)
+		return Tr.s("Daily puzzle") if archive_day < 0 else Tr.f("Daily  -  %s", ArchiveScreen.date_label(day))
 	if board_theme != "":
-		return "Level %d  -  %s" % [level_number, board_theme]
-	return "Level %d" % level_number
+		return Tr.f("Level %d  -  %s", [level_number, board_theme])
+	return Tr.f("Level %d", level_number)
 
 
 func _sub() -> String:
-	return "Moves %d  /  Par %d" % [moves + hints * Scoring.HINT_COST, par]
+	return Tr.f("Moves %d  /  Par %d", [moves + hints * Scoring.HINT_COST, par])
 
 
 func _draw() -> void:
@@ -928,7 +948,22 @@ func _draw() -> void:
 	draw_string(Look.bold(), Vector2(size.x - 120, 69), str(int(round(shown_coins if shown_coins >= 0.0 else Game.coins))),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
 	var b := _board_rect()
-	# The loom: a wooden frame with a bar above and below the letters.
+	if Look.GLASS: # the glass pane's rim and a bright line along its top (the blur is tray_frost)
+		var pane := StyleBoxFlat.new()
+		pane.bg_color = Color(1, 1, 1, 0.12)
+		pane.set_corner_radius_all(34)
+		pane.border_color = Color(1, 1, 1, 0.85)
+		pane.set_border_width_all(2)
+		pane.anti_aliasing_size = 1.2
+		draw_style_box(pane, b.grow(18))
+		draw_line(b.position + Vector2(20, -12), Vector2(b.end.x - 20, b.position.y - 12), Color(1, 1, 1, 0.7), 2.5, true)
+	else:
+		_draw_loom(b)
+	_draw_help(b)
+
+
+## The drawn look's loom: a wooden frame with a bar above and below the letters.
+func _draw_loom(b: Rect2) -> void:
 	var frame := StyleBoxFlat.new()
 	frame.bg_color = Look.PAPER_DEEP
 	frame.set_corner_radius_all(26)
@@ -957,28 +992,31 @@ func _draw() -> void:
 		bar.border_width_bottom = 5
 		bar.set_corner_radius_all(8)
 		draw_style_box(bar, Rect2(b.position.x - 28, y, b.size.x + 56, 16))
+
+
+func _draw_help(b: Rect2) -> void:
 	if won:
 		return
-	var help := "%d of %d rows are words" % [lit.count(true), state.rows]
+	var help := Tr.f("%d of %d rows are words", [lit.count(true), state.rows])
 	if message_t > 0.0:
 		help = message
 	elif not guide.is_empty():
 		if guide[0] == LoomState.ROW:
-			help = "Slide this row %s" % ("right" if _signed(guide[2], state.cols) > 0 else "left")
+			help = Tr.s("Slide this row right") if _signed(guide[2], state.cols) > 0 else Tr.s("Slide this row left")
 		else:
-			help = "Slide this column %s" % ("down" if _signed(guide[2], state.rows) > 0 else "up")
+			help = Tr.s("Slide this column down") if _signed(guide[2], state.rows) > 0 else Tr.s("Slide this column up")
 	elif moves == 0 and hints == 0:
-		help = "Slide a column up or down, or a row left or right."
+		help = Tr.s("Slide a column up or down, or a row left or right.")
 		if state.has_mirror():
-			help = "Mirror columns: one goes up, the other down."
+			help = Tr.s("Mirror columns: one goes up, the other down.")
 		elif state.has_ties():
-			help = "Two columns are tied: they slide together."
+			help = Tr.s("Two columns are tied: they slide together.")
 		elif state.nailed >= 0:
-			help = "The nailed column never slides up or down."
+			help = Tr.s("The nailed column never slides up or down.")
 		elif not state.veils.is_empty():
-			help = "Veiled letters show when their row is a word."
+			help = Tr.s("Veiled letters show when their row is a word.")
 		if board_theme != "":
-			help = "Theme: %s. Every word is about it." % board_theme.to_lower()
+			help = Tr.f("Theme: %s. Every word is about it.", board_theme if Tr.current() == "de" else board_theme.to_lower())
 	draw_string(Look.font(), Vector2(0, b.end.y + 70), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK_SOFT)
 
 
@@ -1073,7 +1111,7 @@ func _draw_tile(rect: Rect2, r: int, c: int, slot: int, glow: bool, held: bool, 
 		return
 	var size_px := int(cell * (0.68 if Game.large_letters else 0.56))
 	board.draw_string(Look.bold(), rect.position + Vector2(0, rect.size.y * 0.5 + size_px * 0.34),
-		state.letter(r, c), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size_px, Look.tile_ink(glow))
+		Game.words.tile(state.letter(r, c)), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size_px, Look.tile_ink(glow))
 
 
 ## Above the board: the guide, Purl, confetti and the win card.
@@ -1230,11 +1268,15 @@ func _draw_win() -> void:
 		head.border_color = Color(Look.CARD_INK, u)
 		head.set_border_width_all(4)
 	var hr := Rect2(card.position, Vector2(card.size.x, WIN_HEAD))
-	overlay.draw_style_box(head, hr)
+	if Look.GLASS: # a glossy honey band inside the pane's rim, no ink line
+		var base := Color("#FFB84D") if perfect else Look.HONEY
+		Look.grad_rr(overlay, hr.grow(-2.0), Color(base.lightened(0.22), u), Color(base.darkened(0.04), u), 34.0, false, false)
+	else:
+		overlay.draw_style_box(head, hr)
 	overlay.draw_line(hr.position + Vector2(34, 14), Vector2(hr.end.x - 34, hr.position.y + 14), Color(1, 1, 1, 0.4 * u), 5.0, true)
 	if u > 0.2:
-		Look.headline(overlay, Vector2(card.position.x, card.position.y + 54), "Perfect!" if perfect else "Every row is a word!",
-			card.size.x, 38, Color.WHITE, Look.INK_LINE, 10)
+		Look.headline(overlay, Vector2(card.position.x, card.position.y + 54), Tr.s("Perfect!") if perfect else Tr.s("Every row is a word!"),
+			card.size.x, 38, Color.WHITE, Look.HONEY_DEEP.darkened(0.35) if Look.GLASS else Look.INK_LINE, 7 if Look.GLASS else 10)
 	for i in 3:
 		var appear := clampf((win_t - 0.25 - i * 0.15) / 0.2, 0.0, 1.0)
 		var c := _star_pos(i)
@@ -1255,13 +1297,13 @@ func _draw_win() -> void:
 	# the rewards of the win, as chips
 	var chips := []
 	if paid > 0 and not Game.online:
-		chips.append(["coin", "+%d waiting" % paid])
+		chips.append(["coin", Tr.f("+%d waiting", paid)])
 	elif paid > 0:
 		chips.append(["coin", "+%d" % int(round(paid * clampf((win_t - 0.8) / 0.6, 0.0, 1.0)))])
 	if stitched > 0:
-		chips.append(["tapestry", "+%d stitch%s" % [stitched, "" if stitched == 1 else "es"]])
+		chips.append(["tapestry", Tr.f("+%d stitch", stitched) if stitched == 1 else Tr.f("+%d stitches", stitched)])
 	if daily and archive_day < 0 and Game.current_streak() > 1:
-		chips.append(["calendar", "%d days" % Game.current_streak()])
+		chips.append(["calendar", Tr.f("%d days", Game.current_streak())])
 	var widths := []
 	var total := 0.0
 	for ch in chips:
@@ -1281,6 +1323,6 @@ func _draw_win() -> void:
 		overlay.draw_string(Look.bold(), r.position + Vector2(48, 32), chips[n][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Look.INK, u))
 		x += widths[n] + 12.0
 	var hint_y := card.position.y + WIN_PANEL_Y - 16.0 if not chips.is_empty() else y + 32.0 # no chips: it takes their place
-	overlay.draw_string(Look.font(), Vector2(card.position.x, hint_y), "Tap a word to see what it means",
+	overlay.draw_string(Look.font(), Vector2(card.position.x, hint_y), Tr.s("Tap a word to see what it means"),
 		HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 21, Color(Look.INK_SOFT, u))
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

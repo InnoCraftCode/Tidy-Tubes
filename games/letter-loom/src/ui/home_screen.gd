@@ -27,6 +27,7 @@ var preparing := false           ## built behind the splash: no entrance yet (se
 var bar_top := 0.0               ## top of the bottom area (set by _layout, steady while buttons rise)
 var bar := Rect2()               ## the floating tab bar
 var daily_c := Vector2.ZERO      ## centre of the raised Daily button
+var panes: Array[ColorRect] = []  ## glass look: the blurred map under the tab bar, then the left and right docks
 var coins_button: IconButton     ## side offer: free coins for a video (capped a day)
 var chest_button: IconButton     ## side offer: the gift chest, free every 3 hours
 var stars_button: IconButton     ## side offer: the star chest, one every 50 stars
@@ -42,6 +43,17 @@ func _ready() -> void:
 	map.embedded = true
 	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(map)
+	if Look.GLASS: # frosted panes under the tab bar and the two docks (the HUD draws their rims)
+		for i in 3:
+			var fr := ColorRect.new()
+			fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var m := ShaderMaterial.new()
+			m.shader = Dialog.FROST
+			m.set_shader_parameter("tint", Color(Look.PLUM_DEEP, 0.42))
+			m.set_shader_parameter("radius", 7.0)
+			fr.material = m
+			add_child(fr)
+			panes.append(fr)
 	overlay = Control.new()
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -60,9 +72,9 @@ func _ready() -> void:
 	_refresh_play()
 	add_child(play_button)
 	buttons.append(play_button)
-	for item in [["calendar", "Past", func(): main.show_archive()],
-			["tapestry", "Tapestry", func(): main.show_tapestry()], ["book", "Words", func(): main.show_words()],
-			["bag", "Shop", func(): main.show_style()]]:
+	for item in [["calendar", Tr.s("Past"), func(): main.show_archive()],
+			["tapestry", Tr.s("Tapestry"), func(): main.show_tapestry()], ["book", Tr.s("Words"), func(): main.show_words()],
+			["bag", Tr.s("Shop"), func(): main.show_style()]]:
 		var b := IconButton.make(item[0], item[1], item[2], "flat")
 		add_child(b)
 		nav.append(b)
@@ -106,9 +118,9 @@ func _ready() -> void:
 func _refresh_play() -> void:
 	var ch := StarGates.chapter_of(Game.unlocked)
 	if Game.level_open(Game.unlocked):
-		play_button.text = "Play  %d" % Game.unlocked
+		play_button.text = Tr.f("Play  %d", Game.unlocked)
 	else:
-		play_button.text = "Unlock  -  %d stars" % StarGates.missing(ch, Game.total_stars())
+		play_button.text = Tr.f("Unlock  -  %d stars", StarGates.missing(ch, Game.total_stars()))
 
 
 ## A closed star gate: replay levels for stars, or open it now with a video or coins.
@@ -119,11 +131,11 @@ func offer_gate(chapter: int) -> void:
 	var need := StarGates.need(chapter)
 	var options := []
 	if Game.ads.rewarded_ready():
-		options.append(["Open it (video)", func(): _open_gate_by_video(chapter), false])
-	options.append(["Open it  -  %d coins" % StarGates.PRICE, func(): _open_gate_by_coins(chapter), not options.is_empty()])
-	options.append(["Earn stars", Callable(), true])
-	dialog = Dialog.open(self, "Chapter %d is locked" % (chapter + 1),
-		"Collect %d stars to open it: you have %d. Replay earlier levels in fewer moves to earn up to 3 stars each." % [need, have], options)
+		options.append([Tr.s("Open it (video)"), func(): _open_gate_by_video(chapter), false])
+	options.append([Tr.f("Open it  -  %d coins", StarGates.PRICE), func(): _open_gate_by_coins(chapter), not options.is_empty()])
+	options.append([Tr.s("Earn stars"), Callable(), true])
+	dialog = Dialog.open(self, Tr.f("Chapter %d is locked", chapter + 1),
+		Tr.f("Collect %d stars to open it: you have %d. Replay earlier levels in fewer moves to earn up to 3 stars each.", [need, have]), options)
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -179,9 +191,9 @@ func _free_coins() -> void:
 	if dialog != null:
 		return
 	if Game.free_videos_left() <= 0:
-		_note("Come back tomorrow", "You collected every free video for today.")
+		_note(Tr.s("Come back tomorrow"), Tr.s("You collected every free video for today."))
 	elif not Game.online or not Game.ads.rewarded_ready():
-		_note("No video right now", "Videos need a connection. Try again in a moment.")
+		_note(Tr.s("No video right now"), Tr.s("Videos need a connection. Try again in a moment."))
 	else:
 		Game.ads.show_rewarded(func():
 			Game.use_free_video()
@@ -197,27 +209,27 @@ func _chest() -> void:
 	var wait := Game.chest_wait()
 	var can_video := Game.online and Game.ads.rewarded_ready() and Game.free_videos_left() > 0
 	if wait <= 0 and not Game.online:
-		_note("Your gift is waiting", "Connect to the internet to open it.")
+		_note(Tr.s("Your gift is waiting"), Tr.s("Connect to the internet to open it."))
 		return
 	var options := []
 	if wait <= 0:
 		var amount := Game.open_chest(1)
 		Sfx.play("coin")
 		if can_video:
-			options.append(["Double it (video)", func(): Game.ads.show_rewarded(func():
+			options.append([Tr.s("Double it (video)"), func(): Game.ads.show_rewarded(func():
 				Game.use_free_video()
 				Game.earn(amount)
 				Sfx.play("coin"), func(): Game.pacing.on_full_screen_ad(Game.now_s())), false])
-		options.append(["Collect", Callable(), not options.is_empty()])
-		_open_dialog("Gift chest!", "You found %d coins. The next chest opens in %s." % [amount, Gifts.clock(Gifts.CHEST_EVERY_S)], options)
+		options.append([Tr.s("Collect"), Callable(), not options.is_empty()])
+		_open_dialog(Tr.s("Gift chest!"), Tr.f("You found %d coins. The next chest opens in %s.", [amount, Gifts.clock(Gifts.CHEST_EVERY_S)]), options)
 		return
 	if can_video:
-		options.append(["Open it now (video)", func(): Game.ads.show_rewarded(func():
+		options.append([Tr.s("Open it now (video)"), func(): Game.ads.show_rewarded(func():
 			Game.use_free_video()
 			Game.open_chest(1)
 			Sfx.play("coin"), func(): Game.pacing.on_full_screen_ad(Game.now_s())), false])
-	options.append(["Later", _offer_closed if can_video else Callable(), true])
-	_open_dialog("Gift chest", "A new chest opens in %s." % Gifts.clock(wait), options)
+	options.append([Tr.s("Later"), _offer_closed if can_video else Callable(), true])
+	_open_dialog(Tr.s("Gift chest"), Tr.f("A new chest opens in %s.", Gifts.clock(wait)), options)
 
 
 ## The star chest: opens with stars (one every 50), pays coins and a hint; waits for a connection.
@@ -225,15 +237,15 @@ func _star_chest() -> void:
 	if dialog != null:
 		return
 	if Game.star_chests_ready() <= 0:
-		_note("Star chest", "Earn %d more stars to open the next star chest. Replay levels in fewer moves for three stars." % StarChests.missing(Game.total_stars()))
+		_note(Tr.s("Star chest"), Tr.f("Earn %d more stars to open the next star chest. Replay levels in fewer moves for three stars.", StarChests.missing(Game.total_stars())))
 	elif not Game.online:
-		_note("Your star chest is waiting", "Connect to the internet to open it.")
+		_note(Tr.s("Your star chest is waiting"), Tr.s("Connect to the internet to open it."))
 	else:
 		var amount := Game.claim_star_chest()
 		Sfx.play("unlock")
 		Game.buzz(30)
-		_note("Star chest!", "+%d coins and +%d hint. The next one opens at %d stars." % [amount, StarChests.HINTS,
-			(Game.star_chests_claimed + 1) * StarChests.EVERY])
+		_note(Tr.s("Star chest!"), Tr.f("+%d coins and +%d hint. The next one opens at %d stars.", [amount, StarChests.HINTS,
+			(Game.star_chests_claimed + 1) * StarChests.EVERY]))
 
 
 func _missions_done() -> int:
@@ -245,7 +257,7 @@ func _missions_done() -> int:
 
 
 func _note(title: String, text: String) -> void:
-	_open_dialog(title, text, [["OK", Callable(), false]])
+	_open_dialog(title, text, [[Tr.s("OK"), Callable(), false]])
 
 
 func _open_dialog(title: String, text: String, options: Array) -> void:
@@ -261,7 +273,45 @@ func reveal() -> void:
 	preparing = false
 	map.needs_focus = true
 	_enter.call_deferred()
-	_offer_streak.call_deferred()
+	if Game.language == "":
+		_ask_language.call_deferred()
+	else:
+		_offer_streak.call_deferred()
+
+
+## First launch, and the first one after the update that brought the languages (2026-12-23): the
+## player picks the language of the menus and the puzzles. The phone's language is the gold one;
+## closing the card without a choice keeps it.
+func _ask_language() -> void:
+	if dialog != null:
+		return
+	var current := Tr.current()
+	var options := []
+	for pair: Array in Tr.LANGS:
+		var code: String = pair[0]
+		options.append([String(pair[1]), func(): _choose_language(code), code != current, "gold" if code == current else ""])
+	dialog = Dialog.open(self, Tr.s("Language"), "", options, 2)
+	var opened := dialog
+	dialog.tree_exited.connect(func():
+		if dialog == opened:
+			dialog = null
+		if Game.language == "":
+			Game.language = Tr.current()
+			Game.save())
+
+
+func _choose_language(code: String) -> void:
+	var changed := code != Tr.current()
+	Game.set_language(code)
+	Game.save()
+	if changed:
+		main.language_changed(false) # a fresh home screen, every caption in the new language
+
+
+## Time left before the next daily puzzle, as a clock (H:MM:SS reads the same in every language).
+func _next_daily_in() -> String:
+	var left := 86400 - posmod(int(Time.get_unix_time_from_system()), 86400)
+	return "%d:%02d:%02d" % [left / 3600, (left / 60) % 60, left % 60]
 
 
 ## How much of the map's scenery is recorded (0..1), for the splash's loading bar.
@@ -339,6 +389,32 @@ func _stack_sides() -> void:
 			b.position = Vector2(18.0 if s == 0 else size.x - 18.0 - SIDE_W, top + k * SIDE_STEP)
 			if b.visible:
 				k += 1
+	_place_panes()
+
+
+## Lays the frosted panes under the tab bar and the docks (the docks follow their visible offers).
+func _place_panes() -> void:
+	if panes.is_empty():
+		return
+	_pane(panes[0], bar, 34.0)
+	var sides := _sides()
+	for s in 2:
+		var shown: Array = (sides[s] as Array).filter(func(it): return (it[0] as IconButton).visible)
+		if shown.is_empty():
+			panes[s + 1].visible = false
+			continue
+		var first: IconButton = shown[0][0]
+		var last: IconButton = shown[-1][0]
+		_pane(panes[s + 1], Rect2(first.position.x - 6.0, first.position.y - 8.0, SIDE_W + 12.0, last.position.y + SIDE_H - first.position.y + 12.0), 40.0)
+
+
+func _pane(p: ColorRect, r: Rect2, corner: float) -> void:
+	p.visible = true
+	p.position = r.position
+	p.size = r.size
+	var m := p.material as ShaderMaterial
+	m.set_shader_parameter("rect_size", r.size)
+	m.set_shader_parameter("corner", minf(corner, r.size.y / 2.0))
 
 
 func _offer_streak() -> void:
@@ -347,10 +423,10 @@ func _offer_streak() -> void:
 	Game.streak_offer_shown = true
 	var options := []
 	if Game.ads.rewarded_ready():
-		options.append(["Keep it (video)", _save_streak_by_video, false])
-	options.append(["Keep it  -  %d coins" % Economy.STREAK_SAVE_PRICE, _save_streak_by_coins, not options.is_empty()])
-	options.append(["Let it go", _offer_closed, true])
-	dialog = Dialog.open(self, "Keep your streak?", "You missed yesterday's puzzle. Your %d-day streak can still be saved today." % Game.daily_streak, options)
+		options.append([Tr.s("Keep it (video)"), _save_streak_by_video, false])
+	options.append([Tr.f("Keep it  -  %d coins", Economy.STREAK_SAVE_PRICE), _save_streak_by_coins, not options.is_empty()])
+	options.append([Tr.s("Let it go"), _offer_closed, true])
+	dialog = Dialog.open(self, Tr.s("Keep your streak?"), Tr.f("You missed yesterday's puzzle. Your %d-day streak can still be saved today.", Game.daily_streak), options)
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -414,9 +490,9 @@ func _draw_offers(o: Control) -> void:
 		var last: IconButton = shown[-1][0]
 		var dock := Rect2(first.position.x - 6.0, first.position.y - 8.0, SIDE_W + 12.0, last.position.y + SIDE_H - first.position.y + 12.0)
 		var db := StyleBoxFlat.new()
-		db.bg_color = Color(Look.PLUM, 0.72)
-		db.border_color = Look.INK_LINE
-		db.set_border_width_all(3)
+		db.bg_color = Color(Look.PLUM, 0.18 if Look.GLASS else 0.72)
+		db.border_color = Color(1, 1, 1, 0.22) if Look.GLASS else Look.INK_LINE
+		db.set_border_width_all(2 if Look.GLASS else 3)
 		db.set_corner_radius_all(40)
 		o.draw_style_box(db, dock)
 		o.draw_line(dock.position + Vector2(26, 7), Vector2(dock.end.x - 26, dock.position.y + 7), Color(1, 1, 1, 0.16), 3.0, true)
@@ -440,8 +516,8 @@ func _draw_offers(o: Control) -> void:
 			o.draw_circle(c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
 			Look.orb(o, c, 42.0, Color("#7D5893"), Look.PLUM_DEEP)
 		else: # drawn: a hard shadow, an ink ring and a cream face
-			o.draw_circle(c + Vector2(0, 5), 41.0, Color(Look.INK_LINE, 0.55))
-			o.draw_circle(c, 41.0, Look.INK_LINE)
+			o.draw_circle(c + Vector2(0, 5), 41.0, Color(Look.PLUM_DEEP, 0.35) if Look.GLASS else Color(Look.INK_LINE, 0.55))
+			o.draw_circle(c, 39.0 if Look.GLASS else 41.0, Look.edge_line())
 		Look.orb(o, c, 36.0, Color.WHITE, Color("#F0DBB8"))
 		if kind == "wheel":
 			var spin := 0.0 if Game.reduce_motion else t * (1.6 if ready else 0.3)
@@ -484,18 +560,18 @@ func _draw_offers(o: Control) -> void:
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
 		Look.gloss(o, c, 36.0, 0.24)
-		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else ("Open!" if ready else Gifts.clock(Game.chest_wait()))
+		var label := "+%d" % Gifts.VIDEO_COINS if kind == "coins" else (Tr.s("Open!") if ready else Gifts.clock(Game.chest_wait()))
 		if kind == "wheel":
-			label = "Free!" if ready else ("Spin" if Game.wheel_video_left() > 0 else "Tomorrow")
+			label = Tr.s("Free!") if ready else (Tr.s("Spin") if Game.wheel_video_left() > 0 else Tr.s("Tomorrow"))
 		if kind == "missions":
-			label = "Claim!" if ready else ("Done" if Game.missions_bonus else "%d/%d" % [_missions_done(), Missions.PER_DAY])
+			label = Tr.s("Claim!") if ready else (Tr.s("Done") if Game.missions_bonus else "%d/%d" % [_missions_done(), Missions.PER_DAY])
 		if kind == "rush":
-			label = "Rush" if Game.rush_best == 0 else str(Game.rush_best)
+			label = Tr.s("Rush") if Game.rush_best == 0 else str(Game.rush_best)
 		if kind == "stars":
-			label = "Open!" if ready else "%d/%d" % [Game.total_stars() % StarChests.EVERY, StarChests.EVERY]
+			label = Tr.s("Open!") if ready else "%d/%d" % [Game.total_stars() % StarChests.EVERY, StarChests.EVERY]
 		var offline := not Game.online and (kind == "coins" or ready)
 		if offline: # as in Tidy Tubes: the reward waits for a connection
-			label = "Connect"
+			label = Tr.s("Connect")
 		var lw := Look.bold().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 22.0
 		var tag := Rect2(c.x - lw / 2.0, c.y + 34.0 - bob, lw, 28)
 		var tb := StyleBoxFlat.new()
@@ -504,8 +580,8 @@ func _draw_offers(o: Control) -> void:
 			tb.bg_color = Color("#8A8F98")
 		tb.set_corner_radius_all(14)
 		if not Look.ART_3D:
-			tb.border_color = Look.INK_LINE
-			tb.set_border_width_all(3)
+			tb.border_color = Look.edge_line()
+			tb.set_border_width_all(2 if Look.GLASS else 3)
 		o.draw_style_box(tb, tag)
 		o.draw_string(Look.bold(), tag.position + Vector2(0, 21), label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)
 		o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -537,7 +613,7 @@ func _draw_hud() -> void:
 	o.draw_string(Look.bold(), Vector2(246, 66), str(int(round(shown_coins))), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
 	if Game.pending_coins > 0 or not Game.online:
 		# offline: the waiting coins, and why (just under the sky band)
-		var note := "Offline  -  %d coins waiting" % Game.pending_coins if Game.pending_coins > 0 else "Offline: rewards wait for a connection"
+		var note := Tr.f("Offline  -  %d coins waiting", Game.pending_coins) if Game.pending_coins > 0 else Tr.s("Offline: rewards wait for a connection")
 		var w := Look.font().get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 32.0
 		var y := map.world.sky_h + 84.0 # centred, under the "level N" pill; offers on both sides
 		Look.pill(o, Rect2((size.x - w) / 2.0, y, w, 38))
@@ -552,7 +628,12 @@ func _draw_hud() -> void:
 	box.shadow_color = Color(0, 0, 0, 0.28)
 	box.shadow_size = 18
 	box.shadow_offset = Vector2(0, 6)
-	if not Look.ART_3D: # drawn look: an ink line round the bar instead of a soft glow
+	if Look.GLASS: # a dark frosted bar: see-through, a faint light rim all round
+		box.bg_color = Color(Look.PLUM_DEEP, 0.12)
+		box.border_color = Color(1, 1, 1, 0.3)
+		box.set_border_width_all(2)
+		box.shadow_size = 0 # it would show through the see-through face
+	elif not Look.ART_3D: # drawn look: an ink line round the bar instead of a soft glow
 		box.border_color = Look.INK_LINE
 		box.set_border_width_all(4)
 		box.border_width_top = 4
@@ -563,7 +644,7 @@ func _draw_hud() -> void:
 		var glow := 0.5 + 0.5 * sin(t * 2.4)
 		o.draw_circle(daily_c, 58.0 + glow * 6.0, Color(Look.HONEY, 0.25 * glow))
 	if not Look.ART_3D:
-		o.draw_circle(daily_c + Vector2(0, 2), 56.0, Look.INK_LINE)
+		o.draw_circle(daily_c + Vector2(0, 2), 55.0 if Look.GLASS else 56.0, Look.edge_line())
 	o.draw_circle(daily_c + Vector2(0, 5), 52.0, Look.HONEY_DEEP)
 	if not Look.ART_3D:
 		o.draw_circle(daily_c, 52.0, Look.ink_of(Look.HONEY_DEEP))
@@ -572,8 +653,15 @@ func _draw_hud() -> void:
 		o.draw_circle(daily_c + Vector2(-16, -20), 14.0, Color(1, 1, 1, 0.35))
 	else:
 		Look.gloss(o, daily_c, 49.0, 0.6)
-	var label := "Done" if Game.daily_done() else "Daily"
+	# today's puzzle solved: the button counts down to the next one (a new puzzle every UTC day)
+	var label := _next_daily_in() if Game.daily_done() else Tr.s("Daily")
 	o.draw_string(Look.bold(), Vector2(daily_c.x - 60.0, bar.position.y + 86.0), label, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 19, Color(1, 1, 1, 0.92))
+	if Game.daily_done(): # a green check badge at the button's edge (the star stays in the middle)
+		var m := daily_c + Vector2(38, 30)
+		o.draw_circle(m, 17.0, Look.edge_line())
+		o.draw_circle(m, 14.0, Color("#4FB56A"))
+		var pts := PackedVector2Array([m + Vector2(-7, 0), m + Vector2(-2, 5), m + Vector2(7, -5)])
+		o.draw_polyline(pts, Color.WHITE, 4.0, true)
 	var streak := Game.current_streak()
 	if streak > 1: # the streak on a small flame-coloured tag
 		var tag := Rect2(daily_c + Vector2(-30, -74), Vector2(60, 28))
@@ -581,7 +669,7 @@ func _draw_hud() -> void:
 		tb.bg_color = Color("#FF7A45")
 		tb.set_corner_radius_all(14)
 		if not Look.ART_3D:
-			tb.border_color = Look.INK_LINE
-			tb.set_border_width_all(3)
+			tb.border_color = Look.edge_line()
+			tb.set_border_width_all(2 if Look.GLASS else 3)
 		o.draw_style_box(tb, tag)
 		o.draw_string(Look.bold(), tag.position + Vector2(0, 21), "%d" % streak, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)

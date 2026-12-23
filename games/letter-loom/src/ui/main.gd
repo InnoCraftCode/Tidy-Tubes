@@ -19,10 +19,10 @@ var _tick := 0
 
 func _ready() -> void:
 	theme = Look.make_theme()
-	# The game is English only for now. On a phone set to Arabic (or another right-to-left
-	# language) Godot would mirror every container: the tool bar ended up off screen on the
-	# emulator (2026-11-24). Fixed left-to-right until the game is translated.
-	TranslationServer.set_locale("en")
+	# The language chosen in Settings, else the phone's (Tr). The layout stays left to right in
+	# every language: on an Arabic phone Godot mirrored every container and the tool bar ended up
+	# off screen (2026-11-24); Arabic text is still shaped and read right to left.
+	Game.set_language(Game.language) # also the puzzle words (a first launch has no save yet)
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	backdrop = Control.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,7 +69,7 @@ func _on_pending_collected(amount: int) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 80
 	var label := Label.new()
-	label.text = "+%d coins collected" % amount
+	label.text = Tr.f("+%d coins collected", amount)
 	label.add_theme_font_override("font", Look.bold())
 	label.add_theme_font_size_override("font_size", 40)
 	label.add_theme_color_override("font_color", Color.WHITE)
@@ -365,6 +365,19 @@ func show_settings() -> void:
 	var s := SettingsScreen.new()
 	s.main = self
 	_swap(s)
+
+
+## A new language was picked in Settings: the parked home screen keeps the captions it was built
+## with, so it is dropped (a fresh one is built on the way back), and Settings is rebuilt.
+## From the first-launch card (back_to_settings false): a fresh home screen instead.
+func language_changed(back_to_settings := true) -> void:
+	if is_instance_valid(parked):
+		parked.queue_free()
+	parked = null
+	if back_to_settings:
+		show_settings()
+	else:
+		show_home()
 
 
 func show_style() -> void:

@@ -46,8 +46,8 @@ func _refresh_on_change(_on: bool) -> void:
 
 func _refresh() -> void:
 	claim.visible = Game.tapestry_to_claim()
-	claim.text = "Collect: +%d coins, +%d hints" % [Tapestry.REWARD_COINS, Tapestry.REWARD_HINTS] if Game.online \
-		else "Connect to collect your reward"
+	claim.text = Tr.f("Collect: +%d coins, +%d hints", [Tapestry.REWARD_COINS, Tapestry.REWARD_HINTS]) if Game.online \
+		else Tr.s("Connect to collect your reward")
 	claim.disabled = not Game.online
 	Look.gild(claim)
 
@@ -117,8 +117,8 @@ func _draw() -> void:
 	var k: int = shown[0]
 	var filled: int = int(anim) if anim >= 0.0 else shown[1]
 	var total := Tapestry.stitches_of(k)
-	draw_string(Look.bold(), Vector2(0, 92), "Tapestry", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
-	draw_string(Look.font(), Vector2(0, 140), "No. %d  -  %s" % [k + 1, Tapestry.name_of(k) if filled >= total else "?"],
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Tapestry"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	draw_string(Look.font(), Vector2(0, 140), Tr.f("No. %d  -  %s", [k + 1, Tapestry.name_of(k) if filled >= total else "?"]),
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Look.INK_SOFT)
 	var side := minf(size.x - 120.0, size.y - 560.0)
 	var rect := Rect2((size.x - side) / 2.0, 190.0, side, side)
@@ -136,11 +136,11 @@ func _draw() -> void:
 	# progress
 	var bar_rect := Rect2(60, rect.end.y + 70, size.x - 120, 22)
 	Look.bar(self, bar_rect, maxf(float(filled) / total, 22.0 / bar_rect.size.x), Look.HONEY_DEEP)
-	var line := "%d / %d stitches" % [filled, total]
+	var line := Tr.f("%d / %d stitches", [filled, total])
 	if filled >= total:
-		line = "Finished! Collect your reward."
+		line = Tr.s("Finished! Collect your reward.")
 	draw_string(Look.font(), Vector2(0, bar_rect.end.y + 40), line, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK)
-	draw_string(Look.font(), Vector2(0, bar_rect.end.y + 76), "Every star you earn adds one stitch.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, Look.INK_SOFT)
+	draw_string(Look.font(), Vector2(0, bar_rect.end.y + 76), Tr.s("Every star you earn adds one stitch."), HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, Look.INK_SOFT)
 	# gallery of collected tapestries
 	var claimed := Game.tapestries_claimed
 	if claimed > 0 and not claim.visible:

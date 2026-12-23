@@ -53,6 +53,7 @@ var reminders_on := true
 var analytics_on := true         ## usage statistics + crash reports (autoload Telemetry), as Knotlight
 var difficulty := PuzzleGen.NORMAL  ## index in PuzzleGen.DIFFICULTIES, chosen in Settings (2026-12-21)
 var rows_told := false           ## the "rows slide too" card was shown (saved, rules v3 of 2026-12-21)
+var language := ""               ## Tr code chosen in Settings, "" = the phone language (saved, 2026-12-23)
 var save_enabled := true         ## tests turn it off
 var launches := 0                ## app starts (saved): no app open ad on the very first one
 var last_app_open := 0           ## Unix time of the last app open ad (saved)
@@ -80,7 +81,7 @@ var _definitions := {}
 
 
 func _ready() -> void:
-	words = WordList.load_default()
+	words = WordList.load_default() # the save may choose another language: see load_save
 	# Debug builds: a labelled fake ad. Release builds: no ads until the AdMob plugin is wired.
 	var admob := AdMobProvider.create()
 	if admob != null:
@@ -408,7 +409,8 @@ func meet_words(board: LoomState) -> void:
 
 func collections_ready() -> int:
 	var n := 0
-	for f in Collections.count():
+	for f in (Collections.count() if words_language == "en" else 0): # English families only
+
 		if Collections.ready(f, met_words, collections_claimed):
 			n += 1
 	return n
@@ -438,9 +440,30 @@ func record_rush(boards: int, score: int) -> int:
 	return amount
 
 
+## The game and puzzle language (2026-12-23): the texts (Tr), then the words, their definitions and
+## the decks of the level generator. "" follows the phone.
+func set_language(code: String) -> void:
+	language = code
+	Tr.use(code)
+	var puzzles := WordList.language_of(Tr.current())
+	if puzzles != words_language:
+		words_language = puzzles
+		words = WordList.load_for(puzzles)
+		_definitions.clear()
+		PuzzleGen.reset(puzzles == "en", 5 if words.of_length(5).size() >= 600 else 4)
+
+
+var words_language := "en"       ## language of the puzzle words (English when the game language has none)
+
+
+## A word as the player reads it (see WordList.shown).
+func word_text(word: String) -> String:
+	return words.shown(word)
+
+
 func definition(word: String) -> String:
 	if _definitions.is_empty():
-		var f := FileAccess.open("res://data/words/definitions.txt", FileAccess.READ)
+		var f := FileAccess.open(WordList.folder_of(words_language) + "definitions.txt", FileAccess.READ)
 		if f != null:
 			for line in f.get_as_text().split("\n", false):
 				var bar := line.find("|")
@@ -638,7 +661,7 @@ func save() -> void:
 		"tapestries_claimed": tapestries_claimed, "stitches_seen": stitches_seen, "owned_styles": owned_styles,
 		"purl_style": purl_style, "tile_style": tile_style, "bg_style": bg_style, "fx_style": fx_style, "map_style": map_style,
 		"sound_on": sound_on, "music_on": music_on, "haptics_on": haptics_on, "reduce_motion": reduce_motion,
-		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on, "analytics_on": analytics_on, "difficulty": difficulty, "rows_told": rows_told}
+		"pending_coins": pending_coins, "offline_levels": offline_levels, "launches": launches, "last_app_open": last_app_open, "large_letters": large_letters, "high_contrast": high_contrast, "reminders_on": reminders_on, "analytics_on": analytics_on, "difficulty": difficulty, "rows_told": rows_told, "language": language}
 	var f := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return
@@ -708,6 +731,8 @@ func load_save() -> void:
 	analytics_on = bool(d.get("analytics_on", true))
 	difficulty = clampi(int(d.get("difficulty", PuzzleGen.NORMAL)), 0, PuzzleGen.DIFFICULTIES.size() - 1)
 	rows_told = bool(d.get("rows_told", false))
+	language = String(d.get("language", ""))
+	set_language(language)
 
 
 ## A saved style id, or the free default when it is unknown or no longer owned.

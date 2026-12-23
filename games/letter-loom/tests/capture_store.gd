@@ -2,8 +2,9 @@ extends SceneTree
 ## Google Play kit for Purlword (needs a window, NOT --headless): 8 captioned phone screenshots
 ## (1080 x 1920, no alpha) from the real screens. The feature graphic and the 512 icon are made
 ## by tests/make_icon.gd.
-##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_store.gd -- <kit folder>
-## Writes <kit>/screenshots/phone/01-...png .. 08-...png.
+##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_store.gd -- <kit folder> [language]
+## Writes <kit>/screenshots/phone/01-...png .. 08-...png. language: a Tr code ("fr"), default "en"
+## (the in-game texts only: the captions below stay in English).
 ## Captions live in CAPTIONS (keep them in sync with listing.json "captions").
 
 const CAPTIONS := [
@@ -19,6 +20,7 @@ const CAPTIONS := [
 
 var main: Control
 var out := "user://store"
+var lang := "en"                 ## game language of the shots (a Tr code after the other arguments)
 var L                            ## the Look script, loaded once the autoloads exist
 var shots := {}                  ## name -> Image (1080 x 1920 game frame)
 
@@ -27,6 +29,9 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
+	for a: String in args.slice(1):
+		if a in Tr.codes():
+			lang = a
 	DirAccess.make_dir_recursive_absolute(out.path_join("screenshots/phone"))
 	DirAccess.make_dir_recursive_absolute(out.path_join("graphics"))
 	_run.call_deferred()
@@ -48,6 +53,8 @@ func _run() -> void:
 	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.language = lang # "en" unless a language code is given after the other arguments
+	game.set_language(lang)
 	game.rows_told = true # the "rows slide too" card would cover the board
 	game.sound_on = false
 	game.music_on = false

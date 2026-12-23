@@ -11,16 +11,16 @@ const CADENCE_H := 3
 const QUIET_START_MIN := 30            ## 00:30
 const QUIET_END_MIN := 6 * 60 + 30     ## 06:30
 const MAX := 12                        ## reminders planned each time the app is left
-const TITLES := ["A new puzzle is on the loom", "Today's Purlword is ready", "Five words are waiting",
-	"Your daily puzzle is here", "Purl has a new board for you", "Your tapestry wants a stitch",
-	"A few words before the next break?", "The columns are waiting for you"]
-const BODIES := ["Slide columns and rows until every row is a word.", "Can you solve it at par today?",
-	"A few minutes, five words, one good feeling.", "Keep your streak going with today's board.",
-	"New letters, new words. Come and weave them.", "Everyone gets the same puzzle today. How few moves will you need?",
-	"One more level, one more stitch on your tapestry.", "Purl kept your place on the loom."]
+static var TITLES := [Tr.k("A new puzzle is on the loom"), Tr.k("Today's Purlword is ready"), Tr.k("Five words are waiting"),
+	Tr.k("Your daily puzzle is here"), Tr.k("Purl has a new board for you"), Tr.k("Your tapestry wants a stitch"),
+	Tr.k("A few words before the next break?"), Tr.k("The columns are waiting for you")]
+static var BODIES := [Tr.k("Slide columns and rows until every row is a word."), Tr.k("Can you solve it at par today?"),
+	Tr.k("A few minutes, five words, one good feeling."), Tr.k("Keep your streak going with today's board."),
+	Tr.k("New letters, new words. Come and weave them."), Tr.k("Everyone gets the same puzzle today. How few moves will you need?"),
+	Tr.k("One more level, one more stitch on your tapestry."), Tr.k("Purl kept your place on the loom.")]
 ## The first reminder, a minute after leaving, speaks to what was just left.
-const FIRST_TITLE := "Your puzzle is right where you left it"
-const FIRST_BODY := "One more slide and the row might read a word."
+static var FIRST_TITLE := Tr.k("Your puzzle is right where you left it")
+static var FIRST_BODY := Tr.k("One more slide and the row might read a word.")
 
 
 ## Unix times (seconds) of the reminders. now: Unix time; offset: local time minus UTC in seconds.

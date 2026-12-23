@@ -7,9 +7,11 @@ const FROZEN := "7fdadd4ff56c7f53c68cf52d4b95025bdf9fa2c44071560e23d71f28e64a4f8
 var passed := 0
 var failed := 0
 var words: WordList
+const KeyScan := preload("res://tools/i18n/key_scan.gd")
 
 
 func _init() -> void:
+	Tr.use("en") # the texts compared below are the English ones, whatever the PC's language
 	words = WordList.load_default()
 	_word_tests()
 	_rng_tests()
@@ -36,6 +38,8 @@ func _init() -> void:
 	_collection_tests()
 	_difficulty_tests()
 	_frozen_level_tests()
+	_i18n_tests()
+	_language_word_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -758,3 +762,78 @@ func _frozen_level_tests() -> void:
 		var s := PuzzleGen.daily(d, words)
 		text += "%s|%s;" % [",".join(Array(s.solved)), s.key()]
 	check(text.sha256_text() == FROZEN, "levels: the first 120 levels and 30 dailies are unchanged (%s)" % text.sha256_text())
+
+
+## Every text the player sees is translated in every language (Tr): each key found in the sources
+## (Tr.s / Tr.f / Tr.k, the scan of tools/extract_strings.gd) is in i18n/<code>.json, not empty,
+## with the same placeholders; a key the sources no longer use is reported as stale.
+func _i18n_tests() -> void:
+	var keys := KeyScan.scan()
+	check(keys.size() > 100, "i18n: the scan finds the game's texts (%d keys)" % keys.size())
+	check(not keys.has(""), "i18n: no empty key")
+	for code: String in Tr.codes():
+		if code == "en":
+			continue
+		var path := "res://i18n/%s.json" % code
+		var data = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		if typeof(data) != TYPE_DICTIONARY:
+			check(false, "i18n: %s is missing or not a JSON object" % path)
+			continue
+		var missing := 0
+		var empty := 0
+		var mismatched: Array[String] = []
+		var stale: Array[String] = []
+		for key: String in keys:
+			if not data.has(key):
+				missing += 1
+			elif String(data[key]).strip_edges() == "":
+				empty += 1
+			elif KeyScan.placeholders(String(data[key])) != KeyScan.placeholders(key):
+				mismatched.append(key)
+		for key: String in data:
+			if not keys.has(key):
+				stale.append(key)
+		print("i18n %s: %d keys, %d missing, %d empty, %d placeholder mismatches, %d stale" % [code, keys.size(), missing, empty, mismatched.size(), stale.size()])
+		for key: String in mismatched:
+			print("  %s placeholders differ: %s" % [code, key.c_escape()])
+		for key: String in stale:
+			print("  %s stale (no longer used): %s" % [code, key.c_escape()])
+		var problems := missing + empty + mismatched.size() + stale.size()
+		if problems == 0:
+			passed += 1
+		else:
+			failed += problems
+
+
+## Every language with its own words (data/words/<code>) builds real levels: right size, unsolved at
+## the start, every designed row a word of the list, solved by playing the hints (2026-12-23).
+func _language_word_tests() -> void:
+	PuzzleGen.reset(false)
+	for code in Tr.codes():
+		if code == "en" or WordList.language_of(code) == "en":
+			continue
+		var w := WordList.load_for(code)
+		# as Game.set_language: boards stay 4 columns wide when a language has few words of 5 tiles (hi, zh).
+		# Decks are cached by word count: two languages may have the same count, so reset each time.
+		var cols := 5 if w.of_length(5).size() >= 600 else 4
+		PuzzleGen.reset(false, cols)
+		var enough := w.of_length(5).size() >= 900 and w.of_length(4).size() >= 400 if cols == 5 else w.of_length(4).size() >= 900 and w.of_length(3).size() >= 250
+		check(enough, "%s: enough design words (%d of 5, %d of 4, %d of 3)" % [code, w.of_length(5).size(), w.of_length(4).size(), w.of_length(3).size()])
+		var started := Time.get_ticks_msec()
+		var bad := 0
+		for n in [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]:
+			var p := PuzzleGen.level(n, w)
+			var ok := not p.is_won(w) and p.cols <= cols
+			var s := p
+			var used := 0
+			while not s.is_won(w) and used < 12:
+				var h := LoomSolver.hint(s, w)
+				if h.is_empty():
+					break
+				s = s.moved(h)
+				used += 1
+			ok = ok and s.is_won(w)
+			bad += 0 if ok else 1
+		check(bad == 0, "%s: 13 sample levels unsolved at start and won by the hints (%d bad)" % [code, bad])
+		print("  words %s: %d/%d/%d design words, 13 levels in %d ms" % [code, w.of_length(3).size(), w.of_length(4).size(), w.of_length(5).size(), Time.get_ticks_msec() - started])
+	PuzzleGen.reset(true)

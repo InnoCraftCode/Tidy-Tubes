@@ -23,6 +23,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.language = "en" # the shots and checks read the same on any PC
+	game.set_language("en") # words and texts in English
 	game.sound_on = false
 	game.music_on = false
 	for unlocked in ([int(args[1])] if args.size() > 1 else [1, 23]):

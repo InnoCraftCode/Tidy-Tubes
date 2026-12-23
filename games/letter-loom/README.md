@@ -148,6 +148,8 @@ key, store kit, Play Games leaderboards, Firebase.
   one an hour (was level 10, 1 h, 4 h). `EVERY_WINS` stays 2 (AdMob guidance). GDD section 8 still
   shows older numbers.
 
+## 2026-12-23: AAB 1.0.11 = versionCode 25 (10 languages, menus and puzzles: i18n/<code>.json + Tr, data/words/<code> built by tools/words, CC BY-SA; first-launch language card; Look.GLASS: frosted glass everywhere (frost.gdshader blur, glass keys and tiles, glass board, Nunito 900); Daily countdown). Next 26.
+
 ## 2026-12-23: AAB 1.0.10 = versionCode 24 (modernised: Look.card and Look.bar give every page the drawn ink-line look, map side offers in two docks, springy line settle and word flash, new win card with a honey header, reward chips and one main button). Next 25.
 
 ## 2026-12-22: AAB 1.0.9 = versionCode 23 (hand-drawn 2D look: Look.ART_3D false, 52 pictures rendered by tools/blender/render_drawn.py into assets/icons2d with cartoon shading and an ink line, drawn menus, new icon, feature graphic and store screenshots). Next 24.

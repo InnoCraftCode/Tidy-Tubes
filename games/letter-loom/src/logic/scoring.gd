@@ -28,7 +28,8 @@ static func bonus_rows(state: LoomState, words: WordList) -> Array[String]:
 ## which rows were words after it (a hint is marked), never the letters.
 ## history: Array of {"lit": Array[bool], "hint": bool}.
 static func share_text(day: int, moves: int, par: int, star_count: int, history: Array = []) -> String:
-	var out := "Purlword #%d  %s\n%d moves (par %d)" % [day, "⭐".repeat(star_count), moves, par]
+	var args := [day, "⭐".repeat(star_count), moves, par]
+	var out := Tr.f("Purlword #%d  %s\n%d move (par %d)", args) if moves == 1 else Tr.f("Purlword #%d  %s\n%d moves (par %d)", args)
 	var shown := history.slice(maxi(0, history.size() - SHARE_LINES))
 	if history.size() > SHARE_LINES:
 		out += "\n…"

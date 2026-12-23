@@ -1,15 +1,20 @@
 extends SceneTree
 ## Renders the screens to PNG for visual review (needs a window, NOT --headless).
-##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_screens.gd -- <out_dir> [WxH]
+##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_screens.gd -- <out_dir> [WxH] [language]
+## language: a Tr code ("fr"), default "en"; e.g. -- <out> 540x1200 fr
 
 var main: Control
 var out := "user://captures"
+var lang := "en"                 ## game language of the shots (a Tr code after the other arguments)
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
+	for a: String in args.slice(1):
+		if a in Tr.codes():
+			lang = a
 	DirAccess.make_dir_recursive_absolute(out)
 	_run.call_deferred()
 
@@ -28,11 +33,13 @@ func _shot(name: String) -> void:
 func _run() -> void:
 	root.size = Vector2i(1080, 1920) # store size; game units stay 720 wide
 	var args := OS.get_cmdline_user_args()
-	if args.size() > 1: # second argument: window size, e.g. 720x1100 (short) or 720x1600 (tall)
+	if args.size() > 1 and "x" in args[1]: # second argument: window size, e.g. 720x1100 (short) or 720x1600 (tall)
 		var wh := args[1].split("x")
 		root.size = Vector2i(int(wh[0]), int(wh[1]))
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.language = lang # "en" unless a language code is given after the other arguments
+	game.set_language(lang)
 	game.rows_told = true # the one-time "Rows slide too" card would cover the board shots
 	game.sound_on = false
 	game.unlocked = 47
@@ -130,4 +137,12 @@ func _run() -> void:
 	main.show_settings()
 	await _frames(26)
 	await _shot("08-settings")
+	# today's puzzle solved: the Daily button counts down; then the first-launch language card
+	game.daily_day = game.today()
+	game.language = ""
+	main.show_home()
+	await _frames(40)
+	main.current._ask_language()
+	await _frames(26)
+	await _shot("18-home-language-card")
 	quit()

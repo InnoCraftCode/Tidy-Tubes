@@ -9,8 +9,8 @@ const ROW_H := 88.0
 ## Google Play wants the policy reachable from inside the game too, not only on the store page.
 const PRIVACY_URL := "https://innocraftcode.github.io/purlword/privacy-policy/"
 ## Line under "Difficulty", one per PuzzleGen.DIFFICULTIES entry.
-const DIFFICULTY_SUB := ["Very easy: short, relaxing puzzles", "Easy: fewer moves per level",
-	"Normal: the levels as designed", "Hard: more moves per level", "Expert: the most moves every time"]
+static var DIFFICULTY_SUB := [Tr.k("Very easy: short, relaxing puzzles"), Tr.k("Easy: fewer moves per level"),
+	Tr.k("Normal: the levels as designed"), Tr.k("Hard: more moves per level"), Tr.k("Expert: the most moves every time")]
 
 var main: Node
 var back: IconButton
@@ -31,27 +31,28 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 0)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	_section("Game")
-	_group([["Difficulty", DIFFICULTY_SUB[Game.difficulty], _pick_difficulty]])
-	difficulty_row = rows.back()
-	_section("Sound")
-	_group([["Sound effects", "Taps, slides and words", "sound_on"],
-		["Music", "Calm loops in menus and levels", "music_on"],
-		["Vibration", "A light buzz on taps and wins", "haptics_on"]])
-	_section("Reminders")
-	_group([["Daily reminder", "A gentle nudge for the daily puzzle", "reminders_on"]])
-	_section("Accessibility")
-	_group([["Large letters", "Bigger tiles and text in the puzzle", "large_letters"],
-		["High contrast", "Stronger colours and outlines", "high_contrast"],
-		["Calm animations", "Less motion on every screen", "reduce_motion"]])
+	_section(Tr.s("Game"))
+	_group([[Tr.s("Difficulty"), Tr.s(DIFFICULTY_SUB[Game.difficulty]), _pick_difficulty],
+		[Tr.s("Language"), Tr.name_of(Tr.current()), _pick_language]])
+	difficulty_row = rows[0] # the first row of the Game card
+	_section(Tr.s("Sound"))
+	_group([[Tr.s("Sound effects"), Tr.s("Taps, slides and words"), "sound_on"],
+		[Tr.s("Music"), Tr.s("Calm loops in menus and levels"), "music_on"],
+		[Tr.s("Vibration"), Tr.s("A light buzz on taps and wins"), "haptics_on"]])
+	_section(Tr.s("Reminders"))
+	_group([[Tr.s("Daily reminder"), Tr.s("A gentle nudge for the daily puzzle"), "reminders_on"]])
+	_section(Tr.s("Accessibility"))
+	_group([[Tr.s("Large letters"), Tr.s("Bigger tiles and text in the puzzle"), "large_letters"],
+		[Tr.s("High contrast"), Tr.s("Stronger colours and outlines"), "high_contrast"],
+		[Tr.s("Calm animations"), Tr.s("Less motion on every screen"), "reduce_motion"]])
 	if Telemetry.ready(): # only builds that carry Firebase collect anything
-		_section("Privacy")
-		_group([["Usage statistics", "Anonymous play stats and crash reports", "analytics_on"]])
-	_section("About")
-	var about := [["Credits", "Words, definitions, fonts", _credits],
-		["Privacy policy", "Opens in your browser", _privacy_policy]]
+		_section(Tr.s("Privacy"))
+		_group([[Tr.s("Usage statistics"), Tr.s("Anonymous play stats and crash reports"), "analytics_on"]])
+	_section(Tr.s("About"))
+	var about := [[Tr.s("Credits"), Tr.s("Words, definitions, fonts"), _credits],
+		[Tr.s("Privacy policy"), Tr.s("Opens in your browser"), _privacy_policy]]
 	if Game.ads.privacy_required():
-		about.append(["Privacy options", "Choose how ads use your data", func(): Game.ads.show_privacy()])
+		about.append([Tr.s("Privacy options"), Tr.s("Choose how ads use your data"), func(): Game.ads.show_privacy()])
 	_group(about)
 	var version := Label.new()
 	version.text = "Purlword %s" % ProjectSettings.get_setting("application/config/version")
@@ -117,15 +118,37 @@ func _pick_difficulty() -> void:
 	for i in PuzzleGen.DIFFICULTIES.size():
 		var pick := i
 		var current := i == Game.difficulty
-		options.append([PuzzleGen.DIFFICULTIES[i], func(): _set_difficulty(pick), not current, "gold" if current else ""])
-	dialog = Dialog.open(self, "Difficulty", "How many moves each level needs. The daily puzzle stays the same for everyone.", options)
+		options.append([Tr.s(PuzzleGen.DIFFICULTIES[i]), func(): _set_difficulty(pick), not current, "gold" if current else ""])
+	dialog = Dialog.open(self, Tr.s("Difficulty"), Tr.s("How many moves each level needs. The daily puzzle stays the same for everyone."), options)
 
 
 func _set_difficulty(value: int) -> void:
 	Game.difficulty = value
 	Game.save()
-	difficulty_row.sub = DIFFICULTY_SUB[value]
+	difficulty_row.sub = Tr.s(DIFFICULTY_SUB[value])
 	difficulty_row.queue_redraw()
+
+
+## The ten languages, each written in its own language, the current one in gold. Ten stacked
+## buttons are too tall for a phone, so the card lays them out on two columns.
+func _pick_language() -> void:
+	Sfx.play("tap")
+	var current := Tr.current()
+	var options := []
+	for pair: Array in Tr.LANGS:
+		var code: String = pair[0]
+		var here := code == current
+		options.append([String(pair[1]), func(): _set_language(code), not here, "gold" if here else ""])
+	dialog = Dialog.open(self, Tr.s("Language"), "", options, 2)
+
+
+## Saves the choice and rebuilds the page, so every text shows in the new language at once.
+func _set_language(code: String) -> void:
+	if code == Tr.current():
+		return
+	Game.set_language(code) # texts, puzzle words and definitions
+	Game.save()
+	main.language_changed()
 
 
 func _toggle(setting: String) -> void:
@@ -146,22 +169,25 @@ func _toggle(setting: String) -> void:
 func _credits() -> void:
 	Sfx.play("tap")
 	var lines := [
-		"Words: ENABLE word list (public domain).",
+		Tr.s("Words: ENABLE word list (public domain)."),
+		# the WordNet notice stays in English: it is the licence text itself
 		"Definitions: WordNet 3.0, Copyright 2006 by Princeton University. All rights reserved. Provided 'as is', without warranties; full licence in the game files (data/words/WORDNET-LICENSE.txt).",
-		"Fonts: Baloo 2 and Nunito, SIL Open Font License.",
-		"Music, sounds and art: made for Purlword."]
-	dialog = Dialog.open(self, "Credits", "\n".join(lines), [["Close", Callable(), false]])
+		# the other languages' word lists: attribution required by their licence (CC BY-SA 4.0), kept in English
+		"Words and definitions in French, Spanish, German, Portuguese and Italian: Wiktionary contributors (wiktionary.org), extracted with wiktextract (kaikki.org), and FrequencyWords by Hermit Dave from OpenSubtitles (opensubtitles.org), CC BY-SA 4.0. The game's lists made from them are shared under CC BY-SA 4.0 (data/words/<language>/NOTICE.txt).",
+		Tr.s("Fonts: Baloo 2, Baloo Bhaijaan 2 and Nunito, SIL Open Font License."),
+		Tr.s("Music, sounds and art: made for Purlword.")]
+	dialog = Dialog.open(self, Tr.s("Credits"), "\n".join(lines), [[Tr.s("Close"), Callable(), false]])
 
 
 ## The address is shown when no browser can open it.
 func _privacy_policy() -> void:
 	Sfx.play("tap")
 	if OS.shell_open(PRIVACY_URL) != OK:
-		dialog = Dialog.open(self, "Privacy policy", PRIVACY_URL, [["Close", Callable(), false]])
+		dialog = Dialog.open(self, Tr.s("Privacy policy"), PRIVACY_URL, [[Tr.s("Close"), Callable(), false]])
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), "Settings", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Settings"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
 
 
 ## One row of a settings card: title and subtitle on the left, a sliding switch (a setting) or a
@@ -189,7 +215,18 @@ class SettingRow extends Button:
 	func _draw() -> void:
 		var card := StyleBoxFlat.new()
 		card.bg_color = Color(1, 1, 1, 0.9) if not is_pressed() else Color("#FFF3DC")
-		if not Look.ART_3D:
+		if Look.GLASS: # one frosted pane per group, a light rim, a soft shadow under the group
+			card.bg_color = Color(1, 1, 1, 0.8) if not is_pressed() else Color(1, 0.95, 0.86, 0.9)
+			card.border_color = Color(1, 1, 1, 0.9)
+			card.border_width_left = 2
+			card.border_width_right = 2
+			card.border_width_top = 2 if first else 0
+			card.border_width_bottom = 2 if last else 0
+			if last:
+				card.shadow_color = Look.GLASS_SHADOW
+				card.shadow_size = 18
+				card.shadow_offset = Vector2(0, 6)
+		elif not Look.ART_3D:
 			card.bg_color = Color("#FFFCF6") if not is_pressed() else Color("#FFF0D2")
 			card.border_color = Look.CARD_INK
 			card.border_width_left = 3
@@ -200,8 +237,8 @@ class SettingRow extends Button:
 				card.shadow_color = Color(Look.CARD_INK, 0.85)
 				card.shadow_size = 1
 				card.shadow_offset = Vector2(0, 5)
-		var r := 22 if first else 0
-		var r2 := 22 if last else 0
+		var r := (28 if Look.GLASS else 22) if first else 0
+		var r2 := (28 if Look.GLASS else 22) if last else 0
 		card.corner_radius_top_left = r
 		card.corner_radius_top_right = r
 		card.corner_radius_bottom_left = r2
@@ -218,14 +255,14 @@ class SettingRow extends Button:
 		var track := StyleBoxFlat.new()
 		track.bg_color = Look.PAPER_DEEP.lerp(Look.TEAL, knob)
 		track.set_corner_radius_all(20)
-		if not Look.ART_3D:
+		if not Look.ART_3D and not Look.GLASS:
 			track.border_color = Look.CARD_INK
 			track.set_border_width_all(3)
 		var tr := Rect2(c - Vector2(34, 20), Vector2(68, 40))
 		draw_style_box(track, tr)
 		var kx := lerpf(tr.position.x + 20.0, tr.end.x - 20.0, knob)
 		draw_circle(Vector2(kx, c.y + 2), 16.0, Color(0, 0, 0, 0.15))
-		if not Look.ART_3D:
+		if not Look.ART_3D and not Look.GLASS:
 			draw_circle(Vector2(kx, c.y), 15.0, Look.CARD_INK)
 			draw_circle(Vector2(kx, c.y), 12.0, Color.WHITE)
 		else:

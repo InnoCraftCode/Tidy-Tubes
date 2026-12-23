@@ -11,14 +11,14 @@ const PER_DAY := 3
 const BONUS_COINS := 100
 const BONUS_HINTS := 1
 ## Ids are saved (claimed missions): never rename one, append new ones only.
-const POOL := [
-	{"id": "win3", "kind": "win", "goal": 3, "coins": 40, "text": "Win 3 levels"},
-	{"id": "win5", "kind": "win", "goal": 5, "coins": 60, "text": "Win 5 levels"},
-	{"id": "stars2", "kind": "three_stars", "goal": 2, "coins": 50, "text": "Get three stars twice"},
-	{"id": "stars4", "kind": "three_stars", "goal": 4, "coins": 80, "text": "Get three stars 4 times"},
-	{"id": "bonus1", "kind": "bonus_word", "goal": 1, "coins": 40, "text": "Find a new bonus word"},
-	{"id": "nohint2", "kind": "no_hint", "goal": 2, "coins": 50, "text": "Win 2 levels without a hint"},
-	{"id": "daily", "kind": "daily", "goal": 1, "coins": 40, "text": "Solve today's daily puzzle"},
+static var POOL := [
+	{"id": "win3", "kind": "win", "goal": 3, "coins": 40, "text": Tr.k("Win 3 levels")},
+	{"id": "win5", "kind": "win", "goal": 5, "coins": 60, "text": Tr.k("Win 5 levels")},
+	{"id": "stars2", "kind": "three_stars", "goal": 2, "coins": 50, "text": Tr.k("Get three stars twice")},
+	{"id": "stars4", "kind": "three_stars", "goal": 4, "coins": 80, "text": Tr.k("Get three stars 4 times")},
+	{"id": "bonus1", "kind": "bonus_word", "goal": 1, "coins": 40, "text": Tr.k("Find a new bonus word")},
+	{"id": "nohint2", "kind": "no_hint", "goal": 2, "coins": 50, "text": Tr.k("Win 2 levels without a hint")},
+	{"id": "daily", "kind": "daily", "goal": 1, "coins": 40, "text": Tr.k("Solve today's daily puzzle")},
 ]
 
 

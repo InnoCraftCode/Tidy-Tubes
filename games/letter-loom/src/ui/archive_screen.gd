@@ -4,7 +4,12 @@ extends Control
 ## open once won or paid for (rewarded video or coins). Draws and routes taps only.
 
 const COLS := 7
-const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+## Month names for the calendar and dates: translated where shown (Tr.s).
+static var MONTHS := [Tr.k("Jan"), Tr.k("Feb"), Tr.k("Mar"), Tr.k("Apr"), Tr.k("May"), Tr.k("Jun"), Tr.k("Jul"),
+	Tr.k("Aug"), Tr.k("Sep"), Tr.k("Oct"), Tr.k("Nov"), Tr.k("Dec")]
+## A date per month, so each language puts the day where it belongs ("20 nov.").
+static var DATES := [Tr.k("Jan %d"), Tr.k("Feb %d"), Tr.k("Mar %d"), Tr.k("Apr %d"), Tr.k("May %d"), Tr.k("Jun %d"),
+	Tr.k("Jul %d"), Tr.k("Aug %d"), Tr.k("Sep %d"), Tr.k("Oct %d"), Tr.k("Nov %d"), Tr.k("Dec %d")]
 
 var main: Node
 var pressed := -1
@@ -15,7 +20,7 @@ var dialog: Dialog
 ## "Nov 20" for a day number (UTC days since 1970).
 static func date_label(day: int) -> String:
 	var d := Time.get_datetime_dict_from_unix_time(day * 86400)
-	return "%s %d" % [MONTHS[int(d["month"]) - 1], int(d["day"])]
+	return Tr.s(DATES[int(d["month"]) - 1]) % int(d["day"])
 
 
 func _ready() -> void:
@@ -84,10 +89,10 @@ func _open(day: int) -> void:
 		return
 	var options := []
 	if Game.ads.rewarded_ready():
-		options.append(["Watch a video", _open_by_video.bind(day), false])
-	options.append(["%d coins" % Economy.ARCHIVE_PRICE, _open_by_coins.bind(day), not options.is_empty()])
-	options.append(["Not now", _offer_closed, true])
-	dialog = Dialog.open(self, date_label(day), "Play the puzzle everyone solved that day. Its first win pays %d coins." % Economy.ARCHIVE_COINS, options)
+		options.append([Tr.s("Watch a video"), _open_by_video.bind(day), false])
+	options.append([Tr.f("%d coins", Economy.ARCHIVE_PRICE), _open_by_coins.bind(day), not options.is_empty()])
+	options.append([Tr.s("Not now"), _offer_closed, true])
+	dialog = Dialog.open(self, date_label(day), Tr.f("Play the puzzle everyone solved that day. Its first win pays %d coins.", Economy.ARCHIVE_COINS), options)
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -124,10 +129,10 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 96), "Past puzzles", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
-	draw_string(Look.font(), Vector2(0, 150), "The daily puzzles of the last four weeks", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
+	draw_string(Look.bold(), Vector2(0, 96), Tr.s("Past puzzles"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	draw_string(Look.font(), Vector2(0, 150), Tr.s("The daily puzzles of the last four weeks"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
 	var streak := Game.current_streak()
-	draw_string(Look.font(), Vector2(0, 196), "Streak: %d day%s" % [streak, "" if streak == 1 else "s"], HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK)
+	draw_string(Look.font(), Vector2(0, 196), Tr.f("Streak: %d day", streak) if streak == 1 else Tr.f("Streak: %d days", streak), HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK)
 	var g := _grid()
 	var cell := _cell()
 	var today := Game.today()
@@ -154,7 +159,15 @@ func _draw() -> void:
 		else:
 			tile.bg_color = Color(Look.PAPER_DEEP, 0.75)
 			tile.border_color = Color(Look.WOOD, 0.3)
-		if not Look.ART_3D and (open or won > 0): # drawn look: an ink line round the days you can play
+		if Look.GLASS: # glass: a light rim, a soft lift for the days you can play
+			tile.bg_color = Color(tile.bg_color, tile.bg_color.a * (0.92 if open or won > 0 else 0.6))
+			tile.border_color = Color(1, 1, 1, 0.85 if open or won > 0 else 0.4)
+			tile.set_border_width_all(2)
+			if open or won > 0:
+				tile.shadow_color = Look.GLASS_SHADOW
+				tile.shadow_size = 8
+				tile.shadow_offset = Vector2(0, 3)
+		elif not Look.ART_3D and (open or won > 0): # drawn look: an ink line round the days you can play
 			tile.border_color = Look.ink_of(tile.bg_color) if day == today or won > 0 else Look.CARD_INK
 			tile.set_border_width_all(3)
 			tile.border_width_bottom = 6
@@ -164,7 +177,7 @@ func _draw() -> void:
 		draw_string(Look.bold(), rect.position + Vector2(0, rect.size.y * 0.52), str(int(d["day"])),
 			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, int(cell * 0.32), ink)
 		if int(d["day"]) == 1 or i == 0:
-			draw_string(Look.font(), rect.position + Vector2(0, 20), MONTHS[int(d["month"]) - 1],
+			draw_string(Look.font(), rect.position + Vector2(0, 20), Tr.s(MONTHS[int(d["month"]) - 1]),
 				HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 15, ink)
 		for s in won:
 			Look.star(self, Vector2(rect.get_center().x + (s - 1) * cell * 0.19, rect.end.y - cell * 0.18), cell * 0.075, Look.INK)

@@ -1,0 +1,13 @@
+Purlword word lists, language "hi" (generated 2026-12-23 by tools/words/build_script.js)
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/ , as the sources they are derived from:
+
+- Words and definitions: the English Wiktionary (https://en.wiktionary.org); definitions are in English, by its contributors, CC BY-SA 4.0, extracted with wiktextract
+  (https://github.com/tatuylonen/wiktextract) as published on kaikki.org. Definitions were shortened and filtered.
+- Word frequencies: FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords),
+  content CC BY-SA 4.0, built from OpenSubtitles (http://www.opensubtitles.org).
+
+tiles.txt: line i is the akshara shown by the private-use character U+E000 + i used in the lists.
+
+The design lists are APPEND ONLY once released: the order of the words is part of every level.

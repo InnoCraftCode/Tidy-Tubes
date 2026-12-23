@@ -19,6 +19,8 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.language = "en" # the shots and checks read the same on any PC
+	game.set_language("en") # words and texts in English
 	game.unlocked = 200
 	game.hints = 2
 	game.coins = 300

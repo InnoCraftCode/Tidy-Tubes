@@ -26,57 +26,71 @@ const DAILY_TWISTS := [[], [], ["nail"], ["tie"], ["veil"], ["mirror"], ["nail",
 const COMMON := {3: 321, 4: 700, 5: 620}
 ## Difficulty the player picks in Settings (saved as an index: never reorder). Each step moves the
 ## wanted share of the hardest par; the daily puzzle and Word Rush stay the same for everyone.
-const DIFFICULTIES := ["Very easy", "Easy", "Normal", "Hard", "Expert"]
+static var DIFFICULTIES := [Tr.k("Very easy"), Tr.k("Easy"), Tr.k("Normal"), Tr.k("Hard"), Tr.k("Expert")]
 const DIFFICULTY_SHIFT := [-0.4, -0.2, 0.0, 0.2, 0.4]
 const NORMAL := 2
 const THEME_REST := 20           ## a themed board avoids the words of the levels this close
 
 ## Themed boards: all designed words on one subject. Every word must be in the accept lists
 ## (tested). Append themes at the end only: Collections saves their index.
-const THEMES := [
-	{"name": "Animals",
+static var THEMES := [
+	{"name": Tr.k("Animals"),
 		"w4": ["BEAR", "DEER", "FROG", "GOAT", "HAWK", "LAMB", "LION", "MOLE", "MOTH", "MULE", "SWAN", "TOAD", "WOLF", "DUCK", "CRAB", "SEAL", "FISH", "BIRD", "HARE", "CROW", "DOVE", "LARK", "NEWT", "PONY"],
 		"w5": ["CAMEL", "EAGLE", "HORSE", "MOUSE", "OTTER", "ROBIN", "SHEEP", "SNAIL", "TIGER", "ZEBRA", "WHALE", "KOALA", "PANDA", "GOOSE", "LLAMA", "MOOSE", "SHARK", "SKUNK", "SLOTH", "SQUID", "TROUT", "BISON", "FINCH", "HERON", "RAVEN"]},
-	{"name": "Kitchen",
+	{"name": Tr.k("Kitchen"),
 		"w4": ["BOWL", "CAKE", "DISH", "FORK", "OVEN", "MEAL", "MILK", "RICE", "SALT", "SOUP", "STEW", "TART", "COOK", "MINT", "HERB", "LIME", "PEAR", "PLUM", "BEAN", "BEEF", "CORN", "LOAF", "TUNA"],
 		"w5": ["APPLE", "BACON", "BREAD", "CANDY", "CREAM", "DOUGH", "FLOUR", "FRUIT", "GRAPE", "HONEY", "JUICE", "LEMON", "MELON", "ONION", "PASTA", "PEACH", "PIZZA", "SALAD", "SAUCE", "SPOON", "SUGAR", "TOAST", "WHEAT", "KNIFE", "LADLE", "PLATE", "MANGO", "OLIVE", "SPICE", "COCOA"]},
-	{"name": "Garden",
+	{"name": Tr.k("Garden"),
 		"w4": ["BUSH", "FERN", "LEAF", "LILY", "MOSS", "POND", "ROSE", "SEED", "SOIL", "STEM", "TREE", "VINE", "WEED", "ROOT", "BULB", "IRIS", "SAGE", "RAKE", "HOSE", "PATH"],
 		"w5": ["BLOOM", "DAISY", "GRASS", "HEDGE", "MAPLE", "PETAL", "TULIP", "SHRUB", "THORN", "PLANT", "SHADE", "LILAC", "PEONY", "POPPY", "ASTER", "BASIL", "CEDAR", "BIRCH", "GROVE", "FIELD"]},
-	{"name": "Travel",
+	{"name": Tr.k("Travel"),
 		"w4": ["BOAT", "SHIP", "ROAD", "TRIP", "TOUR", "CAMP", "DUNE", "CAVE", "CITY", "PORT", "PIER", "TAXI", "BIKE", "TENT", "LAKE", "HIKE", "GATE", "VISA", "SAIL", "RAFT"],
 		"w5": ["BEACH", "CABIN", "COAST", "FERRY", "HOTEL", "LODGE", "PLANE", "TRAIN", "ROUTE", "TRAIL", "OASIS", "OCEAN", "RIVER", "CANOE", "YACHT", "GLOBE", "GUIDE", "CARGO", "KAYAK", "TOWER", "PLAZA", "CLIFF", "CORAL"]},
-	{"name": "Weather",
+	{"name": Tr.k("Weather"),
 		"w4": ["RAIN", "SNOW", "WIND", "MIST", "HAIL", "GUST", "COLD", "WARM", "HEAT", "HAZE", "GALE", "DUSK", "DAWN", "COOL", "DAMP", "CALM"],
 		"w5": ["STORM", "CLOUD", "FROST", "SUNNY", "WINDY", "RAINY", "FOGGY", "MISTY", "HUMID", "CHILL", "FLOOD", "SLEET", "DUSTY", "BALMY", "MUGGY"]},
-	{"name": "Music",
+	{"name": Tr.k("Music"),
 		"w4": ["BAND", "BASS", "DRUM", "HARP", "HORN", "NOTE", "SONG", "TUNE", "BEAT", "SOLO", "LUTE", "DUET", "HYMN", "JAZZ", "LYRE", "GONG"],
 		"w5": ["PIANO", "FLUTE", "BANJO", "CELLO", "CHOIR", "CHORD", "OPERA", "ORGAN", "TEMPO", "TENOR", "VIOLA", "DANCE", "MUSIC", "LYRIC", "RHYME", "WALTZ", "TONES", "SCALE"]},
-	{"name": "Home",
+	{"name": Tr.k("Home"),
 		"w4": ["DOOR", "WALL", "ROOF", "ROOM", "LAMP", "SOFA", "DESK", "SINK", "BATH", "HALL", "YARD", "OVEN", "TILE", "GATE", "BELL", "LOCK", "SHED", "STEP", "NOOK", "BUNK", "VASE", "IRON", "BOWL", "TRAY", "FORK", "HOOK", "PANE", "DUCT", "VENT", "BEAM"],
 		"w5": ["ATTIC", "SHELF", "PORCH", "QUILT", "COUCH", "TABLE", "CHAIR", "FLOOR", "HOUSE", "STAIR", "TOWEL", "BROOM", "BRUSH", "FRAME", "CLOCK", "LINEN", "LODGE", "PATIO", "VILLA", "CABIN", "STOVE", "LIGHT", "PAINT", "BRICK", "PLANK", "LEDGE", "DECOR", "STUDY", "LATCH", "ALARM"]},
-	{"name": "Clothes",
+	{"name": Tr.k("Clothes"),
 		"w4": ["BELT", "BOOT", "COAT", "CAPE", "GOWN", "ROBE", "SHOE", "SOCK", "VEST", "SUIT", "HOOD", "CUFF", "LACE", "SILK", "WOOL", "SASH", "KILT", "TUTU", "CORD", "SEAM", "VEIL", "MITT", "TOGA", "SARI"],
 		"w5": ["CLOAK", "SHIRT", "SKIRT", "SCARF", "DRESS", "GLOVE", "APRON", "DENIM", "TWEED", "SATIN", "LINEN", "CLOTH", "JEWEL", "CROWN", "BERET", "PARKA", "SHAWL", "FROCK", "BOOTS", "TUNIC", "PLEAT", "ANKLE", "HEELS", "VISOR", "PLAID", "WEAVE", "WOOLY", "KHAKI", "LAPEL", "JEANS", "BADGE", "BROOD"]},
-	{"name": "Sea",
+	{"name": Tr.k("Sea"),
 		"w4": ["BOAT", "CRAB", "FISH", "WAVE", "TIDE", "SAIL", "SAND", "PORT", "PIER", "DECK", "REEF", "SURF", "GULL", "CLAM", "KELP", "HULL", "MAST", "DOCK", "COVE", "SEAL", "TUNA", "SWIM", "ORCA", "SALT", "BUOY"],
 		"w5": ["COAST", "OCEAN", "BEACH", "SHARK", "WHALE", "CORAL", "SHELL", "CANOE", "FERRY", "YACHT", "SQUID", "PEARL", "DIVER", "OASIS", "OTTER", "SHORE", "FLOAT", "BARGE", "ALGAE", "CONCH", "DEPTH", "INLET", "ISLET", "KAYAK", "KRILL", "CARGO", "CRANE", "FOAMY", "FJORD", "SHOAL", "PRAWN", "TROUT", "NAVAL", "SUNNY"]},
-	{"name": "Sport",
+	{"name": Tr.k("Sport"),
 		"w4": ["BALL", "GAME", "GOAL", "TEAM", "RACE", "KICK", "JUMP", "RIDE", "SWIM", "GOLF", "POLO", "JUDO", "PASS", "SHOT", "SKIP", "POOL", "RINK", "CLUB", "BOOT", "BIKE", "DIVE", "SURF", "YOGA", "HIKE"],
 		"w5": ["MEDAL", "COACH", "TRACK", "SCORE", "SKATE", "RIDER", "MATCH", "FIELD", "SPORT", "RUGBY", "RELAY", "CYCLE", "COURT", "TEMPO", "RACER", "THROW", "CATCH", "BOXER", "SKIER", "RALLY", "CHESS", "BINGO", "DERBY", "DODGE", "FENCE", "ARENA", "PITCH", "TRIAL", "VAULT", "JUDGE", "DRILL", "SWEAT", "SERVE", "SQUAD", "TITLE", "CLIMB"]},
-	{"name": "Work",
+	{"name": Tr.k("Work"),
 		"w4": ["DESK", "FILE", "MAIL", "NOTE", "PLAN", "BOOK", "PAGE", "TEAM", "BOSS", "CHEF", "COOK", "FARM", "MILL", "SHOP", "BANK", "TASK", "HIRE", "TYPE", "CARD", "FIRM", "DEAL", "SELL", "SHIP", "CLAY", "TOOL", "LAMP"],
 		"w5": ["BAKER", "CLERK", "JUDGE", "NURSE", "PILOT", "COACH", "GUARD", "TUTOR", "ACTOR", "MINER", "MASON", "MEDIC", "MAYOR", "CHIEF", "BUYER", "OWNER", "TRADE", "ORDER", "DRAFT", "PRINT", "PHONE", "PAPER", "STAMP", "SKILL", "STAFF", "SHIFT", "RANCH", "LODGE", "DIARY", "MAKER"]},
-	{"name": "Feelings",
+	{"name": Tr.k("Feelings"),
 		"w4": ["CALM", "GLAD", "KIND", "LOVE", "HOPE", "CARE", "BOLD", "COSY", "KEEN", "WARM", "JOKE", "LUCK", "GRIN", "EASY", "FREE"],
 		"w5": ["BRAVE", "HAPPY", "JOLLY", "PROUD", "MERRY", "EAGER", "FUNNY", "SILLY", "LOYAL", "SUNNY", "QUIET", "PEACE", "CHARM", "CHEER", "SMILE", "LAUGH", "TRUST", "DREAM", "FAITH", "GRACE", "LUCKY", "SWEET", "RELAX", "WITTY", "PERKY", "GIDDY", "BLISS", "MIRTH", "HEART", "ENJOY", "MOODY", "SHYLY", "TENSE", "UPSET", "SORRY", "BONNY", "BRAVO", "GLORY", "DANDY", "ZESTY", "PEPPY"]},
 ]
 
 static var _decks := {}          ## [seed, cols] -> Array of shuffled words (one epoch)
+static var themes_on := true     ## themed boards need the English theme lists (off for other languages)
+static var max_cols := 5         ## 4 for a language with too few words of five tiles (Chinese)
+
+
+## A new word list (another language): forget the decks built from the old one.
+static func reset(with_themes: bool, cols := 5) -> void:
+	_decks.clear()
+	themes_on = with_themes
+	max_cols = cols
 
 
 ## Board size for a campaign level: [rows, cols]. Small boards teach, then 5 x 5 forever.
 static func size_for(level: int) -> Array:
+	var s := _size_for(level)
+	return [s[0], mini(s[1], max_cols)]
+
+
+static func _size_for(level: int) -> Array:
 	if level <= 3:
 		return [3, 3]
 	if level <= 12:
@@ -216,14 +230,14 @@ static func themed_words(n: int, words: WordList) -> Array:
 
 ## Index in THEMES of a themed level, -1 for an ordinary one.
 static func theme_index(n: int) -> int:
-	if n < THEMES_FROM or n % 10 != 0:
+	if not themes_on or n < THEMES_FROM or n % 10 != 0:
 		return -1
 	return (n / 10) % THEMES.size()
 
 
 static func theme_name(n: int) -> String:
 	var t := theme_index(n)
-	return "" if t < 0 else THEMES[t]["name"]
+	return "" if t < 0 else Tr.s(THEMES[t]["name"])
 
 
 # ------------------------------------------------------------------ days

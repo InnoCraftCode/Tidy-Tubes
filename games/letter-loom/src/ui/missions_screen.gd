@@ -62,7 +62,7 @@ func _layout() -> void:
 
 func _claim(i: int) -> void:
 	if not Game.online:
-		_note("Connect to collect", "Your reward waits safely. Connect to the internet to collect it.")
+		_note(Tr.s("Connect to collect"), Tr.s("Your reward waits safely. Connect to the internet to collect it."))
 		return
 	var paid := Game.claim_mission(i)
 	if paid > 0:
@@ -73,7 +73,7 @@ func _claim(i: int) -> void:
 
 func _claim_bonus() -> void:
 	if not Game.online:
-		_note("Connect to collect", "Your reward waits safely. Connect to the internet to collect it.")
+		_note(Tr.s("Connect to collect"), Tr.s("Your reward waits safely. Connect to the internet to collect it."))
 		return
 	var paid := Game.claim_missions_bonus()
 	if paid > 0:
@@ -85,7 +85,7 @@ func _claim_bonus() -> void:
 func _note(title: String, text: String) -> void:
 	if dialog != null:
 		return
-	dialog = Dialog.open(self, title, text, [["OK", Callable(), false]])
+	dialog = Dialog.open(self, title, text, [[Tr.s("OK"), Callable(), false]])
 	var opened := dialog
 	dialog.tree_exited.connect(func():
 		if dialog == opened:
@@ -101,16 +101,16 @@ func _process(delta: float) -> void:
 	for i in claims.size():
 		var state := Game.mission_state(i)
 		claims[i].visible = state == "ready"
-		claims[i].text = "Claim" if Game.online else "Connect"
+		claims[i].text = Tr.s("Claim") if Game.online else Tr.s("Connect")
 	var all := Game.missions_all_claimed()
 	bonus.visible = all and not Game.missions_bonus
-	bonus.text = ("Open the bonus  -  +%d coins" % Missions.BONUS_COINS) if Game.online else "Connect to collect"
+	bonus.text = Tr.f("Open the bonus  -  +%d coins", Missions.BONUS_COINS) if Game.online else Tr.s("Connect to collect")
 	queue_redraw()
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), "Daily missions", HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Look.INK)
-	draw_string(Look.font(), Vector2(0, 140), "New missions in %s" % Gifts.clock(Missions.seconds_left(Game.unix_now())),
+	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Daily missions"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 48, Look.INK)
+	draw_string(Look.font(), Vector2(0, 140), Tr.f("New missions in %s", Gifts.clock(Missions.seconds_left(Game.unix_now()))),
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Look.INK_SOFT)
 	var list := Game.missions_today()
 	for i in list.size():
@@ -133,7 +133,7 @@ func _draw_mission(i: int, m: Dictionary) -> void:
 	if pop.has(i) and not Game.reduce_motion:
 		r = r.grow(6.0 * sin(pop[i] / 0.5 * PI))
 	_box(r, state == "claimed")
-	draw_string(Look.bold(), r.position + Vector2(26, 46), m["text"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230.0, 26, Look.INK)
+	draw_string(Look.bold(), r.position + Vector2(26, 46), Tr.s(m["text"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230.0, 26, Look.INK)
 	Look.coin(self, r.position + Vector2(38, 92), 13)
 	draw_string(Look.bold(), r.position + Vector2(58, 101), "+%d" % int(m["coins"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Look.HONEY_DEEP)
 	# progress bar
@@ -154,8 +154,8 @@ func _draw_bonus() -> void:
 		r = r.grow(8.0 * sin(pop[Missions.PER_DAY] / 0.6 * PI))
 	_box(r, claimed)
 	Look.icon(self, "chest", r.position + Vector2(56, 46), 52.0, Color.WHITE)
-	var title := "Bonus collected!" if claimed else "Finish all three for a bonus chest"
+	var title := Tr.s("Bonus collected!") if claimed else Tr.s("Finish all three for a bonus chest")
 	draw_string(Look.bold(), r.position + Vector2(100, 40), title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 120.0, 24, Look.INK)
 	if not bonus.visible:
-		draw_string(Look.font(), r.position + Vector2(100, 72), "+%d coins and +%d hint" % [Missions.BONUS_COINS, Missions.BONUS_HINTS],
+		draw_string(Look.font(), r.position + Vector2(100, 72), Tr.f("+%d coins and +%d hint", [Missions.BONUS_COINS, Missions.BONUS_HINTS]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Look.INK_SOFT)

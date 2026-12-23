@@ -16,7 +16,7 @@ static func count() -> int:
 
 
 static func name_of(family: int) -> String:
-	return PuzzleGen.THEMES[family]["name"]
+	return Tr.s(PuzzleGen.THEMES[family]["name"])
 
 
 ## The family of a word, -1 when it has none.

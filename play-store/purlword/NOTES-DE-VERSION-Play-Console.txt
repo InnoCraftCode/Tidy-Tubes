@@ -1,18 +1,18 @@
 ﻿<en-US>
-Version 1.0.10
-• Welcome to Purlword! Slide columns and rows until every row is a word.
-• New: a brighter win screen, with your rewards at a glance.
-• Every page now has the same hand-drawn look, and the map side buttons are tidier.
-• Livelier moves: lines spring into place and new words bounce.
-• Pick your difficulty in Settings, from Very easy to Expert.
-• A daily puzzle, thousands of levels on a cozy map, a tapestry to stitch and a style shop.
+Version 1.0.11
+• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
+• A brand-new glass design: frosted panes, a glass board and a clean rounded font.
+• Pick your language on first launch, or any time in Settings.
+• The Daily button counts down to the next puzzle.
+• Gentle vibrations as your stars land.
+• Slide columns and rows until every row is a word!
 </en-US>
 <en-GB>
-Version 1.0.10
-• Welcome to Purlword! Slide columns and rows until every row is a word.
-• New: a brighter win screen, with your rewards at a glance.
-• Every page now has the same hand-drawn look, and the map side buttons are tidier.
-• Livelier moves: lines spring into place and new words bounce.
-• Pick your difficulty in Settings, from Very easy to Expert.
-• A daily puzzle, thousands of levels on a cosy map, a tapestry to stitch and a style shop.
+Version 1.0.11
+• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
+• A brand-new glass design: frosted panes, a glass board and a clean rounded font.
+• Pick your language on first launch, or any time in Settings.
+• The Daily button counts down to the next puzzle.
+• Gentle vibrations as your stars land.
+• Slide columns and rows until every row is a word!
 </en-GB>
