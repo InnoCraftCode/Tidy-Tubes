@@ -6,6 +6,9 @@ extends SceneTree
 ## Writes <kit>/screenshots/phone/01-...png .. 08-...png. language: a Tr code ("fr"), default "en"
 ## (the in-game texts only: the captions below stay in English).
 ## Captions live in CAPTIONS (keep them in sync with listing.json "captions").
+## Translated store kits (2026-12-23): -- <kit> <language> captions=<file.json>, the file holding
+## {"<Play locale>": [8 captions], ...}; each locale is written to <kit>/<locale>/screenshots/phone,
+## its captions wrapped to the band (smaller type for long ones). Made by play-store/purlword/tools.
 
 const CAPTIONS := [
 	["01-slide", "Slide columns and rows.\nMake every row a word."],
@@ -23,6 +26,7 @@ var out := "user://store"
 var lang := "en"                 ## game language of the shots (a Tr code after the other arguments)
 var L                            ## the Look script, loaded once the autoloads exist
 var shots := {}                  ## name -> Image (1080 x 1920 game frame)
+var captions := {}               ## Play locale -> 8 translated captions (empty: CAPTIONS, into <kit>)
 
 
 func _init() -> void:
@@ -32,6 +36,8 @@ func _init() -> void:
 	for a: String in args.slice(1):
 		if a in Tr.codes():
 			lang = a
+		elif a.begins_with("captions="):
+			captions = JSON.parse_string(FileAccess.get_file_as_string(a.trim_prefix("captions=")))
 	DirAccess.make_dir_recursive_absolute(out.path_join("screenshots/phone"))
 	DirAccess.make_dir_recursive_absolute(out.path_join("graphics"))
 	_run.call_deferred()
@@ -69,8 +75,16 @@ func _run() -> void:
 		game.daily_days[str(today - i)] = 2 + i % 2
 	game.daily_day = today - 1
 	game.daily_streak = 6
-	for w in ["CUT", "SON", "MANGO", "OCEAN", "TULIP", "BRAVE", "QUILT", "HONEY", "WREN", "MAPLE", "OTTER", "PEACH", "CLOUD", "RIVER", "SPOON"]:
+	var book := ["CUT", "SON", "MANGO", "OCEAN", "TULIP", "BRAVE", "QUILT", "HONEY", "WREN", "MAPLE", "OTTER", "PEACH", "CLOUD", "RIVER", "SPOON"]
+	if game.words_language != "en": # the word book in the puzzles' own language: common words with a definition
+		book = []
+		for n in [5, 4]:
+			for w in game.words.of_length(n):
+				if book.size() < 15 and game.definition(w) != "":
+					book.append(w)
+	for w in book:
 		game.word_book[w] = today
+	var defined: String = "QUILT" if game.words_language == "en" else book[0]
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _frames(220) # the opening plays and opens the home screen (the map) by itself
@@ -129,7 +143,7 @@ func _run() -> void:
 	await _grab("06-tapestry")
 	main.show_words()
 	await _frames(30)
-	main.current._define("QUILT")
+	main.current._define(defined)
 	await _frames(30)
 	await _grab("07-words")
 	game.coins = 6000
@@ -140,14 +154,26 @@ func _run() -> void:
 	main.current._buy(12) # the Rainbow Purl, a rare style
 	await _frames(12)
 	await _grab("08-style")
-	for c in CAPTIONS:
-		await _compose(c[0], c[1])
+	# the shots are taken: back to English so an Arabic (right to left) locale does not leave the
+	# composing canvas empty; the translated captions are drawn as given
+	game.set_language("en")
+	await _frames(2)
+	if captions.is_empty():
+		for c in CAPTIONS:
+			await _compose(c[0], c[1])
+	for locale: String in captions:
+		var dir := out.path_join(locale)
+		DirAccess.make_dir_recursive_absolute(dir.path_join("screenshots/phone"))
+		for i in CAPTIONS.size():
+			await _compose(CAPTIONS[i][0], String(captions[locale][i]), dir)
 	# The feature graphic and the 512 icon come from tests/make_icon.gd (one brand source).
 	quit()
 
 
 ## Caption on a honey band, the real screen below in a rounded frame, 1080 x 1920, RGB.
-func _compose(name: String, caption: String) -> void:
+func _compose(name: String, caption: String, kit := "") -> void:
+	if kit == "":
+		kit = out
 	var tex := ImageTexture.create_from_image(shots[name])
 	await _render(Vector2i(1080, 1920), func(ci: Control):
 		ci.draw_rect(Rect2(0, 0, 1080, 1920), L.PAPER)
@@ -157,9 +183,19 @@ func _compose(name: String, caption: String) -> void:
 		band.corner_radius_bottom_left = 60
 		band.corner_radius_bottom_right = 60
 		ci.draw_style_box(band, Rect2(0, 0, 1080, 400))
-		var lines := caption.split("\n")
-		for i in lines.size():
-			ci.draw_string(L.bold(), Vector2(0, 170 + i * 104), lines[i], HORIZONTAL_ALIGNMENT_CENTER, 1080, 86, Color.WHITE)
+		if "\n" in caption: # the English captions are broken by hand
+			var lines := caption.split("\n")
+			for i in lines.size():
+				ci.draw_string(L.bold(), Vector2(0, 170 + i * 104), lines[i], HORIZONTAL_ALIGNMENT_CENTER, 1080, 86, Color.WHITE)
+		else: # translations: wrapped to the band, the type shrinks until they fit in it
+			var fs := 86
+			var h := 0.0
+			while fs > 50:
+				h = L.bold().get_multiline_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, 980, fs, 3).y
+				if h <= 300.0 and L.bold().get_multiline_string_size(caption, HORIZONTAL_ALIGNMENT_CENTER, 980, fs, -1).y <= 300.0:
+					break
+				fs -= 4
+			ci.draw_multiline_string(L.bold(), Vector2(50, (400.0 - h) / 2.0 + L.bold().get_ascent(fs)), caption, HORIZONTAL_ALIGNMENT_CENTER, 980, fs, 3, Color.WHITE)
 		var frame := Rect2(150, 450, 780, 1386.7) # 720 x 1280 scaled by 1.083
 		var shadow := StyleBoxFlat.new()
 		shadow.bg_color = Color(L.WOOD_DARK, 0.25)
@@ -170,7 +206,7 @@ func _compose(name: String, caption: String) -> void:
 		rim.set_corner_radius_all(44)
 		ci.draw_style_box(rim, frame.grow(12))
 		ci.draw_texture_rect(tex, frame, false),
-		out.path_join("screenshots/phone/%s.png" % name))
+		kit.path_join("screenshots/phone/%s.png" % name))
 
 
 func _render(px: Vector2i, paint: Callable, path: String) -> void:
@@ -180,6 +216,7 @@ func _render(px: Vector2i, paint: Callable, path: String) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var canvas := Control.new()
 	canvas.size = Vector2(px)
+	canvas.layout_direction = Control.LAYOUT_DIRECTION_LTR # in Arabic the locale would mirror it off the image
 	canvas.draw.connect(func(): paint.call(canvas))
 	vp.add_child(canvas)
 	root.add_child(vp)

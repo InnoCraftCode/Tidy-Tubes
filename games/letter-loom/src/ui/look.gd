@@ -513,6 +513,8 @@ static func frost_under(c: Control, tint: Color, corner := -1.0, rect := Rect2()
 	var fr := ColorRect.new()
 	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fr.show_behind_parent = true
+	# never mirrored: in Arabic the inherited right-to-left layout moved the pane off its button
+	fr.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	var m := ShaderMaterial.new()
 	m.shader = Dialog.FROST
 	m.set_shader_parameter("tint", tint)
@@ -521,6 +523,7 @@ static func frost_under(c: Control, tint: Color, corner := -1.0, rect := Rect2()
 	c.add_child(fr)
 	var fit := func():
 		var r := rect if rect.size != Vector2.ZERO else Rect2(Vector2.ZERO, c.size)
+		fr.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		fr.position = r.position
 		fr.size = r.size
 		m.set_shader_parameter("rect_size", r.size)

@@ -1017,7 +1017,8 @@ func _draw_help(b: Rect2) -> void:
 			help = Tr.s("Veiled letters show when their row is a word.")
 		if board_theme != "":
 			help = Tr.f("Theme: %s. Every word is about it.", board_theme if Tr.current() == "de" else board_theme.to_lower())
-	draw_string(Look.font(), Vector2(0, b.end.y + 70), help, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK_SOFT)
+	# a long help (other languages) wraps on two lines instead of running off the screen
+	draw_multiline_string(Look.font(), Vector2(30, b.end.y + 70), help, HORIZONTAL_ALIGNMENT_CENTER, size.x - 60, 26, 2, Look.INK_SOFT)
 
 
 func _draw_board() -> void:
