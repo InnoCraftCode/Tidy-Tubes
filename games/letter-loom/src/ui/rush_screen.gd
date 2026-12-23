@@ -154,15 +154,6 @@ func _sub() -> String:
 func _draw() -> void:
 	super()
 	var r := Rect2(40, 146, size.x - 80, 18)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(Look.PLUM_DEEP, 0.25)
-	box.set_corner_radius_all(9)
-	draw_style_box(box, r)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Look.TEAL if left > 15.0 else Color("#E4572E")
-	fill.set_corner_radius_all(9)
-	var w := r.size.x * clampf(left / Rush.SECONDS, 0.0, 1.0)
-	if w > 18.0:
-		draw_style_box(fill, Rect2(r.position, Vector2(w, r.size.y)))
+	Look.bar(self, r, left / Rush.SECONDS, Look.TEAL if left > 15.0 else Color("#E4572E"), Look.PAPER_DEEP)
 	draw_string(Look.bold(), Vector2(size.x - 330, 70), "%d s" % ceili(left), HORIZONTAL_ALIGNMENT_RIGHT, 130, 34,
 		Look.INK if left > 15.0 else Color("#B83A16"))

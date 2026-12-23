@@ -119,15 +119,11 @@ func _draw() -> void:
 
 
 func _box(r: Rect2, done: bool) -> void:
-	var b := StyleBoxFlat.new()
-	b.bg_color = Color("#FFF8EC") if not done else Color("#EAF7EF")
-	b.border_color = Color(Look.WOOD, 0.4) if not done else Color(Look.TEAL, 0.6)
-	b.set_border_width_all(2)
-	b.border_width_bottom = 6
-	b.set_corner_radius_all(24)
-	b.shadow_color = Color(Look.WOOD_DARK, 0.15)
-	b.shadow_size = 6
-	b.shadow_offset = Vector2(0, 4)
+	var b := Look.card(Color("#FFF8EC") if not done else Color("#EAF7EF"), 24)
+	if Look.ART_3D:
+		b.border_color = Color(Look.WOOD, 0.4) if not done else Color(Look.TEAL, 0.6)
+		b.set_border_width_all(2)
+		b.border_width_bottom = 6
 	draw_style_box(b, r)
 
 
@@ -144,15 +140,7 @@ func _draw_mission(i: int, m: Dictionary) -> void:
 	var goal := int(m["goal"])
 	var have := Game.mission_progress(i)
 	var bar := Rect2(r.position.x + 26.0, r.end.y - 34.0, r.size.x - 250.0, 16.0)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Look.PAPER_DEEP
-	track.set_corner_radius_all(8)
-	draw_style_box(track, bar)
-	if have > 0:
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Look.TEAL
-		fill.set_corner_radius_all(8)
-		draw_style_box(fill, Rect2(bar.position, Vector2(maxf(16.0, bar.size.x * have / float(goal)), bar.size.y)))
+	Look.bar(self, bar, maxf(float(have) / goal, 16.0 / bar.size.x if have > 0 else 0.0), Look.TEAL)
 	draw_string(Look.font(), Vector2(bar.end.x + 12.0, bar.end.y + 2.0), "%d / %d" % [have, goal], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Look.INK_SOFT)
 	if state == "claimed":
 		Look.icon(self, "check", Vector2(r.end.x - 70.0, r.position.y + 50.0), 46.0, Look.TEAL)

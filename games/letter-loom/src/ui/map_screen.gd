@@ -345,9 +345,7 @@ func _draw_node(level: int, p: Vector2) -> void:
 	var theme := PuzzleGen.theme_name(level)
 	if theme != "" and open:
 		var tag := Rect2(p + Vector2(-58, -r - 40), Vector2(116, 30))
-		var b := StyleBoxFlat.new()
-		b.bg_color = Color(Look.TEAL, 0.92)
-		b.set_corner_radius_all(15)
+		var b := Look.card(Look.TEAL, 15, 3, 3.0)
 		draw_style_box(b, tag)
 		draw_string(Look.font(), tag.position + Vector2(0, 22), theme, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)
 
@@ -360,14 +358,10 @@ func _draw_chapter(level: int, p: Vector2) -> void:
 	var at := Vector2(p.x - w - 70.0 if left else p.x + 70.0, p.y - 20.0)
 	at.x = clampf(at.x, 12.0, size.x - w - 12.0)
 	var r := Rect2(at, Vector2(w, 66))
-	var b := StyleBoxFlat.new()
-	b.bg_color = Color("#FFF8EC")
-	b.border_color = Look.WOOD
-	b.set_border_width_all(3)
-	b.set_corner_radius_all(12)
-	b.shadow_color = Color(Look.WOOD_DARK, 0.2)
-	b.shadow_size = 4
-	b.shadow_offset = Vector2(0, 3)
+	var b := Look.card(Color("#FFF8EC"), 14, 3, 4.0)
+	if Look.ART_3D:
+		b.border_color = Look.WOOD
+		b.set_border_width_all(3)
 	draw_style_box(b, r)
 	draw_string(Look.bold(), r.position + Vector2(0, 29), "Chapter %d" % chapter, HORIZONTAL_ALIGNMENT_CENTER, w, 24, Look.INK)
 	var land: String = CHAPTER_NAMES[MapWorld.biome_c(chapter - 1)]

@@ -114,17 +114,7 @@ func _draw_family(card: Button, f: int) -> void:
 	card.draw_string(Look.bold(), Vector2(24, 40), Collections.name_of(f), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Look.INK)
 	var right := "Complete" if g < 0 else ("Collect  +%d" % Collections.COINS[g] if ready else "%d / %d" % [n, goal])
 	card.draw_string(Look.bold(), Vector2(card.size.x - 264, 40), right, HORIZONTAL_ALIGNMENT_RIGHT, 240, 24, Look.TEAL_DEEP if ready or g < 0 else Look.INK_SOFT)
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(Look.WOOD_DARK, 0.15)
-	track.set_corner_radius_all(8)
-	var r := Rect2(24, 56, card.size.x - 48, 16)
-	card.draw_style_box(track, r)
-	var w := r.size.x * clampf(float(n) / goal, 0.0, 1.0)
-	if w >= 16.0:
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Look.HONEY_DEEP if ready else Look.TEAL
-		fill.set_corner_radius_all(8)
-		card.draw_style_box(fill, Rect2(r.position, Vector2(w, 16)))
+	Look.bar(card, Rect2(24, 56, card.size.x - 48, 16), float(n) / goal, Look.HONEY_DEEP if ready else Look.TEAL)
 
 
 func _draw() -> void:

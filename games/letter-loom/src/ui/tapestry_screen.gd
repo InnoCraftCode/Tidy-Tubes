@@ -135,14 +135,7 @@ func _draw() -> void:
 	Look.tapestry(self, shown_rect, k, filled, filled - 1, fmod(anim, 1.0) if anim >= 0.0 and anim < shown[1] else 1.0)
 	# progress
 	var bar_rect := Rect2(60, rect.end.y + 70, size.x - 120, 22)
-	var back_bar := StyleBoxFlat.new()
-	back_bar.bg_color = Look.PAPER_DEEP
-	back_bar.set_corner_radius_all(11)
-	draw_style_box(back_bar, bar_rect)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Look.HONEY_DEEP
-	fill.set_corner_radius_all(11)
-	draw_style_box(fill, Rect2(bar_rect.position, Vector2(maxf(22.0, bar_rect.size.x * filled / float(total)), bar_rect.size.y)))
+	Look.bar(self, bar_rect, maxf(float(filled) / total, 22.0 / bar_rect.size.x), Look.HONEY_DEEP)
 	var line := "%d / %d stitches" % [filled, total]
 	if filled >= total:
 		line = "Finished! Collect your reward."

@@ -4,7 +4,7 @@ extends Control
 ## A column follows the finger and snaps to whole tiles on release; a row turns honey-gold
 ## the moment it reads a word. One move = one column released on a new position.
 
-const SNAP := 0.12               ## seconds for a released column or row to settle
+const SNAP := 0.18               ## seconds for a released column or row to settle
 const PICK := 14.0               ## pixels a finger travels before its drag picks a way
 
 var main: Node
@@ -599,33 +599,45 @@ func _win() -> void:
 
 func _show_win_panel() -> void:
 	win_panel = VBoxContainer.new()
-	win_panel.add_theme_constant_override("separation", 12)
+	win_panel.add_theme_constant_override("separation", 14)
 	add_child(win_panel)
+	# one clear main button, the quieter choices share a row under it (2026-12-22)
+	var main_b: Button
 	if daily:
-		var share := _win_button("Copy my result", false)
+		main_b = _win_button("Copy my result", false, win_panel)
+		var share := main_b
 		share.pressed.connect(func():
 			DisplayServer.clipboard_set(Scoring.share_text(day, moves + hints * Scoring.HINT_COST, par, earned, share_lines))
 			share.text = "Copied!")
 	else:
-		var next := _win_button("Next level", false)
-		next.add_theme_font_size_override("font_size", 36)
-		Look.go(next)
-		next.pressed.connect(func(): _leave(func():
+		main_b = _win_button("Next level", false, win_panel)
+		main_b.add_theme_font_size_override("font_size", 36)
+		Look.go(main_b)
+		main_b.pressed.connect(func(): _leave(func():
 			if Game.level_open(level_number + 1):
 				main.play_level(level_number + 1)
 			else: # the next chapter is behind a star gate
 				main.offer_gate(StarGates.chapter_of(level_number + 1))))
-	if paid > 0 and Game.ads.rewarded_ready():
-		var double := _win_button("Double the coins (video)", true)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	win_panel.add_child(row)
+	var can_double := paid > 0 and Game.ads.rewarded_ready()
+	var can_weave := not daily and Game.tapestry_to_claim()
+	var home := _win_button("Past puzzles" if archive_day >= 0 else "Home", true, row)
+	home.pressed.connect(func(): _leave(_back))
+	if can_double:
+		var double := _win_button("x2 (video)" if can_weave else "x2 coins (video)", true, row)
 		double.pressed.connect(func():
 			double.disabled = true
 			Game.ads.show_rewarded(_grant_double, func(): Game.pacing.on_full_screen_ad(Game.now_s())))
-	if not daily and Game.tapestry_to_claim():
-		var weave := _win_button("Tapestry finished! Collect", false)
+	if can_weave:
+		var weave := _win_button("Tapestry", false, row)
 		Look.gild(weave)
 		weave.pressed.connect(func(): _leave(func(): main.show_tapestry()))
-	var home := _win_button("Past puzzles" if archive_day >= 0 else "Home", true)
-	home.pressed.connect(func(): _leave(_back))
+	var k := 0
+	for b in [main_b] + row.get_children():
+		_enter_button(b, k)
+		k += 1
 	_place_win_panel()
 	if offline_card_due:
 		offline_card_due = false
@@ -644,14 +656,30 @@ func _offline_card() -> void:
 			dialog = null)
 
 
-func _win_button(text: String, soft: bool) -> Button:
+func _win_button(text: String, soft: bool, parent: Container) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 84)
+	b.custom_minimum_size = Vector2(0, 88 if parent == win_panel else 74)
+	if parent != win_panel: # a share of the row under the main button
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 24)
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if soft:
 		Look.soften(b)
-	win_panel.add_child(b)
+	b.resized.connect(func(): b.pivot_offset = b.size / 2.0)
+	parent.add_child(b)
 	return b
+
+
+## The win card's buttons pop in one after the other, after the stars.
+func _enter_button(b: Button, i: int) -> void:
+	if Game.reduce_motion:
+		return
+	b.modulate.a = 0.0
+	b.scale = Vector2(0.7, 0.7)
+	var tw := b.create_tween().set_parallel(true)
+	tw.tween_property(b, "modulate:a", 1.0, 0.16).set_delay(0.1 + i * 0.08)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.34).set_delay(0.1 + i * 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _grant_double() -> void:
@@ -678,20 +706,27 @@ func _leave(go: Callable) -> void:
 		go.call()
 
 
+## The win card: a honey header with the title, the stars, the rewards as chips, then the buttons.
+const WIN_HEAD := 76.0
+const WIN_PANEL_Y := 282.0
+const WIN_PANEL_H := 88.0 + 14.0 + 74.0
+
+
 func _win_card_h() -> float:
-	return 226.0 + (win_panel.get_child_count() if win_panel != null else 3) * 96.0
+	return WIN_PANEL_Y + WIN_PANEL_H + 26.0
 
 
 func _win_card() -> Rect2:
 	var b := _board_rect()
 	var h := _win_card_h()
-	return Rect2(40, minf(b.end.y + 34.0, _bottom() - h - 24.0), size.x - 80, h)
+	var w := minf(size.x - 80.0, 620.0)
+	return Rect2((size.x - w) / 2.0, minf(b.end.y + 34.0, _bottom() - h - 24.0), w, h)
 
 
 func _place_win_panel() -> void:
 	var card := _win_card()
-	win_panel.position = card.position + Vector2(28, 212)
-	win_panel.size = Vector2(card.size.x - 56, card.size.y - 226)
+	win_panel.position = card.position + Vector2(28, WIN_PANEL_Y)
+	win_panel.size = Vector2(card.size.x - 56, WIN_PANEL_H)
 
 
 # ---------------------------------------------------------------- effects
@@ -730,7 +765,7 @@ func _column_sparks(c: int) -> void:
 
 func _star_pos(i: int) -> Vector2:
 	var card := _win_card()
-	return Vector2(card.get_center().x + (i - 1) * 76.0, card.position.y + 106)
+	return Vector2(card.get_center().x + (i - 1) * 86.0, card.position.y + WIN_HEAD + 58.0)
 
 
 func _star_sparks(i: int) -> void:
@@ -837,7 +872,7 @@ func _column_px(c: int) -> float:
 		if Game.reduce_motion:
 			return 0.0
 		var left: float = settle[c][1] / settle[c][2]
-		return settle[c][0] * ease(clampf(left, 0.0, 1.0), 2.0)
+		return settle[c][0] * _settle_k(left)
 	return 0.0
 
 
@@ -849,11 +884,20 @@ func _row_px(r: int) -> float:
 		if Game.reduce_motion:
 			return 0.0
 		var left: float = settle_rows[r][1] / settle_rows[r][2]
-		return settle_rows[r][0] * ease(clampf(left, 0.0, 1.0), 2.0)
+		return settle_rows[r][0] * _settle_k(left)
 	return 0.0
 
 
 # ---------------------------------------------------------------- drawing
+
+## How much of a released line's offset is still left: it eases home with a small springy
+## overshoot (calm animations: a plain ease, no overshoot).
+func _settle_k(left: float) -> float:
+	var u := clampf(left, 0.0, 1.0)
+	if Game.reduce_motion:
+		return ease(u, 2.0)
+	return float(Tween.interpolate_value(1.0, -1.0, 1.0 - u, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT))
+
 
 func _title() -> String:
 	if daily:
@@ -987,12 +1031,16 @@ func _draw_board() -> void:
 ## One tile: the letter at row r, column c of the state, drawn in `rect`; `slot` is the board
 ## column it stands over (the nail tints the slot, not the letter).
 func _draw_tile(rect: Rect2, r: int, c: int, slot: int, glow: bool, held: bool, cell: float) -> void:
+	var flash := 0.0
 	if glow and pop.has(r) and not Game.reduce_motion:
-		# the wave: each tile of the new word jumps a moment after its left neighbour
+		# the wave: each tile of the new word jumps a moment after its left neighbour, squashes
+		# a little as it lands and flashes white
 		var u := clampf((pop[r] - slot * 0.06) / 0.3, 0.0, 1.0)
 		var bump := sin(u * PI)
-		rect = rect.grow(6.0 * bump)
+		var squash := sin(clampf((u - 0.7) / 0.3, 0.0, 1.0) * PI) * 4.0
+		rect = rect.grow_individual(6.0 * bump + squash, 6.0 * bump - squash, 6.0 * bump + squash, 6.0 * bump - squash)
 		rect.position.y -= 8.0 * bump
+		flash = (1.0 - u) * 0.55 if u > 0.0 else 0.0
 	if held:
 		rect = rect.grow(2.0)
 		# a lifted line casts a soft shadow
@@ -1003,6 +1051,11 @@ func _draw_tile(rect: Rect2, r: int, c: int, slot: int, glow: bool, held: bool, 
 	# every tile rests on the tray: a soft shadow down and to the right, wider under a lifted line
 	Look.glow(board, rect.get_center() + Vector2(4, rect.size.y * (0.52 if held else 0.45)), rect.size.x * (0.6 if held else 0.52), rect.size.y * (0.26 if held else 0.2), Color(0.32, 0.18, 0.05, 0.42 if held else 0.34))
 	board.draw_style_box(Look.tile_box(glow), rect)
+	if flash > 0.0:
+		var fb := StyleBoxFlat.new()
+		fb.bg_color = Color(1, 1, 1, flash)
+		fb.set_corner_radius_all(int(cell * 0.2))
+		board.draw_style_box(fb, rect.grow(-3))
 	if slot == state.nailed and not glow: # a darker wood tint: this column does not slide up or down
 		var fixed := StyleBoxFlat.new()
 		fixed.bg_color = Color(Look.WOOD, 0.28)
@@ -1164,41 +1217,70 @@ func _draw_guide(area: Rect2, way: Vector2, cell: float) -> void:
 func _draw_win() -> void:
 	var card := _win_card()
 	var u := clampf(win_t / 0.35, 0.0, 1.0)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(Look.TILE, u)
-	box.border_color = Color(Look.HONEY_DEEP, u)
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(30)
-	box.shadow_color = Color(Look.WOOD_DARK, 0.3 * u)
-	box.shadow_size = 14
-	overlay.draw_style_box(box, card)
-	overlay.draw_string(Look.bold(), Vector2(card.position.x, card.position.y + 58), "Perfect!" if perfect else "Every row is a word!",
-		HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 38, Color(Look.INK, u))
+	# the card pops in from a little smaller, with an overshoot
+	var k := 1.0 if Game.reduce_motion else float(Tween.interpolate_value(0.86, 0.14, u, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT))
+	var o := card.get_center() * (1.0 - k)
+	overlay.draw_set_transform(o, 0.0, Vector2(k, k))
+	overlay.draw_style_box(Look.card(Color(Look.TILE, u), 30, 4, 8.0), card)
+	var head := StyleBoxFlat.new()
+	head.bg_color = Color(Color("#FFB84D") if perfect else Look.HONEY, u)
+	head.corner_radius_top_left = 30
+	head.corner_radius_top_right = 30
+	if not Look.ART_3D:
+		head.border_color = Color(Look.CARD_INK, u)
+		head.set_border_width_all(4)
+	var hr := Rect2(card.position, Vector2(card.size.x, WIN_HEAD))
+	overlay.draw_style_box(head, hr)
+	overlay.draw_line(hr.position + Vector2(34, 14), Vector2(hr.end.x - 34, hr.position.y + 14), Color(1, 1, 1, 0.4 * u), 5.0, true)
+	if u > 0.2:
+		Look.headline(overlay, Vector2(card.position.x, card.position.y + 54), "Perfect!" if perfect else "Every row is a word!",
+			card.size.x, 38, Color.WHITE, Look.INK_LINE, 10)
 	for i in 3:
 		var appear := clampf((win_t - 0.25 - i * 0.15) / 0.2, 0.0, 1.0)
 		var c := _star_pos(i)
-		Look.star(overlay, c, 28.0, Color(Look.PAPER_DEEP, u))
+		Look.star(overlay, c, 38.0, Color(Look.CARD_INK, 0.18 * u))
+		Look.star(overlay, c, 32.0, Color(Look.PAPER_DEEP, u))
 		if i < earned and appear > 0.0:
 			# each star spins in from big to its place, with a small overshoot
-			var k: float = Tween.interpolate_value(1.8, -0.8, appear, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
+			var ks: float = Tween.interpolate_value(1.8, -0.8, appear, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
 			var turn := (1.0 - appear) * -1.6
 			var glow := 0.0 if Game.reduce_motion else 0.5 + 0.5 * sin(t * 4.0 + i)
-			overlay.draw_circle(c, 34.0, Color(Look.HONEY, 0.18 * glow * appear))
-			overlay.draw_set_transform(c, turn, Vector2(k, k))
-			Look.star(overlay, Vector2.ZERO, 28.0, Look.HONEY_DEEP)
-			Look.star(overlay, Vector2(-3, -4), 13.0, Color(1, 1, 1, 0.35))
-			overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var line := []
+			overlay.draw_circle(c, 44.0, Color(Look.HONEY, 0.2 * glow * appear))
+			overlay.draw_set_transform(o + c * k, turn, Vector2(k * ks, k * ks))
+			Look.star(overlay, Vector2(0, 4), 39.0, Color(Look.CARD_INK, 0.5))
+			Look.star(overlay, Vector2.ZERO, 39.0, Look.CARD_INK)
+			Look.star(overlay, Vector2.ZERO, 33.0, Look.HONEY_DEEP)
+			Look.star(overlay, Vector2(-3, -5), 15.0, Color(1, 1, 1, 0.4))
+			overlay.draw_set_transform(o, 0.0, Vector2(k, k))
+	# the rewards of the win, as chips
+	var chips := []
 	if paid > 0 and not Game.online:
-		line.append("+%d coins waiting (offline)" % paid)
+		chips.append(["coin", "+%d waiting" % paid])
 	elif paid > 0:
-		var counted := int(round(paid * clampf((win_t - 0.8) / 0.6, 0.0, 1.0)))
-		line.append("+%d coins" % counted)
+		chips.append(["coin", "+%d" % int(round(paid * clampf((win_t - 0.8) / 0.6, 0.0, 1.0)))])
 	if stitched > 0:
-		line.append("+%d stitch%s" % [stitched, "" if stitched == 1 else "es"])
+		chips.append(["tapestry", "+%d stitch%s" % [stitched, "" if stitched == 1 else "es"]])
 	if daily and archive_day < 0 and Game.current_streak() > 1:
-		line.append("streak %d" % Game.current_streak())
-	overlay.draw_string(Look.font(), Vector2(card.position.x, card.position.y + 160), "   -   ".join(line),
-		HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 25, Color(Look.INK, u))
-	overlay.draw_string(Look.font(), Vector2(card.position.x, card.position.y + 196), "Tap a word to see what it means",
+		chips.append(["calendar", "%d days" % Game.current_streak()])
+	var widths := []
+	var total := 0.0
+	for ch in chips:
+		var w := Look.bold().get_string_size(ch[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 64.0
+		widths.append(w)
+		total += w + 12.0
+	var x := card.get_center().x - (total - 12.0) / 2.0
+	var y := card.position.y + WIN_HEAD + 112.0
+	for n in chips.size():
+		var r := Rect2(x, y, widths[n], 46)
+		overlay.draw_style_box(Look.card(Color(Color("#FFF8EC"), u), 23, 3, 3.0), r)
+		var ic := r.position + Vector2(26, 23)
+		if chips[n][0] == "coin":
+			Look.coin(overlay, ic, 13)
+		else:
+			Look.icon(overlay, chips[n][0], ic, 26.0, Color(Look.TEAL_DEEP, u))
+		overlay.draw_string(Look.bold(), r.position + Vector2(48, 32), chips[n][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Look.INK, u))
+		x += widths[n] + 12.0
+	var hint_y := card.position.y + WIN_PANEL_Y - 16.0 if not chips.is_empty() else y + 32.0 # no chips: it takes their place
+	overlay.draw_string(Look.font(), Vector2(card.position.x, hint_y), "Tap a word to see what it means",
 		HORIZONTAL_ALIGNMENT_CENTER, card.size.x, 21, Color(Look.INK_SOFT, u))
+	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

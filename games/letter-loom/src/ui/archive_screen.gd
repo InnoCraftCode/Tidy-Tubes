@@ -154,6 +154,10 @@ func _draw() -> void:
 		else:
 			tile.bg_color = Color(Look.PAPER_DEEP, 0.75)
 			tile.border_color = Color(Look.WOOD, 0.3)
+		if not Look.ART_3D and (open or won > 0): # drawn look: an ink line round the days you can play
+			tile.border_color = Look.ink_of(tile.bg_color) if day == today or won > 0 else Look.CARD_INK
+			tile.set_border_width_all(3)
+			tile.border_width_bottom = 6
 		draw_style_box(tile, rect)
 		var d := Time.get_datetime_dict_from_unix_time(day * 86400)
 		var ink := Color.WHITE if day == today else (Look.INK if open or won > 0 else Look.INK_SOFT)

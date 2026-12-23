@@ -475,6 +475,56 @@ static func pill(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_style_box(b, r)
 
 
+const CARD_INK := Color("#3A2A33")    ## the drawn look's outline on cream cards
+
+
+## A card of the drawn look (2026-12-22): a hard shadow under it, a flat face and an ink line.
+## Dialogs, list rows, shop cards, panels and the win card all use it, so every page matches the
+## map and the menus. The face is kept opaque: the shadow would show through a see-through one.
+static func card(fill: Color, radius := 22, line := 3, drop := 5.0) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.set_corner_radius_all(radius)
+	if ART_3D:
+		b.shadow_color = Color(WOOD_DARK, 0.18 * fill.a)
+		b.shadow_size = 8
+		b.shadow_offset = Vector2(0, 4)
+		return b
+	b.border_color = Color(CARD_INK, fill.a)
+	b.set_border_width_all(line)
+	if drop > 0.0:
+		b.shadow_color = Color(CARD_INK, 0.85 * fill.a)
+		b.shadow_size = 1
+		b.shadow_offset = Vector2(0, drop)
+	return b
+
+
+## A drawn progress bar: a sunk track with an ink line and a fill with a light stripe on top.
+static func bar(ci: CanvasItem, r: Rect2, frac: float, fill: Color, track := PAPER_DEEP) -> void:
+	var rad := int(r.size.y / 2.0)
+	var tb := StyleBoxFlat.new()
+	tb.bg_color = track
+	tb.set_corner_radius_all(rad)
+	if not ART_3D:
+		tb.border_color = CARD_INK
+		tb.set_border_width_all(2)
+	ci.draw_style_box(tb, r)
+	var w := r.size.x * clampf(frac, 0.0, 1.0)
+	if w < r.size.y:
+		return
+	var fb := StyleBoxFlat.new()
+	fb.bg_color = fill
+	fb.set_corner_radius_all(rad)
+	if not ART_3D:
+		fb.border_color = CARD_INK
+		fb.set_border_width_all(2)
+	var fr := Rect2(r.position, Vector2(w, r.size.y))
+	ci.draw_style_box(fb, fr)
+	if r.size.y >= 14.0:
+		ci.draw_line(fr.position + Vector2(rad, r.size.y * 0.32), Vector2(fr.end.x - rad, fr.position.y + r.size.y * 0.32),
+			Color(1, 1, 1, 0.45), maxf(2.0, r.size.y * 0.16), true)
+
+
 ## Chunky text with an outline and a drop shadow (titles, the logo).
 static func headline(ci: CanvasItem, pos: Vector2, text: String, width: float, size: int, fill: Color,
 		outline := PLUM, outline_w := 10, align := HORIZONTAL_ALIGNMENT_CENTER) -> void:

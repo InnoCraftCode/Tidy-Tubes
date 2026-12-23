@@ -189,6 +189,17 @@ class SettingRow extends Button:
 	func _draw() -> void:
 		var card := StyleBoxFlat.new()
 		card.bg_color = Color(1, 1, 1, 0.9) if not is_pressed() else Color("#FFF3DC")
+		if not Look.ART_3D:
+			card.bg_color = Color("#FFFCF6") if not is_pressed() else Color("#FFF0D2")
+			card.border_color = Look.CARD_INK
+			card.border_width_left = 3
+			card.border_width_right = 3
+			card.border_width_top = 3 if first else 0
+			card.border_width_bottom = 3 if last else 0
+			if last:
+				card.shadow_color = Color(Look.CARD_INK, 0.85)
+				card.shadow_size = 1
+				card.shadow_offset = Vector2(0, 5)
 		var r := 22 if first else 0
 		var r2 := 22 if last else 0
 		card.corner_radius_top_left = r
@@ -207,8 +218,15 @@ class SettingRow extends Button:
 		var track := StyleBoxFlat.new()
 		track.bg_color = Look.PAPER_DEEP.lerp(Look.TEAL, knob)
 		track.set_corner_radius_all(20)
+		if not Look.ART_3D:
+			track.border_color = Look.CARD_INK
+			track.set_border_width_all(3)
 		var tr := Rect2(c - Vector2(34, 20), Vector2(68, 40))
 		draw_style_box(track, tr)
 		var kx := lerpf(tr.position.x + 20.0, tr.end.x - 20.0, knob)
 		draw_circle(Vector2(kx, c.y + 2), 16.0, Color(0, 0, 0, 0.15))
-		draw_circle(Vector2(kx, c.y), 16.0, Color.WHITE)
+		if not Look.ART_3D:
+			draw_circle(Vector2(kx, c.y), 15.0, Look.CARD_INK)
+			draw_circle(Vector2(kx, c.y), 12.0, Color.WHITE)
+		else:
+			draw_circle(Vector2(kx, c.y), 16.0, Color.WHITE)

@@ -244,11 +244,11 @@ func _draw_grid() -> void:
 ## What the selection looks like: two rows of tiles (the lower one lit) and Purl with its effect.
 func _draw_preview() -> void:
 	var r := _preview_rect()
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(1, 1, 1, 0.45)
-	panel.set_corner_radius_all(28)
-	panel.border_color = Color(Look.WOOD, 0.35)
-	panel.set_border_width_all(2)
+	var panel := Look.card(Color("#FFFAF0"), 28, 3, 6.0)
+	if Look.ART_3D:
+		panel.bg_color = Color(1, 1, 1, 0.45)
+		panel.border_color = Color(Look.WOOD, 0.35)
+		panel.set_border_width_all(2)
 	draw_style_box(panel, r)
 	var cell := minf(66.0, (r.size.x - 180.0) / 5.0)
 	var x0 := r.position.x + 28.0
@@ -272,11 +272,10 @@ func _draw_map_preview() -> void:
 	var th := Styles.find(Game.map_style)
 	var ground := Color("#9DD36B").lerp(Color(String(th["ground"])), float(th["mix"]))
 	var leaves: Array = th["leaf"]
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = ground
-	panel.set_corner_radius_all(28)
-	panel.border_color = ground.darkened(0.25)
-	panel.set_border_width_all(3)
+	var panel := Look.card(ground, 28, 3, 6.0)
+	if Look.ART_3D:
+		panel.border_color = ground.darkened(0.25)
+		panel.set_border_width_all(3)
 	draw_style_box(panel, r)
 	var road := PackedVector2Array()
 	for k in 13:
@@ -323,18 +322,22 @@ func _draw_card(i: int, item: Dictionary) -> void:
 		grow -= 3.0
 	r = r.grow(grow)
 	var ci := grid
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color("#FFF8EC") if not worn else Color("#FFF1CC")
+	var face := Color("#FFF8EC") if not worn else Color("#FFF1CC")
 	if locked:
-		box.bg_color = Color("#EFE6D8")
-	box.border_color = Look.HONEY_DEEP if worn else Color(Look.WOOD, 0.45)
-	box.set_border_width_all(4 if worn else 2)
-	box.border_width_bottom = 7
-	box.set_corner_radius_all(22)
-	box.shadow_color = Color(Look.WOOD_DARK, 0.18)
-	box.shadow_size = 6
-	box.shadow_offset = Vector2(0, 4)
+		face = Color("#EFE6D8")
+	var box := Look.card(face, 22, 3, 2.0 if i == pressed else 5.0)
+	if Look.ART_3D:
+		box.border_color = Look.HONEY_DEEP if worn else Color(Look.WOOD, 0.45)
+		box.set_border_width_all(4 if worn else 2)
+		box.border_width_bottom = 7
 	ci.draw_style_box(box, r)
+	if worn and not Look.ART_3D: # the worn style: a honey ring inside the ink line
+		var ring := StyleBoxFlat.new()
+		ring.draw_center = false
+		ring.border_color = Look.HONEY_DEEP
+		ring.set_border_width_all(4)
+		ring.set_corner_radius_all(19)
+		ci.draw_style_box(ring, r.grow(-3))
 	var sw := Vector2(r.position.x + 52.0, r.get_center().y)
 	match kind:
 		"purl":
@@ -358,6 +361,10 @@ func _draw_card(i: int, item: Dictionary) -> void:
 			b.bg_color = Styles.colour(id, "face")
 			b.border_color = Styles.colour(id, "edge")
 			b.border_width_bottom = 5
+			if not Look.ART_3D:
+				b.border_color = Look.ink_of(Styles.colour(id, "edge"))
+				b.set_border_width_all(3)
+				b.border_width_bottom = 6
 			b.set_corner_radius_all(12)
 			ci.draw_style_box(b, tile)
 			ci.draw_string(Look.bold(), tile.position + Vector2(0, 40), "A", HORIZONTAL_ALIGNMENT_CENTER, 56, 32, Styles.colour(id, "ink"))

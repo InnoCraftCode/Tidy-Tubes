@@ -298,23 +298,47 @@ func _layout() -> void:
 	play_button.size = Vector2(pw, 92)
 	play_button.position = Vector2((size.x - pw) / 2.0, daily_c.y - 58.0 - 22.0 - 92.0)
 	bar_top = play_button.position.y - 10.0
-	var side_y := 196.0 + 30.0 # under the sky band of the map
-	coins_button.position = Vector2(14, side_y)
-	coins_button.size = Vector2(96, 112)
-	chest_button.position = Vector2(14, side_y + 130.0)
-	chest_button.size = Vector2(96, 112)
-	stars_button.position = Vector2(14, side_y + 260.0)
-	stars_button.size = Vector2(96, 112)
-	missions_button.position = Vector2(14, side_y + 390.0)
-	missions_button.size = Vector2(96, 112)
-	wheel_button.position = Vector2(size.x - 110.0, side_y)
-	wheel_button.size = Vector2(96, 112)
-	rush_button.position = Vector2(size.x - 110.0, side_y + 130.0)
-	rush_button.size = Vector2(96, 112)
+	_stack_sides()
 	settings_button.position = Vector2(size.x - 90, 18)
 	settings_button.size = Vector2(72, 72)
 	for b in buttons + [settings_button]:
 		b.pivot_offset = b.size / 2.0
+
+
+const SIDE_W := 84.0               ## one side offer (its disc and its tag)
+const SIDE_H := 100.0
+const SIDE_STEP := 106.0
+const SIDE_ZOOM := 0.84            ## the offers are drawn a little smaller than their design size
+
+
+func _sides() -> Array:
+	return [[[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"]],
+		[[wheel_button, "wheel"], [rush_button, "rush"]]]
+
+
+func _offer_shown(kind: String) -> bool:
+	if kind == "coins":
+		return Game.free_videos_left() > 0
+	if kind == "rush":
+		return Game.unlocked >= Rush.FROM_LEVEL
+	return true
+
+
+## The side offers stand in two tidy docks, left and right of the map, under the sky band;
+## a hidden offer leaves no gap (2026-12-22).
+func _stack_sides() -> void:
+	var top := 196.0 + 30.0
+	var sides := _sides()
+	for s in 2:
+		var k := 0
+		for it in sides[s]:
+			var b: IconButton = it[0]
+			b.visible = _offer_shown(it[1])
+			b.size = Vector2(SIDE_W, SIDE_H)
+			b.pivot_offset = b.size / 2.0
+			b.position = Vector2(18.0 if s == 0 else size.x - 18.0 - SIDE_W, top + k * SIDE_STEP)
+			if b.visible:
+				k += 1
 
 
 func _offer_streak() -> void:
@@ -372,22 +396,34 @@ func _process(delta: float) -> void:
 	if not Game.reduce_motion and not play_button.is_pressed():
 		var k := 1.0 + 0.025 * sin(t * 3.2)
 		play_button.scale = Vector2(k, k)
+	_stack_sides()
 	overlay.queue_redraw()
 
 
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
 ## (a bouncing chest with "Open!" when ready, else its countdown).
 func _draw_offers(o: Control) -> void:
-	var items := [[coins_button, "coins"], [chest_button, "chest"], [stars_button, "stars"], [missions_button, "missions"], [wheel_button, "wheel"], [rush_button, "rush"]]
+	var items := []
+	for side in _sides():
+		var shown: Array = (side as Array).filter(func(it): return (it[0] as IconButton).visible)
+		items.append_array(shown)
+		if shown.is_empty() or Look.ART_3D:
+			continue
+		# the dock: a plum rail with an ink line behind the offers of one side
+		var first: IconButton = shown[0][0]
+		var last: IconButton = shown[-1][0]
+		var dock := Rect2(first.position.x - 6.0, first.position.y - 8.0, SIDE_W + 12.0, last.position.y + SIDE_H - first.position.y + 12.0)
+		var db := StyleBoxFlat.new()
+		db.bg_color = Color(Look.PLUM, 0.72)
+		db.border_color = Look.INK_LINE
+		db.set_border_width_all(3)
+		db.set_corner_radius_all(40)
+		o.draw_style_box(db, dock)
+		o.draw_line(dock.position + Vector2(26, 7), Vector2(dock.end.x - 26, dock.position.y + 7), Color(1, 1, 1, 0.16), 3.0, true)
 	for it in items:
 		var b: IconButton = it[0]
 		var kind: String = it[1]
-		b.visible = kind != "coins" or Game.free_videos_left() > 0
-		if kind == "rush":
-			b.visible = Game.unlocked >= Rush.FROM_LEVEL
-		if not b.visible:
-			continue
-		var c := b.position + Vector2(b.size.x / 2.0, 46.0)
+		var c := b.position + Vector2(b.size.x / 2.0, 40.0)
 		var ready := kind == "coins" or (Game.chest_wait() <= 0 if kind == "chest" else Game.star_chests_ready() > 0)
 		if kind == "missions":
 			ready = Game.missions_waiting()
@@ -397,17 +433,23 @@ func _draw_offers(o: Control) -> void:
 			ready = false
 		var bob := 0.0 if Game.reduce_motion or not ready else absf(sin(t * 2.6 + (0.0 if kind == "coins" else 1.4))) * -6.0
 		c.y += bob
-		o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
-		o.draw_circle(c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
-		Look.orb(o, c, 42.0, Color("#7D5893"), Look.PLUM_DEEP)
+		var zoom := SIDE_ZOOM if not Look.ART_3D else 1.0
+		o.draw_set_transform(c * (1.0 - zoom), 0.0, Vector2(zoom, zoom)) # everything below shrinks round the disc
+		if Look.ART_3D:
+			o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
+			o.draw_circle(c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
+			Look.orb(o, c, 42.0, Color("#7D5893"), Look.PLUM_DEEP)
+		else: # drawn: a hard shadow, an ink ring and a cream face
+			o.draw_circle(c + Vector2(0, 5), 41.0, Color(Look.INK_LINE, 0.55))
+			o.draw_circle(c, 41.0, Look.INK_LINE)
 		Look.orb(o, c, 36.0, Color.WHITE, Color("#F0DBB8"))
 		if kind == "wheel":
 			var spin := 0.0 if Game.reduce_motion else t * (1.6 if ready else 0.3)
 			var wheel3d := Look.icon3d("wheel")
 			if wheel3d != null:
-				o.draw_set_transform(c, spin, Vector2.ONE)
+				o.draw_set_transform(c, spin, Vector2(zoom, zoom))
 				o.draw_texture_rect(wheel3d, Rect2(-34, -34, 68, 68), false)
-				o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				o.draw_set_transform(c * (1.0 - zoom), 0.0, Vector2(zoom, zoom))
 			for k in (0 if wheel3d != null else 8):
 				var a0 := spin + k * TAU / 8.0
 				var pts := PackedVector2Array([c])
@@ -455,7 +497,7 @@ func _draw_offers(o: Control) -> void:
 		if offline: # as in Tidy Tubes: the reward waits for a connection
 			label = "Connect"
 		var lw := Look.bold().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 22.0
-		var tag := Rect2(c.x - lw / 2.0, b.position.y + 86.0, lw, 28)
+		var tag := Rect2(c.x - lw / 2.0, c.y + 34.0 - bob, lw, 28)
 		var tb := StyleBoxFlat.new()
 		tb.bg_color = Look.TEAL if kind == "coins" else (Color("#FF7A45") if ready else Color(Look.PLUM_DEEP, 0.9))
 		if offline:
@@ -466,6 +508,7 @@ func _draw_offers(o: Control) -> void:
 			tb.set_border_width_all(3)
 		o.draw_style_box(tb, tag)
 		o.draw_string(Look.bold(), tag.position + Vector2(0, 21), label, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 18, Color.WHITE)
+		o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Over the map: the pills in the sky band, the offline note, the bottom bar.

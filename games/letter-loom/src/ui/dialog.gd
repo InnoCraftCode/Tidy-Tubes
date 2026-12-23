@@ -28,15 +28,11 @@ func _build(title: String, text: String, options: Array) -> void:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
 	card = PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = Look.TILE
-	box.border_color = Look.HONEY
-	box.set_border_width_all(4)
-	box.set_corner_radius_all(32)
+	var box := Look.card(Look.TILE, 32, 4, 8.0)
 	box.set_content_margin_all(30)
-	box.shadow_color = Color(Look.WOOD_DARK, 0.35)
-	box.shadow_size = 18
-	box.shadow_offset = Vector2(0, 10)
+	if Look.ART_3D:
+		box.border_color = Look.HONEY
+		box.set_border_width_all(4)
 	card.add_theme_stylebox_override("panel", box)
 	card.custom_minimum_size = Vector2(minf(size.x - 64.0, 560.0), 0)
 	centre.add_child(card)

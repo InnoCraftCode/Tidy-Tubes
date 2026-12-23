@@ -33,6 +33,7 @@ func _run() -> void:
 		root.size = Vector2i(int(wh[0]), int(wh[1]))
 	var game = root.get_node("Game")
 	game.save_enabled = false
+	game.rows_told = true # the one-time "Rows slide too" card would cover the board shots
 	game.sound_on = false
 	game.unlocked = 47
 	var today: int = game.today()
