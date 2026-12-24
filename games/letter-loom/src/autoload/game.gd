@@ -612,6 +612,16 @@ func _apply_offline_state(st: Dictionary) -> void:
 
 # ---------------------------------------------------------------- app open ad
 
+## The opening screen asks this each frame once the game is ready: wait for the app open ad?
+## (launches is counted when the opening ends, hence the + 1.)
+func hold_opening(held_s: float) -> bool:
+	if ads.provider_name() != "admob" or not online:
+		return false
+	var now := int(Time.get_unix_time_from_system())
+	var due := pacing.app_open_allowed(now, last_app_open, unlocked, 1 << 30, launches + 1, now_s())
+	return AdPacing.hold_opening(due, ads.app_open_ready(), held_s)
+
+
 ## Called once when the opening screen ends (cold start) and when the app comes back to the
 ## front. Shows an app open ad when AdPacing allows it and one is loaded.
 func maybe_app_open(away_s: int) -> void:

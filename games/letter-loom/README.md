@@ -176,7 +176,11 @@ Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glo
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
 
-## 2026-12-24: AAB 1.0.12 = versionCode 27 (more ads, lighter drawing; 26 skipped by the owner). Next 28
+## 2026-12-24: AAB 1.0.13 = versionCode 28 (next 29)
+- Video coins (free coins, doubled chest) are paid before the save, so closing the game no longer loses them.
+- The opening screen waits up to 3 s for an app open ad that is due and still loading (`Game.hold_opening`).
+
+## 2026-12-24: AAB 1.0.12 = versionCode 27 (more ads, lighter drawing; 26 skipped by the owner; replaced by 28)
 - **Ads (owner: more ads)**: app open past level 3, after 5 min away, every 30 min at most (was 5 / 15 min / 1 h);
   banner during Word Rush; opt-in videos: 10 free-coin videos a day (was 6), 4 wheel spins (was 2), and 30 more
   seconds once per Word Rush run. Interstitials unchanged: one per two wins is AdMob's limit.

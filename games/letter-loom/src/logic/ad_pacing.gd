@@ -29,6 +29,7 @@ const BANNER_FROM := 2
 const APP_OPEN_FROM_LEVEL := 3
 const APP_OPEN_AWAY_S := 300
 const APP_OPEN_EVERY_S := 1800
+const APP_OPEN_HOLD_S := 3.0       ## longest the opening screen is kept for an ad still loading
 
 var wins := 0
 var last_full_screen := -1.0e9
@@ -73,6 +74,12 @@ func _gap_ok(now_s: float) -> bool:
 
 static func banner_allowed(level_number: int, daily: bool) -> bool:
 	return daily or level_number >= BANNER_FROM
+
+
+## Keep the opening screen a little longer? Only while an app open ad may show (due) and is still
+## loading, and never more than APP_OPEN_HOLD_S after the game itself is ready.
+static func hold_opening(due: bool, ready: bool, held_s: float) -> bool:
+	return due and not ready and held_s < APP_OPEN_HOLD_S
 
 
 ## now_unix / last_app_open_unix: wall clock (last = 0 when never shown); away_s: time spent in

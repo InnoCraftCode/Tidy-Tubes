@@ -1,5 +1,5 @@
 ﻿<en-US>
-Version 1.0.12
+Version 1.0.13
 • Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Smoother and lighter: the map scrolls better and your phone works less.
 • Many more words to find.
@@ -7,7 +7,7 @@ Version 1.0.12
 • A brand-new glass design.
 </en-US>
 <ar>
-الإصدار 1.0.12
+الإصدار 1.0.13
 • متوفرة الآن بعشر لغات، في القوائم والألغاز: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • أكثر سلاسة وأخف: تمرير الخريطة أنعم وهاتفك يبذل جهدًا أقل.
 • كلمات أكثر بكثير لتكتشفها.
@@ -15,7 +15,7 @@ Version 1.0.12
 • تصميم زجاجي جديد كليًا.
 </ar>
 <de-DE>
-Version 1.0.12
+Version 1.0.13
 • Jetzt in 10 Sprachen, Menüs und Rätsel: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Flüssiger und sparsamer: Die Karte scrollt besser und dein Handy arbeitet weniger.
 • Viele neue Wörter zum Finden.
@@ -23,7 +23,7 @@ Version 1.0.12
 • Ein ganz neues Glas-Design.
 </de-DE>
 <en-GB>
-Version 1.0.12
+Version 1.0.13
 • Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Smoother and lighter: the map scrolls better and your phone works less.
 • Many more words to find.
@@ -31,7 +31,7 @@ Version 1.0.12
 • A brand-new glass design.
 </en-GB>
 <es-419>
-Versión 1.0.12
+Versión 1.0.13
 • Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
 • Muchas más palabras por encontrar.
@@ -39,7 +39,7 @@ Versión 1.0.12
 • Un diseño de cristal totalmente nuevo.
 </es-419>
 <es-ES>
-Versión 1.0.12
+Versión 1.0.13
 • Ahora en 10 idiomas, menús y puzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
 • Muchas más palabras por encontrar.
@@ -47,7 +47,7 @@ Versión 1.0.12
 • Un diseño de cristal totalmente nuevo.
 </es-ES>
 <es-US>
-Versión 1.0.12
+Versión 1.0.13
 • Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
 • Muchas más palabras por encontrar.
@@ -55,7 +55,7 @@ Versión 1.0.12
 • Un diseño de cristal totalmente nuevo.
 </es-US>
 <fr-CA>
-Version 1.0.12
+Version 1.0.13
 • Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
 • Beaucoup plus de mots à trouver.
@@ -63,7 +63,7 @@ Version 1.0.12
 • Un tout nouveau design en verre.
 </fr-CA>
 <fr-FR>
-Version 1.0.12
+Version 1.0.13
 • Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
 • Beaucoup plus de mots à trouver.
@@ -71,7 +71,7 @@ Version 1.0.12
 • Un tout nouveau design en verre.
 </fr-FR>
 <hi-IN>
-संस्करण 1.0.12
+संस्करण 1.0.13
 • अब 10 भाषाओं में, मेनू और पहेलियाँ: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語।
 • ज़्यादा स्मूद और हल्का: मैप बेहतर स्क्रॉल होता है और फ़ोन पर कम भार पड़ता है।
 • खोजने के लिए बहुत सारे नए शब्द।
@@ -79,7 +79,7 @@ Version 1.0.12
 • बिल्कुल नया काँच जैसा डिज़ाइन।
 </hi-IN>
 <it-IT>
-Versione 1.0.12
+Versione 1.0.13
 • Ora in 10 lingue, menu e puzzle: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Più fluido e leggero: la mappa scorre meglio e il telefono lavora meno.
 • Molte più parole da trovare.
@@ -87,7 +87,7 @@ Versione 1.0.12
 • Un design in vetro tutto nuovo.
 </it-IT>
 <ja-JP>
-バージョン 1.0.12
+バージョン 1.0.13
 • 10か国語に対応（メニューとパズル）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
 • より滑らかで軽快に：マップのスクロールが改善し、端末の負荷も軽減。
 • 見つけられる単語が大幅に増加。
@@ -95,7 +95,7 @@ Versione 1.0.12
 • まったく新しいガラス風デザイン。
 </ja-JP>
 <pt-BR>
-Versão 1.0.12
+Versão 1.0.13
 • Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Mais fluido e leve: o mapa rola com suavidade e o celular trabalha menos.
 • Muitas palavras novas para encontrar.
@@ -103,7 +103,7 @@ Versão 1.0.12
 • Um design de vidro totalmente novo.
 </pt-BR>
 <pt-PT>
-Versão 1.0.12
+Versão 1.0.13
 • Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
 • Mais fluido e leve: o mapa desliza com suavidade e o telemóvel trabalha menos.
 • Muitas palavras novas para encontrar.
@@ -111,7 +111,7 @@ Versão 1.0.12
 • Um design de vidro totalmente novo.
 </pt-PT>
 <zh-CN>
-版本 1.0.12
+版本 1.0.13
 • 现已支持 10 种语言（菜单和谜题）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
 • 更流畅、更轻快：地图滚动更顺滑，手机负担更小。
 • 新增大量单词。

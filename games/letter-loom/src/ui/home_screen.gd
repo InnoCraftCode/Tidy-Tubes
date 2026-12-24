@@ -197,8 +197,8 @@ func _free_coins() -> void:
 		_note(Tr.s("No video right now"), Tr.s("Videos need a connection. Try again in a moment."))
 	else:
 		Game.ads.show_rewarded(func():
-			Game.use_free_video()
 			Game.earn(Gifts.VIDEO_COINS)
+			Game.use_free_video() # saves: count and coins together
 			Sfx.play("coin"), func():
 			Game.pacing.on_full_screen_ad(Game.now_s()))
 
@@ -218,8 +218,8 @@ func _chest() -> void:
 		Sfx.play("coin")
 		if can_video:
 			options.append([Tr.s("Double it (video)"), func(): Game.ads.show_rewarded(func():
-				Game.use_free_video()
 				Game.earn(amount)
+				Game.use_free_video() # saves: count and coins together
 				Sfx.play("coin"), func(): Game.pacing.on_full_screen_ad(Game.now_s())), false])
 		options.append([Tr.s("Collect"), Callable(), not options.is_empty()])
 		_open_dialog(Tr.s("Gift chest!"), Tr.f("You found %d coins. The next chest opens in %s.", [amount, Gifts.clock(Gifts.CHEST_EVERY_S)]), options)

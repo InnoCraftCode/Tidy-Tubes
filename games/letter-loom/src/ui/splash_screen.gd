@@ -9,11 +9,13 @@ extends Control
 
 const LENGTH := 1.9
 const MAX_WAIT := 8.0            ## never keep the player waiting longer than this
+const HOLD_AT := 0.9             ## the bar waits here while an app open ad loads (3 s at most)
 
 var main: Node
 var t := 0.0
 var left := false
 var played := {}                 ## sound cues already played
+var held := 0.0                  ## seconds waited for the app open ad
 var home: Control                ## the home screen being prepared behind
 var shown := 0.0                 ## loading bar as drawn (eases towards the real progress)
 
@@ -28,7 +30,8 @@ func _prepare() -> void:
 
 
 func _progress() -> float:
-	return home.progress() if is_instance_valid(home) else 1.0
+	var p: float = home.progress() if is_instance_valid(home) else 1.0
+	return minf(p, HOLD_AT) if Game.hold_opening(held) else p
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -46,6 +49,8 @@ func _process(delta: float) -> void:
 	if t >= 1.05 and not played.has("word"):
 		played["word"] = true
 		Sfx.word(2)
+	if t >= LENGTH and (not is_instance_valid(home) or home.progress() >= 1.0):
+		held += delta
 	shown = move_toward(shown, _progress(), 2.5 * delta)
 	var played_out := t >= LENGTH or (Game.reduce_motion and t >= 0.6)
 	if (played_out and shown >= 1.0) or t >= MAX_WAIT:
