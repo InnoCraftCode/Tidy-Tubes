@@ -10,9 +10,21 @@ var words: WordList
 const KeyScan := preload("res://tools/i18n/key_scan.gd")
 
 
+var part := ""                   ## the part to run ("" = all)
+
+
 func _init() -> void:
 	Tr.use("en") # the texts compared below are the English ones, whatever the PC's language
 	words = WordList.load_default()
+	# "-- core" or "-- fr" runs one part, so that the parts can run at the same time (no argument: all)
+	var args := OS.get_cmdline_user_args()
+	part = args[0] if args.size() > 0 else ""
+	if part != "" and part != "core":
+		_language_word_tests()
+		check(passed > 0, "a part named %s" % part)
+		print("Purlword tests (%s): %d passed, %d failed" % [part, passed, failed])
+		quit(1 if failed > 0 else 0)
+		return
 	_word_tests()
 	_rng_tests()
 	_rule_tests()
@@ -39,7 +51,8 @@ func _init() -> void:
 	_difficulty_tests()
 	_frozen_level_tests()
 	_i18n_tests()
-	_language_word_tests()
+	if part == "":
+		_language_word_tests()
 	print("Purlword tests: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -810,7 +823,7 @@ func _i18n_tests() -> void:
 func _language_word_tests() -> void:
 	PuzzleGen.reset(false)
 	for code in Tr.codes():
-		if code == "en" or WordList.language_of(code) == "en":
+		if code == "en" or WordList.language_of(code) == "en" or (part != "" and part != code):
 			continue
 		var w := WordList.load_for(code)
 		# as Game.set_language: boards stay 4 columns wide when a language has few words of 5 tiles (hi, zh).

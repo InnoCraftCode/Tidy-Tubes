@@ -1,4 +1,4 @@
-Purlword word lists, language "it" (generated 2026-12-23 by tools/words/build_lang.js)
+Purlword word lists, language "it" (generated 2026-12-24 by tools/words/build_lang.js)
 
 Licensed under the Creative Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0),
 https://creativecommons.org/licenses/by-sa/4.0/ , as the sources they are derived from:

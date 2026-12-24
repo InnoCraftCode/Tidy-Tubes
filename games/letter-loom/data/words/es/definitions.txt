@@ -638,7 +638,6 @@ CABO|Parte de la tierra que se adentra en el mar
 CABRA|Mamífero artiodáctilo, rumiante
 CABREO|Enojo, enfado
 CACAO|Estas mismas semillas, fermentadas y secadas, empleadas como base para la elaboración de chocolate
-CACA|Residuo sólido indigerible del bolo alimenticio, que se excreta a través del ano
 CACHO|Pedazo o porción de alguna cosa, en especial de límites más bien difusos o amorfa
 CACTUS|Nombre de diversas plantas vasculares, crasas y perennes, de tallo redondeado, cilíndrico
 CADA|Arbusto que tiene dos bandas blancas en el envés de sus hojas aciculare
@@ -1996,7 +1995,6 @@ JETA|En particular, el hocico del cerdo
 JINETE|Persona hábil en el arte de la equitación
 JIRAFA|Mamífero artiodáctilo africano, herbívoro, rumiante
 JOCKEY|Grafía alternativa de yóquey
-JODA|Broma, diversión
 JONRON|Situación que ocurre cuando el bateador batea la pelota de modo tal que le permita
 JOROBA|Protuberancia formada por tejido graso, que tienen en el lomo el dromedario (simple) y el camello (doble)
 JOTA|Nombre de la letra j
@@ -2297,7 +2295,6 @@ MALLA|Cada uno de los cuadriláteros que
 MALO|Entidad sobrenatural que, según algunas religiones, tienta a los humanos a cometer el mal
 MALTA|Granos de cereal malteados
 MAL|Carencia de bondad
-MAMADA|Cada sesión en que la cría mama y cantidad de leche que toma durante ese lapso
 MAMAR|Por extensión y figuradamente, absorber e incorporar algo del medio desde la infancia
 MAMA|Progenitora, afectuosamente
 MAMBO|Género musical y baile originario de Cuba
@@ -2349,7 +2346,6 @@ MARFIL|Material blanco y duro que forma los colmillos o caninos de animales como
 MARGA|Jerga que se emplea para sacas, jergones y cosas semejantes, y antiguamente se llevó como luto muy riguroso
 MARGEN|Zona límite entre la tierra y el agua o entre dos zonas de tierra
 MARIA|Galleta dulce, de forma redonda, hecha con harina de trigo, azúcar y aceite y aromatizada con vainilla
-MARICA|Cualquiera de trece especies de aves paseriformes de la familia del cuervo, caracterizadas por su larga cola
 MARIDO|Hombre casado respecto de su esposa
 MARINA|Arte y práctica de navegar, en especial en el mar
 MARINO|Persona que ejerce la navegación o que vive de la mar
@@ -2622,12 +2618,10 @@ NAVAJA|cuchillo de filo agudo que tiene una forma peculiar
 NAVAL|Relativo a la navegación
 NAVE|Vehículo construido de tal manera de ser capaz de flotar sobre las aguas para servir a la navegación y
 NAVIO|Barco de gran tamaño usado como nave de guerra, transporte o comercio a grandes distancias
-NAZI|Relativo al nacionalsocialismo o nazismo
 NECIO|Dicho de una cosa, propia de alguien necio_(1–4)
 NECTAR|Licor para el delicado paladar de los dioses
 NEGADO|Incapaz o totalmente inepto para una cosa
 NEGAR|Decir no, respondiendo a una pregunta
-NEGRA|Figura musical que vale un cuarto de la redonda
 NENA|Voz con que se llama cariñosamente a una mujer joven
 NEON|El neón es un elemento químico de número atómico 10 y símbolo Ne. Es un gas noble, incoloro
 NERD|Persona muy interesada en la tecnología, y especialmente en las computadoras
@@ -2947,7 +2941,6 @@ PELVIS|Cavidad del cuerpo humano, en la parte inferior del tronco, y en cuya for
 PENAL|Edificio o lugar donde los condenados cumplen condena grave
 PENAS|Galeras
 PENA|Castigo impuesto por autoridad legítima a quien ha cometido un delito o falta
-PENE|Órgano eréctil que presenta el macho de los vertebrados, homólogo del clítoris femenino
 PENOSO|Dificultoso, trabajoso, complicado, difícil
 PENSAR|Tener el propósito formado de hacer algo
 PEON|Jornalero que trabaja en cosas materiales que no requieren arte ni habilidad
@@ -3109,9 +3102,7 @@ POPO|Desecho sólido del alimento ingerido que se expulsa por el ano
 POP|Género musical surgido en los años 1950 en países anglófonos
 POQUER|Juego de cartas que consiste en combinar de diversas formas cinco cartas del mismo valor o del mismo color
 PORCHE|Entrada a un edificio o zona lateral del mismo cubierta por una techumbre adosada a él
-PORNO|Excesivo intento de apelar a los gustos de un determinado grupo
 PORQUE|La causa, razón o motivo
-PORRA|Palo grueso y de diámetro creciente hacia la punta, usado como arma
 PORRO|Variedad cultivar de la familia de las amarilidáceas, originaria de Europa y Asia Occidental
 PORTAL|Sala por la que se entra en un edificio
 PORTAR|Llevar algo apoyado en el cuerpo o con la mano. :*Uso: formal
@@ -4165,7 +4156,6 @@ VILLA|Casa de recreo en el campo, que no forma parte de un núcleo de población
 VILO|Se usa solo en la locución "en vilo"
 VIL|De poco valor
 VINO|Bebida alcohólica elaborada a partir de la fermentación de la uva, con o sin los hollejos
-VIOLAR|Actuar de manera prohibida por una norma
 VIOLA|Instrumento de cuerda que se toca por frotación. Es mayor que el violín
 VIOLIN|Arte o dominio en el uso del violín
 VIRAL|Propio de los virus, o relacionado con ellos

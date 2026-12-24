@@ -679,7 +679,6 @@ CAGACO|susto, muito medo, pavor
 CAGADA|ação de defecar
 CAGADO|que traja roupa impregnada, ou, que está com parte da superfície do corpo recoberta, com fezes que defecou
 CAGAO|indivíduo que defeca com muita frequência
-CAGAR|ter medo
 CAIA|o mesmo que mosquiteiro
 CAIBRA|contração muscular espasmódica e dolorosa, em geral causada pelo excesso de esforço
 CAIDO|que caiu
@@ -2464,7 +2463,6 @@ MICRO|computador pessoal, microcomputador
 MIDIA|o coletivo das indústrias de comunicação e seus profissionais envolvidos
 MIGRAR|mudar periodicamente de lugar, região etc
 MIJADO|molhado de urina
-MIJAR|urinar
 MILHAO|grande quantidade incontável
 MILHAR|mil unidades
 MILHA|medida de distância imperial que equivale a 1.609 m
@@ -2921,7 +2919,6 @@ PENA|castigo; punição; sanção
 PENDER|estar suspendido ou inclinado
 PENHOR|objeto que se dá como garantia de um contrato ou dívida
 PENICO|recipiente com formato arredondado e fundo chato
-PENIS|o mesmo que pênis
 PENOSA|ação falha do guarda-redes que permite passar para dentro do gol um lançamento de bola facilmente defensável
 PENOSO|que causa pena
 PENSAO|pagamento mensal, em um determinado prazo, onde uma pessoa paga outra
@@ -2966,8 +2963,6 @@ PIA|recipiente de pedra para líquidos
 PICADA|golpe dado com pico
 PICADO|que está picado, que tem picadas
 PICAR|dar picadas em
-PICAS|algo qualquer
-PICA|antiga lança usada por guerreiros em frente de batalha
 PICHA|falo, pênis
 PICO|cume aguçado
 PIEGAS|que apela excessivamente para o sentimento
@@ -3078,7 +3073,6 @@ PORCAO|parte de algo, pedaço, ração, dose
 PORCA|fêmea do porco
 PORCO|animal mamífero, da família dos suídeos, usado como fonte de carne para alimentação humana
 POREM|empecilho
-PORNO|pornografia
 PORQUE|razão, motivo
 PORTAL|na internet, centro aglomerador e distribuidor de conteúdo para uma série de outros sites ou subsites
 PORTAO|porta grande
@@ -3208,7 +3202,6 @@ QUISTO|saco fechado que tem uma membrana e divisão distintas do tecido circunda
 QUOTA|quinhão
 RABINO|líder religioso judaico
 RABI|rabino
-RABO|extremidade do corpo oposta à cabeça, nos peixes, répteis e alguns insetos
 RACAO|porção fixa de provisões, especialmente para soldados e marinheiros ou para civis em tempos de escassez
 RACA|conjunto de indivíduos que conservam, entre si, caracteres somáticos semelhantes
 RACHAR|dividir em rachas
@@ -3825,7 +3818,6 @@ TESTAR|deixar em testamento fazer o testamento, testemunhar
 TESTA|parte do rosto humano acima dos olhos e abaixo dos cabelos
 TESTE|ato de verificar se algo está funcionando
 TETANO|doença infecciosa grave que frequentemente pode levar à morte
-TETA|mama; úbere
 TETO|parte superior de um compartimento
 TETRA|quatro vezes
 TEXANO|habitante ou natural do Texas
@@ -4083,7 +4075,6 @@ VASO|recipiente para líquidos, sólidos, flores etc
 VASTO|de grande extensão
 VAZAR|tornar vazio
 VAZIO|o vácuo
-VEADO|animal ruminante pertencente a alguma das espécies da família dos cervídeos
 VEDA|vedação
 VEDETA|navio de guerra pequeno e ágil, normalmente usado para observar os movimentos do inimigo
 VEIA|vaso sanguíneo aferente do coração, ou seja, que conduz sangue proveniente do corpo em direção ao coração

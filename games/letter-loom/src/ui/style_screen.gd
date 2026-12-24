@@ -390,7 +390,11 @@ func _draw_card(i: int, item: Dictionary) -> void:
 				for k in 5:
 					ci.draw_circle(sw + Vector2(-20 + k * 10, -20 + (k % 2) * 8), 2.5, Color.WHITE)
 	var tx := r.position.x + 96.0
-	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y - 4), Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, 26, Look.INK)
+	# a long name shrinks to fit (German "Sonnenuntergang" was cut)
+	var name_fs := 26
+	while name_fs > 17 and Look.bold().get_string_size(Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > r.size.x - 104.0:
+		name_fs -= 1
+	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y - 4), Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, name_fs, Look.INK)
 	var sub := Tr.s("Wearing") if worn else (Tr.s("Owned") if owned else "")
 	if sub != "":
 		ci.draw_string(Look.font(), Vector2(tx, r.get_center().y + 28), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 21,

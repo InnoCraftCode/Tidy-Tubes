@@ -1173,7 +1173,6 @@ FEURIG|wie Feuer, glühend
 FEZ|orientalische Kopfbedeckung
 FIASKO|Misserfolg, Reinfall, soziale oder wirtschaftliche Katastrophe
 FICKER|derb, als Schimpfwort verwendet: jemand, der (viel) Geschlechtsverkehr hat
-FICKE|Tasche in einem Kleidungsstück
 FIDEL|Musik: historisches Streichinstrument
 FIEBER|Erhöhung der Körpertemperatur im Krankheitsfall; Schutzreaktion des Körpers, um Krankheitserreger abzutöten
 FIEDEL|Musik: mittelalterliches Streichinstrument, das als Vorläufer der Violine gilt
@@ -1257,7 +1256,6 @@ FORUM|realer oder virtueller Ort, wo Meinungen untereinander ausgetauscht werden
 FOSSA|anatomische Nomenklatur: der Graben, die längliche Grube, die Vertiefung
 FOSSIL|Zeugnis vergangenen Lebens aus der Erdgeschichte, das älter als 10.000 Jahre ist
 FOTO|mit Hilfe eines Fotoapparates erzeugtes Bild – Kurzform für Fotografie
-FOTZEN|bairisch, derb: mit der flachen Hand auf die Backe schlagen
 FOUL|Regelverstoß, bei dem der Gegenspieler mit unfairen und unsportlichen Mitteln benachteiligt wird
 FOYER|großer Vorraum in einer Oper, einem Theater, Konzertsaal oder dergleichen
 FRACHT|Kosten für die Beförderung von Waren
@@ -1881,7 +1879,6 @@ HUNGER|Verlangen nach Essen
 HUNT|ein offener kastenförmiger Förderwagen
 HUPEN|hupendes Geräusch
 HUPE|Gegenstand zum Erzeugen eines Warn- oder Signaltones
-HUREN|sich liederlich aufführen
 HURRA|der Hurraruf, der sowohl zum Jubel, zur Freude als auch zum Angriff gerufen wird
 HURTIG|mit hoher Geschwindigkeit
 HUSTEN|eine Erkältungskrankheit, wo man oft kräftig husten muss
@@ -2950,7 +2947,6 @@ MÖPSE|umgangssprachlich: weibliche Brüste
 MÖRDER|Mensch, der mindestens eine Person vorsätzlich getötet und mindestens ein Mordmerkmal verwirklicht hat
 MÖRSER|dickwandiges Gefäß zum Zerstoßen von Pflanzenteilen oder Ähnlichem mittels eines Stößels
 MÖRTEL|Mittel zur festen Verbindung von Steinen
-MÖSE|derb: äußere Geschlechtsorgane der Frau
 MÖWE|mittelgroßer bis großer schwimmfähiger
 MÜCKE|kleines zweiflügliges Stechinsekt (Diptera, Unterordnung Nematocera), besonders Stechmücke
 MÜDE|schläfrig, schlafbedürftig
@@ -3004,7 +3000,6 @@ NATUR|Welt der Natur (im Gegensatz zu der durch den Menschen geschaffenen Welt d
 NAT|im Volksglauben in Myanmar verehrte Geisterwesen
 NAVAJO|die größte indigene nordamerikanische Sprache, die im Südwesten der USA gesprochen wird
 NAVI|kurz für: Navigationsgerät
-NAZI|Schimpfwort, Beleidigung, zum Beispiel mit Betonung auf Ausländerfeindlichkeit
 NEBEL|Gemisch fein verteilter Flüssigkeitströpfchen, meistens Wassertröpfchen, und/oder Eiskristalle in Gasen
 NEBLIG|von Nebel erfüllt
 NECKEN|jemanden auf eine milde Art ein wenig reizen; jemanden freundschaftlich „ärgern“
@@ -3241,7 +3236,6 @@ PEIN|Schmerz, Qual
 PELLE|äußere Hülle
 PELZ|behaartes Tierfell
 PENDEL|an einer Stange (manchmal auch Schnur oder Seil) herabhängende Masse, die hin- und herschwingt
-PENIS|männliches Geschlechtsorgan verschiedener Tiere, so auch des Menschen
 PENNEN|umgangssprachlich: schlafen
 PENNER|Person mit ungepflegtem Äußeren, die sich auf der Straße aufhält und vermutlich kein Heim hat; Obdachloser
 PENNE|Schülerjargon: salopper bis oft leicht negativer Ausdruck für eine (höhere) Schule
@@ -3309,7 +3303,6 @@ PIPS|„krankhafter Belag auf der Zunge … beim Geflügel“
 PIRAT|Räuber, der Schiffe oder Flugzeuge überfällt
 PISSEN|Entleeren der Blase
 PISSER|derb: ein Mann der uriniert
-PISSE|flüssige Ausscheidung der Blase, Urin
 PISTE|wenig befestigte Straße
 PIXEL|kleinstes Bildelement einer digitalen Rastergrafik
 PIZZA|ein Gericht der italienischen Küche, welches aus einem Fladenbrot aus Hefeteig
@@ -3358,7 +3351,6 @@ POPE|Geistlicher einer orthodoxen Kirche
 POPO|umgangssprachlich: Gesäß (menschlicher Körperteil, auf dem gesessen wird)
 POPPEN|die Form verändern, das Wort wird bei der Veränderung eines Lebensmittels durch Hitze und Druck verwendet
 POP|Kurzform von: Popmusik, einer zeitgenössischen Form der Unterhaltungsmusik
-PORNO|Medium, das pornografische Inhalte aufweist
 PORTAL|Tor, Zugang, Pforte, architektonisch verzierter Eingang und Ausgang
 PORTER|dunkles, malziges Bier
 PORTO|Kosten, die für Postsendungen fällig werden
@@ -3415,7 +3407,6 @@ PUDEL|eine mittelgroße Hunderasse mit häufig lockigem Fell
 PUDERN|Puder auftragen
 PUDER|pulverförmige Substanz, beispielsweise als Kosmetikum
 PUFFER|Stoßdämpfer, zum Beispiel bei Schienenfahrzeugen
-PUFF|leichter, harmloser Schlag
 PULLE|umgangssprachlich: Flasche
 PULLI|umgangssprachlich: Pullover oder Pullunder
 PULS|an den Schlagadern (Arterien) fühlbare Druckwelle
@@ -3892,7 +3883,6 @@ SESSEL|einsitziges Polstermöbelstück
 SETH|altägyptische Gottheit
 SETZEN|jemanden oder etwas in eine sitzende Position bringen
 SEUCHE|Infektionskrankheit, die weit verbreitt bei Mensch oder Tier auftritt
-SEXY|umgangssprachlich: gut; cool; ein angenehmes Gefühl erzeugend
 SHARON|eine Sonderform der Kaki-Frucht mit deutlich weniger Tannin
 SHERPA|Angehöriger eines in Ostnepal ansässigen Bergvolkes mit tibetischer Sprache
 SHERRY|gelblicher Likörwein aus Spanien

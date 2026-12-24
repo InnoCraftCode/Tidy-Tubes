@@ -2051,7 +2051,6 @@ PELO|piccola formazione sottile e filiforme che cresce sulla pelle di uomini e d
 PENALE|pagamento obbligatorio del mancato adempimento di un contratto
 PENA|sofferenza
 PENDIO|luogo in pendenza
-PENE|organo riproduttivo maschile
 PENNA|appendice modulare, leggera e fibrosa
 PENNY|un centesimo di sterlina
 PENOSO|che suscita pena
@@ -2776,7 +2775,6 @@ STUCCO|impasto finissimo a base di gesso
 STUDIO|luogo di registrazione
 STUFA|apparecchiatura per il riscaldamento delle case
 STUFO|aggettivo
-STUPRO|reato contraddistinto da un atto sessuale imposto con la violenza
 SUA|pronome possessivo femminile singolare
 SUBIRE|sopportare qualcosa di sgradevole contro la propria volontà
 SUBITO|immediato, improvviso

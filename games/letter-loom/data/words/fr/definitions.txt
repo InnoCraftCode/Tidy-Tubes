@@ -207,7 +207,6 @@ AMPLI|Rembourrage de soutien-gorge
 AMPUTE|Personne qui a subi une amputation
 AMUSER|Divertir par des choses agréables
 ANALE|Sodomie
-ANAL|Relatif à l’anus
 ANANAS|Non usuel de Ananas comosus plante herbacée acaule, tropicale, originaire d’Amérique Centrale
 ANA|S’emploie isolément pour désigner un recueil de pensées, un almanach
 ANCIEN|Personne âgée
@@ -239,7 +238,6 @@ ANTAN|Autrefois
 ANTI|Personne opposée ou hostile à un projet
 ANTRE|Caverne, grotte naturelle
 ANUBIS|Singe cynocéphale (Papio anubis) des régions sèches de l’Afrique
-ANUS|Orifice du rectum par lequel se termine l’intestin
 AORTE|Artère qui sort du ventricule gauche du cœur
 AOUT|Huitième mois de l’année du calendrier grégorien, constitué de 31 jours
 APACHE|Individu peu recommandable, indigne de considération
@@ -415,8 +413,6 @@ BAILLE|Demi-futaille à un seul fond, en forme de baquet, qui sert à divers usa
 BAIL|Contrat par lequel on donne à quelqu’un la jouissance d’une chose
 BAINS|Appartements destinés aux bains
 BAIN|Action de baigner ou de se baigner
-BAISER|Contact de la bouche sur le visage, sur les lèvres, sur quelque partie du corps d’un individu, par amitié
-BAISE|Baiser
 BAISSE|Action de baisser de niveau
 BAI|T Couleur brun rouge
 BALADE|Promenade sans but précis
@@ -743,7 +739,6 @@ BRAGA|En Russie, bière obtenue par la fermentation naturelle du millet et de l�
 BRAISE|Bois réduit en charbons ardents
 BRANDI|Agité de la main, comme pour frapper ou pour exhiber
 BRANDY|Eau-de-vie de vin
-BRANLE|Oscillation, mouvement qui porte un corps tantôt d’un côté, tantôt de l’autre; l'espace ainsi parcouru
 BRAN|Partie la plus grossière du son de céréale
 BRAQUE|Race de chien d’arrêt originaires du continent européen, à oreilles pendantes et le plus souvent à poil court
 BRASSE|Mesure de la longueur des deux bras
@@ -1041,7 +1036,6 @@ CHICHE|Qui est chétif, mesquin
 CHICHI|1. (Familier) Attitude maniérée
 CHIC|Élégance extrême
 CHIEN|Mammifère carnivore
-CHIE|Bien fait, réussi, soigné
 CHIFFE|Mauvaise étoffe, loque
 CHILI|Mélange d’épices utilisé dans la cuisine mexicaine
 CHIMIE|Étude d’une molécule ou d’un groupe de molécules
@@ -1692,7 +1686,6 @@ DURE|Femme pleine de dureté, insensible ou très sévère
 DURHAM|Synonyme de shorthorn (race de bovins)
 DUR|Ce qui est ferme, solide
 DUVET|Ensemble des plumes courtes, molles et frisées
-DYKE|Lame de roche magmatique qui s’est infiltrée dans une fissure de l’encaissant
 DYNAMO|Machine à courant continu fonctionnant en générateur électrique
 EAGLE|Performance d’un joueur ou d’une joueuse qui réussit deux coups sous le par
 EARL|Titre de noblesse britannique, équivalant au comte français ou au Graf allemand
@@ -3542,7 +3535,6 @@ NAVRE|Qui exprime la tristesse
 NAZE|Nasse
 NAZIE|Femme nazie
 NAZIR|Ascète juif, naziréen
-NAZI|Membre du parti nazi d’Adolf Hitler
 NEANT|État d’inexistence des êtres et des choses
 NECTAR|Boisson composée de jus de fruit, d’eau et de sucre
 NEIGER|Tomber des nuages, en parlant de la neige
@@ -3566,7 +3558,6 @@ NEZ|Appendice au milieu de la figure d’un humain
 NIAISE|Femme sotte
 NIAIS|Personne sotte
 NICHE|Enfoncement pratiqué dans l’épaisseur d’un mur pour y placer une statue un buste, un vase, un poêle, etc
-NICHON|Sein d'une femme
 NICKEL|Élément chimique
 NID|abri d’oiseau
 NIECE|Fille du frère ou de la sœur
@@ -3897,7 +3888,6 @@ PENCHE|Qui est incliné, qui dévie de la verticale
 PENDRE|Attacher une chose, une personne ou un animal en haut par une de ses parties
 PENDUE|Femme pendue
 PENDU|Condamné à mort par pendaison
-PENIS|Organe mâle de copulation et de miction chez les mammifères, certains oiseaux ou d’autres animaux
 PENNY|Pièce de monnaie au Royaume-Uni, qui a la valeur d’un centième d’une livre depuis la réforme monétaire de 1971
 PENSEE|Toute opération de l’esprit, de la conscience
 PENSER|Opération consciente de la pensée ; pensée
@@ -4021,8 +4011,6 @@ PIQURE|Petite blessure que fait une chose ou un animal qui pique
 PIRATE|Aventurier qui se livre au brigandage sur mer
 PIRE|S’emploie aussi comme superlatif, et alors il est toujours précédé de l’article
 PIRON|Oison
-PISSER|Uriner
-PISSE|synonyme familier de urine
 PISTER|Suivre les traces d’un animal
 PISTE|Trace qu’a laissée un animal ou un homme sur le sol où il a marché
 PISTON|Cylindre mobile dans le corps d’une pompe, organe de machine constitué par une cloison
@@ -4124,7 +4112,6 @@ POPPER|Leurre flottant ramené au bout d’une ligne à la surface de l’eau, e
 POP|Musique populaire née dans les années 1960 qui met plus l’accent sur les mélodies et les harmonies vocales
 PORCHE|Portique, lieu couvert à l’entrée d’un temple, d’une église, ou même d’un palais
 PORC|Mammifère omnivore très répandu dans le monde
-PORNO|Film pornographique ; film X
 PORTEE|En zoologie
 PORTER|Type de bière anglaise de couleur noire opaque
 PORTE|Ouverture battante dans un mur qui permet d’entrer ou sortir d’un endroit
@@ -4830,7 +4817,6 @@ SEVE|Liquide nutritif formé des sucs
 SEVIR|Exercer la répression avec rigueur, contre les personnes, leurs actes
 SEVRER|Cesser l’allaitement
 SEXUEL|Qui aime faire l’amour, qui provoque cet instinct chez l’autre
-SEXY|Attrayant
 SGT|Sergent
 SHACK|Cabane, chaumière
 SHAKA|Geste de la main avec le pouce et l'annulaire dressé, signifiant « bonjour » ou « OK »
@@ -5593,10 +5579,7 @@ VIL|Qui est bas, abject, méprisable
 VINGT|Nombre 20, entier naturel après dix-neuf
 VINYLE|Alkyle de l’éthylène où un atome d’hydrogène est remplacé par un radical lié à la base -CH=CH2
 VIN|Boisson alcoolique obtenue par fermentation du jus de raisin et connue depuis plusieurs millénaires
-VIOLA|Synonyme de berimbau
-VIOLER|Enfreindre, porter atteinte à, attenter à
 VIOLET|Couleur violette. #7f00ff
-VIOLE|Instrument de musique à six ou sept cordes, dont on joue avec un archet
 VIOLON|Luth à manche court dont la touche lisse est dépourvue de frettes
 VIOL|Violence que l’on fait à une personne sans consentement, par la force ou la ruse
 VIPERE|Serpent

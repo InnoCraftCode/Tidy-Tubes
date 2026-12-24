@@ -4,7 +4,7 @@
 //   ar: words are written in tile order, left to right (the reverse of reading order)
 const fs = require("fs"), path = require("path");
 const [lang, tsv, out] = process.argv.slice(2);
-const DESIGN = { 3: 300, 4: 1200, 5: 1450 };
+const DESIGN = { 3: 500, 4: 2000, 5: 2000 }; // raised 2026-12-23 (before these languages were released)
 const rows = fs.readFileSync(tsv, "utf8").trim().split("\n").map((l) => l.split("\t")).map((r) => [r[0], r[1].split("|"), r[2], r[3]]);
 const code = {};
 if (lang === "hi") { // the most frequent aksharas get the first codes

@@ -456,6 +456,17 @@ func set_language(code: String) -> void:
 var words_language := "en"       ## language of the puzzle words (English when the game language has none)
 
 
+## The word book of the current puzzle language: a word found in another language waits there
+## (an English word in the Arabic book showed reversed, without its definition).
+func book_words() -> Array:
+	var out := []
+	for w in word_book.keys():
+		if words.known.has(w):
+			out.append(w)
+	out.sort()
+	return out
+
+
 ## A word as the player reads it (see WordList.shown).
 func word_text(word: String) -> String:
 	return words.shown(word)

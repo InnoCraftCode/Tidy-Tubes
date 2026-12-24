@@ -43,3 +43,12 @@ node tidy_tsv.js fr_words.tsv freq_fr.txt freq_en.txt fr_tidy.tsv   # drops word
 node build_lang.js fr fr_tidy.tsv ../../data/words/fr
 ```
 filter_extract.js also skips senses that are a language, a letter, a symbol or an abbreviation.
+
+### Inflected forms a player may form (2026-12-24)
+
+```bash
+gzip -dc fr-extract.jsonl.gz | node accept_extract.js fr freq_fr.txt fr_accept.txt   # plurals, conjugations
+node build_lang.js fr fr_tidy.tsv ../../data/words/fr fr_accept.txt
+```
+Always pass the accept file (4th argument), otherwise the plurals and conjugations are lost. Put every vulgar
+form in blocked_<code>.txt, not only the base word. Tests by part: `run_tests.gd -- core`, `-- fr`, `-- ar`...

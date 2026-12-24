@@ -87,8 +87,8 @@ func _ready() -> void:
 	tapestry_button = nav[1]
 	if Game.tapestry_to_claim():
 		tapestry_button.badge = "!"
-	if Game.word_book.size() > 0:
-		nav[2].badge = str(mini(Game.word_book.size(), 99))
+	if Game.book_words().size() > 0:
+		nav[2].badge = str(mini(Game.book_words().size(), 99))
 	if Game.collections_ready() > 0:
 		nav[2].badge = "!"
 	coins_button = IconButton.make("", "", _free_coins, "flat")
@@ -173,7 +173,7 @@ func safe_top_color() -> Color:
 func refresh() -> void:
 	_refresh_play()
 	tapestry_button.badge = "!" if Game.tapestry_to_claim() else ""
-	nav[2].badge = str(mini(Game.word_book.size(), 99)) if Game.word_book.size() > 0 else ""
+	nav[2].badge = str(mini(Game.book_words().size(), 99)) if Game.book_words().size() > 0 else ""
 	if Game.collections_ready() > 0:
 		nav[2].badge = "!"
 	for b in nav:

@@ -37,9 +37,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 10)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(grid)
-	var found: Array = Game.word_book.keys()
-	found.sort()
-	for w in found:
+	for w in Game.book_words():
 		var b := Button.new()
 		b.text = Game.word_text(w)
 		b.custom_minimum_size = Vector2(0, 72)
@@ -127,7 +125,7 @@ func _draw_family(card: Button, f: int) -> void:
 
 func _draw() -> void:
 	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Word book"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
-	var n := Game.word_book.size()
+	var n := Game.book_words().size()
 	var line := Tr.f("%d bonus word found", n) if n == 1 else Tr.f("%d bonus words found", n)
 	draw_string(Look.font(), Vector2(0, 140), line, HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Look.INK)
 	var help := Tr.s("Tap a word to see what it means.") if n > 0 else Tr.f("Make a row read a word nobody planned: it lands here, +%d coins.", Economy.BONUS_WORD_COINS)

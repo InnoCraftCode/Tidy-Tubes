@@ -678,7 +678,13 @@ func _win_button(text: String, soft: bool, parent: Container) -> Button:
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if soft:
 		Look.soften(b)
-	b.resized.connect(func(): b.pivot_offset = b.size / 2.0)
+	b.resized.connect(func():
+		b.pivot_offset = b.size / 2.0
+		if parent != win_panel: # a long label shrinks before it is cut (German "Wandteppich")
+			var fs := 24
+			while fs > 14 and b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.size.x - b.get_theme_stylebox("normal").get_minimum_size().x - 4.0:
+				fs -= 1
+			b.add_theme_font_size_override("font_size", fs))
 	parent.add_child(b)
 	return b
 
