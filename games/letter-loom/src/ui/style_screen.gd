@@ -4,6 +4,8 @@ extends Control
 ## theme, bought with coins (2026-11-26: a full shop, rare items cost a lot and wait for a level).
 ## A live preview at the top wears the selection (the Map tab shows a little landscape); the
 ## cards scroll under five tabs; tapping a card wears an owned style or offers to buy it.
+## The cards and the still part of the preview are pictures (Baked), painted again only when
+## something on them changes; Purl, the weather and the celebration are drawn live on top.
 ## Cosmetic only. Draws and routes taps only; prices and saving live in Game/Styles.
 
 const KINDS := ["purl", "fx", "tiles", "bg", "map"]
@@ -29,6 +31,12 @@ var scroll := 0.0
 var press_y := 0.0
 var press_scroll := 0.0
 var dragging := false
+var cards: Baked                 ## every card of the tab, slid by the scroll
+var stage: Baked                 ## title, preview panel, its tiles or its landscape
+var live: Control                ## over the cards: a bouncing card, the press, sparks, the scroll bar
+var live_was := false            ## something was drawn on `live` last frame
+var drawn_scroll := -1.0
+var calm := 0.0                  ## seconds since the preview was last drawn
 
 
 func _ready() -> void:
@@ -42,9 +50,17 @@ func _ready() -> void:
 		tabs.append(b)
 	grid = Control.new()
 	grid.clip_contents = true
-	grid.draw.connect(_draw_grid)
 	grid.gui_input.connect(_grid_input)
 	add_child(grid)
+	cards = Baked.make(_paint_cards)
+	grid.add_child(cards)
+	live = Control.new()
+	live.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	live.draw.connect(_draw_live)
+	grid.add_child(live)
+	stage = Baked.make(_paint_stage)
+	stage.show_behind_parent = true
+	add_child(stage)
 	# back: a round arrow at the top left, like every app (owner, 2026-11-26)
 	back = IconButton.make("back", "", func(): main.show_home(), "plum")
 	add_child(back)
@@ -83,6 +99,8 @@ func _layout() -> void:
 		tabs[i].pivot_offset = tabs[i].size / 2.0
 	grid.position = Vector2(x, _tabs_y() + 88.0)
 	grid.size = Vector2(w, size.y - grid.position.y - 24.0)
+	live.size = grid.size
+	drawn_scroll = -1.0
 	back.position = Vector2(20, 38)
 	back.size = Vector2(76, 76)
 	back.pivot_offset = back.size / 2.0
@@ -97,8 +115,22 @@ func _tabs_y() -> float:
 
 
 func _card(i: int) -> Rect2:
+	return _place(i, scroll)
+
+
+func _place(i: int, scrolled: float) -> Rect2:
 	var cw := (grid.size.x - 16.0) / COLS
-	return Rect2((i % COLS) * (cw + 16.0), 6.0 + (i / COLS) * (CARD_H + GAP) - scroll, cw, CARD_H)
+	return Rect2((i % COLS) * (cw + 16.0), 6.0 + (i / COLS) * (CARD_H + GAP) - scrolled, cw, CARD_H)
+
+
+## Height of all the cards, with room under the last ones for their shadow.
+func _cards_h() -> float:
+	return ceili(Styles.items(kind).size() / float(COLS)) * (CARD_H + GAP) + 24.0
+
+
+## Moves at full speed while something moves (main.gd slows the game down otherwise).
+func lively() -> bool:
+	return dragging or celebrate > 0.0 or not bounce.is_empty() or not particles.is_empty()
 
 
 func _max_scroll() -> float:
@@ -209,48 +241,77 @@ func _process(delta: float) -> void:
 		p["rot"] += 5.0 * delta
 	particles = particles.filter(func(p): return p["life"] > 0.0)
 	shown_coins = move_toward(shown_coins, float(Game.coins), maxf(40.0, absf(Game.coins - shown_coins) * 3.0) * delta)
-	queue_redraw()
-	grid.queue_redraw()
+	# what the cards show: the tab, what is worn, owned, affordable or reached, and the bouncing holes
+	cards.refresh(Vector2(grid.size.x, _cards_h()), [kind, Game.equipped(kind), Game.owned_styles.size(), Game.coins, Game.unlocked, bounce.keys()])
+	cards.slide_to(-scroll)
+	stage.refresh(Vector2(size.x, _tabs_y()), [kind, Game.tile_style, Game.map_style, Game.high_contrast])
+	var busy := pressed >= 0 or not bounce.is_empty() or not particles.is_empty()
+	if busy or live_was or scroll != drawn_scroll:
+		live.queue_redraw()
+		drawn_scroll = scroll
+	live_was = busy
+	calm += delta
+	if calm >= Look.CALM_S:
+		calm = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:
-	draw_string(Look.bold(), Vector2(0, 92), Tr.s("Style shop"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
 	var spin := absf(cos(t * 2.2)) if not Game.reduce_motion else 1.0
 	draw_set_transform(Vector2(size.x / 2.0 - 40, 124), 0.0, Vector2(maxf(0.25, spin), 1.0))
 	Look.coin(self, Vector2.ZERO, 14)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_string(Look.font(), Vector2(size.x / 2.0 - 18, 134), Styles.money(int(round(shown_coins))), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Look.INK)
 	if kind == "map":
-		_draw_map_preview()
+		_draw_map_life()
 	else:
-		_draw_preview()
+		var r := _preview_rect()
+		var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * (0.7 if celebrate > 0.0 else 0.15)
+		Look.purl(self, Vector2(r.end.x - 74.0, r.get_center().y + 20.0), 40.0, t, hop, 1.0 if celebrate > 0.0 else 0.5, -0.6)
 
 
-func _draw_grid() -> void:
+func _paint_stage(ci: CanvasItem) -> void:
+	ci.draw_string(Look.bold(), Vector2(0, 92), Tr.s("Style shop"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Look.INK)
+	if kind == "map":
+		_paint_map_preview(ci)
+	else:
+		_paint_preview(ci)
+
+
+func _paint_cards(ci: CanvasItem) -> void:
 	var items := Styles.items(kind)
 	for i in items.size():
-		var r := _card(i)
-		if r.end.y < -10.0 or r.position.y > grid.size.y + 10.0:
-			continue
-		_draw_card(i, items[i])
+		if not bounce.has(i): # a bouncing card is drawn live
+			_draw_card(ci, i, items[i], _place(i, 0.0))
+
+
+func _draw_live() -> void:
+	var items := Styles.items(kind)
+	for i in bounce:
+		_draw_card(live, i, items[i], _card(i))
+	if pressed >= 0 and not bounce.has(pressed):
+		var shade := StyleBoxFlat.new()
+		shade.bg_color = Color(Look.INK, 0.1)
+		shade.set_corner_radius_all(28)
+		live.draw_style_box(shade, _card(pressed))
 	for p in particles:
 		var k: float = p["life"] / p["max"]
-		Look.spark(grid, p["p"], p["r"] * (0.4 + 0.6 * sin(k * PI)), Color(p["c"], clampf(p["life"] * 2.0, 0.0, 1.0)), p["rot"])
+		Look.spark(live, p["p"], p["r"] * (0.4 + 0.6 * sin(k * PI)), Color(p["c"], clampf(p["life"] * 2.0, 0.0, 1.0)), p["rot"])
 	if _max_scroll() > 0.0: # a thin bar shows there is more below
 		var frac := scroll / _max_scroll()
 		var bar_h := grid.size.y * grid.size.y / (grid.size.y + _max_scroll())
-		grid.draw_rect(Rect2(grid.size.x - 5.0, frac * (grid.size.y - bar_h), 4.0, bar_h), Color(Look.INK, 0.2))
+		live.draw_rect(Rect2(grid.size.x - 5.0, frac * (grid.size.y - bar_h), 4.0, bar_h), Color(Look.INK, 0.2))
 
 
-## What the selection looks like: two rows of tiles (the lower one lit) and Purl with its effect.
-func _draw_preview() -> void:
+## What the selection looks like: two rows of tiles, the lower one lit (Purl stands beside them).
+func _paint_preview(ci: CanvasItem) -> void:
 	var r := _preview_rect()
 	var panel := Look.card(Color("#FFFAF0"), 28, 3, 6.0)
 	if Look.ART_3D:
 		panel.bg_color = Color(1, 1, 1, 0.45)
 		panel.border_color = Color(Look.WOOD, 0.35)
 		panel.set_border_width_all(2)
-	draw_style_box(panel, r)
+	ci.draw_style_box(panel, r)
 	var cell := minf(66.0, (r.size.x - 180.0) / 5.0)
 	var x0 := r.position.x + 28.0
 	var y0 := r.get_center().y - cell
@@ -259,16 +320,14 @@ func _draw_preview() -> void:
 		var lit := row == 1
 		for c in 5:
 			var tile := Rect2(x0 + c * cell, y0 + row * cell, cell, cell).grow(-4)
-			draw_style_box(Look.tile_box(lit), tile)
+			ci.draw_style_box(Look.tile_box(lit), tile)
 			var fs := int(cell * 0.56)
-			draw_string(Look.bold(), tile.position + Vector2(0, tile.size.y * 0.5 + fs * 0.34), word[c],
+			ci.draw_string(Look.bold(), tile.position + Vector2(0, tile.size.y * 0.5 + fs * 0.34), word[c],
 				HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, fs, Look.tile_ink(lit))
-	var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * (0.7 if celebrate > 0.0 else 0.15)
-	Look.purl(self, Vector2(r.end.x - 74.0, r.get_center().y + 20.0), 40.0, t, hop, 1.0 if celebrate > 0.0 else 0.5, -0.6)
 
 
-## The Map tab: a little landscape in the worn theme, with its weather and Purl on the road.
-func _draw_map_preview() -> void:
+## The Map tab: a little landscape in the worn theme.
+func _paint_map_preview(ci: CanvasItem) -> void:
 	var r := _preview_rect()
 	var th := Styles.find(Game.map_style)
 	var ground := Color("#9DD36B").lerp(Color(String(th["ground"])), float(th["mix"]))
@@ -277,20 +336,28 @@ func _draw_map_preview() -> void:
 	if Look.ART_3D:
 		panel.border_color = ground.darkened(0.25)
 		panel.set_border_width_all(3)
-	draw_style_box(panel, r)
+	ci.draw_style_box(panel, r)
 	var road := PackedVector2Array()
 	for k in 13:
 		var u := k / 12.0
 		road.append(Vector2(lerpf(r.position.x + 30.0, r.end.x - 30.0, u), r.get_center().y + 30.0 + sin(u * 5.0) * 30.0))
-	draw_polyline(road, Color("#CDB57E"), 30.0, true)
-	draw_polyline(road, Color("#EEDDB0"), 22.0, true)
+	ci.draw_polyline(road, Color("#CDB57E"), 30.0, true)
+	ci.draw_polyline(road, Color("#EEDDB0"), 22.0, true)
 	for k in 5:
 		var p := Vector2(r.position.x + 70.0 + k * (r.size.x - 140.0) / 4.0, r.position.y + 70.0 + (k % 2) * 110.0)
-		draw_circle(p + Vector2(8, 20), 22.0, Color(0, 0, 0, 0.12))
-		draw_rect(Rect2(p + Vector2(-4, 4), Vector2(8, 18)), Color("#8A5A32"))
-		draw_circle(p + Vector2(0, -6), 24.0, Color(String(leaves[0])))
-		draw_circle(p + Vector2(-5, -11), 18.0, Color(String(leaves[1])))
-		draw_circle(p + Vector2(-10, -17), 8.0, Color(String(leaves[2])))
+		ci.draw_circle(p + Vector2(8, 20), 22.0, Color(0, 0, 0, 0.12))
+		ci.draw_rect(Rect2(p + Vector2(-4, 4), Vector2(8, 18)), Color("#8A5A32"))
+		ci.draw_circle(p + Vector2(0, -6), 24.0, Color(String(leaves[0])))
+		ci.draw_circle(p + Vector2(-5, -11), 18.0, Color(String(leaves[1])))
+		ci.draw_circle(p + Vector2(-10, -17), 8.0, Color(String(leaves[2])))
+	ci.draw_string(Look.bold(), r.position + Vector2(0, 40), Tr.s(th["name"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color.WHITE)
+
+
+## Its weather, and Purl on the road.
+func _draw_map_life() -> void:
+	var r := _preview_rect()
+	var th := Styles.find(Game.map_style)
+	var leaves: Array = th["leaf"]
 	var tt := 0.0 if Game.reduce_motion else t
 	for k in 18:
 		var x := r.position.x + fmod(k * 97.0 + tt * 10.0, r.size.x)
@@ -316,11 +383,9 @@ func _draw_map_preview() -> void:
 				Look.spark(self, Vector2(x, y), 5.0 + 3.0 * sin(tt * 2.2 + k), Color(1.0, 0.97, 0.8, 0.9), k)
 	var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * 0.2
 	Look.purl(self, Vector2(r.get_center().x, r.get_center().y + 4.0), 30.0, t, hop, 0.6, 0.0)
-	draw_string(Look.bold(), r.position + Vector2(0, 40), Tr.s(th["name"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color.WHITE)
 
 
-func _draw_card(i: int, item: Dictionary) -> void:
-	var r := _card(i)
+func _draw_card(ci: CanvasItem, i: int, item: Dictionary, r: Rect2) -> void:
 	var id: String = item["id"]
 	var worn := Game.equipped(kind) == id
 	var owned := Game.owns(id)
@@ -329,15 +394,12 @@ func _draw_card(i: int, item: Dictionary) -> void:
 	var grow := 0.0
 	if bounce.has(i) and not Game.reduce_motion:
 		grow = 8.0 * sin(bounce[i] / 0.6 * PI)
-	if i == pressed:
-		grow -= 3.0
 	r = r.grow(grow)
-	var ci := grid
-	var tt := 0.0 if Game.reduce_motion else t
+	var tt := 1.3 # a still picture: the live Purl above shows the movement
 	var face := Color("#FFF8EC") if not worn else Color("#FFF1CC")
 	if locked:
 		face = Color("#EFE6D8")
-	var box := Look.card(face, 22, 3, 2.0 if i == pressed else 5.0)
+	var box := Look.card(face, 22, 3, 5.0)
 	if Look.ART_3D:
 		box.border_color = Look.HONEY_DEEP if worn else Color(Look.WOOD, 0.45)
 		box.set_border_width_all(4 if worn else 2)
@@ -372,10 +434,10 @@ func _draw_card(i: int, item: Dictionary) -> void:
 			var tint := Styles.colour(id, "tint")
 			ci.draw_circle(sw, 30.0, Color(tint, 0.25))
 			if item["fx"] != "":
-				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, t, true, item)
+				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, tt, true, item)
 			ci.draw_circle(sw + Vector2(0, 6), 14.0, Look.TEAL)
 			if item["fx"] != "":
-				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, t, false, item)
+				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, tt, false, item)
 		"tiles":
 			var tile := Rect2(sw - Vector2(28, 28), Vector2(56, 56))
 			var b := StyleBoxFlat.new()

@@ -176,7 +176,11 @@ Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glo
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
 
-## 2026-12-24: AAB 1.0.14 = versionCode 29 (a fuller, more expensive shop). Next 30
+## 2026-12-24: AAB 1.0.15 = versionCode 30 (a smooth shop). Next 31
+- The shop's cards and preview are pictures (`Baked`), painted again only when something on them changes: 323-444 draw calls
+  a frame became 79. Icons in the cards are still; the worn Purl above stays alive. Reuse `Baked` for any page full of cards.
+
+## 2026-12-24: AAB 1.0.14 = versionCode 29 (a fuller, more expensive shop)
 - 93 styles (was 46): new Purl patterns (leopard, marble, lava, pearl, gems, diamond, royal with a crown), effects, tiles,
   backgrounds and map themes with their weather. Prices 300 to 60 000 coins (was 150 to 6 000); already bought styles stay owned.
 - Ranks by price (`Styles.rank_of`): rare 4 000, epic 10 000, legendary 25 000. Render with `tests/capture_shop.gd`.

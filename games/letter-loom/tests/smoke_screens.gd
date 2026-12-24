@@ -244,6 +244,15 @@ func _run() -> void:
 	await _frames(6)
 	print("Smoke: rush boards=%d score=%d best=%d card=%s" % [rush_boards, rush.score, game.rush_best, str(rush.dialog != null)])
 	main.show_style()
+	await _frames(5)
+	var painted: int = main.current.cards.paints
+	main.current.scroll = main.current._max_scroll()
+	await _frames(10)
+	print("Smoke: shop cards painted once, scrolling paints nothing: ", painted >= 1 and main.current.cards.paints == painted)
+	main.current._tab("fx")
+	await _frames(3)
+	print("Smoke: another shop tab paints its cards: ", main.current.cards.paints == painted + 1)
+	main.current._tab("purl")
 	await _frames(4)
 	for kind in ["purl", "tiles", "bg"]:
 		main.current._tab(kind)
