@@ -1,4 +1,4 @@
-// Store listing texts of Purlword in every language the game speaks (2026-12-23, version 1.0.16).
+// Store listing texts of Purlword in every language the game speaks (2026-12-23, version 1.0.17).
 // node listing-translations.js  -> rewrites ../listing.json "languages" (en-US first), then run
 // tools/store/export-listing-csv.ps1 -Game purlword for the review CSV.
 // Honesty rules (Play metadata policy): themed boards and the word book's families exist in English
@@ -36,7 +36,7 @@ const EN = {
     "",
     "English definitions from WordNet 3.0, Copyright 2006 by Princeton University. Other languages: word lists and definitions from Wiktionary and FrequencyWords (OpenSubtitles), CC BY-SA 4.0."
   ],
-  releaseNotes: "Version 1.0.16\nPurlword, more refined than ever.\n• A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.\n• A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.\n• Silky smooth: the map glides under your finger and your phone works less.\n• Word Rush: keep the thrill going with 30 extra seconds (optional video).\n• Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.",
+  releaseNotes: "Version 1.0.17\nPurlword, more refined than ever.\n• A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.\n• A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.\n• Silky smooth: the map glides under your finger and your phone works less.\n• Word Rush: keep the thrill going with 30 extra seconds (optional video).\n• Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.",
   captions: ["Slide the letters,\n*light up words!*","Every row\n*becomes a word*","Few moves,\n*three stars!*","Explore\n*a living map*","Race the clock in\n*Word Rush*","A fresh puzzle\n*every day*","*93 styles*\nto collect","Tap a word,\n*learn its meaning*"]
 };
 
@@ -70,7 +70,7 @@ const FR = {
     "",
     "Listes de mots et définitions en français : Wiktionnaire et FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Définitions anglaises : WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Version 1.0.16\nPurlword, plus raffiné que jamais.\n• Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.\n• Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.\n• Une fluidité soyeuse : la carte glisse sous le doigt et votre téléphone travaille moins.\n• Course aux mots : prolongez le frisson de 30 secondes (vidéo facultative).\n• Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.",
+  releaseNotes: "Version 1.0.17\nPurlword, plus raffiné que jamais.\n• Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.\n• Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.\n• Une fluidité soyeuse : la carte glisse sous le doigt et votre téléphone travaille moins.\n• Course aux mots : prolongez le frisson de 30 secondes (vidéo facultative).\n• Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.",
   captions: ["Glissez les lettres,\n*illuminez les mots !*","Chaque ligne\n*devient un mot*","Peu de coups,\n*trois étoiles !*","Explorez\n*une carte vivante*","Battez le chrono :\n*Course aux mots*","Un nouveau puzzle\n*chaque jour*","*93 styles*\nà collectionner","Touchez un mot,\n*découvrez son sens*"]
 };
 
@@ -104,7 +104,7 @@ const ES = {
     "",
     "Listas de palabras y definiciones en español: Wikcionario y FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definiciones en inglés: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versión 1.0.16\nPurlword, más refinado que nunca.\n• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.\n• Un mundo de palabras: 10 idiomas, de los menús a los puzles, y un vocabulario mucho más rico.\n• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.\n• Carrera de palabras: alarga la emoción 30 segundos (vídeo opcional).\n• Corregido: las monedas ganadas con vídeos se guardan al instante, aunque cierres el juego.",
+  releaseNotes: "Versión 1.0.17\nPurlword, más refinado que nunca.\n• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.\n• Un mundo de palabras: 10 idiomas, de los menús a los puzles, y un vocabulario mucho más rico.\n• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.\n• Carrera de palabras: alarga la emoción 30 segundos (vídeo opcional).\n• Corregido: las monedas ganadas con vídeos se guardan al instante, aunque cierres el juego.",
   captions: ["Desliza las letras,\n*¡ilumina palabras!*","Cada fila\n*será una palabra*","Pocos movimientos,\n*¡tres estrellas!*","Explora\n*un mapa vivo*","Contra el reloj:\n*Carrera de palabras*","Un reto nuevo\n*cada día*","*93 estilos*\npara coleccionar","Toca una palabra,\n*descubre qué significa*"]
 };
 
@@ -138,7 +138,7 @@ const DE = {
     "",
     "Deutsche Wortlisten und Erklärungen: Wiktionary und FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Englische Definitionen: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Version 1.0.16\nPurlword, edler denn je.\n• Ein edlerer Stil-Shop: 93 Stile, von Rubin und Diamant bis zur Königskrone.\n• Eine Welt voller Wörter: 10 Sprachen, von den Menüs bis zu den Rätseln, mit viel reicherem Wortschatz.\n• Seidenweich: Die Karte gleitet unter deinem Finger und dein Handy arbeitet weniger.\n• Wort-Sprint: 30 Sekunden mehr Nervenkitzel (freiwilliges Video).\n• Behoben: Münzen aus Videos werden sofort gespeichert, auch wenn du das Spiel gleich schließt.",
+  releaseNotes: "Version 1.0.17\nPurlword, edler denn je.\n• Ein edlerer Stil-Shop: 93 Stile, von Rubin und Diamant bis zur Königskrone.\n• Eine Welt voller Wörter: 10 Sprachen, von den Menüs bis zu den Rätseln, mit viel reicherem Wortschatz.\n• Seidenweich: Die Karte gleitet unter deinem Finger und dein Handy arbeitet weniger.\n• Wort-Sprint: 30 Sekunden mehr Nervenkitzel (freiwilliges Video).\n• Behoben: Münzen aus Videos werden sofort gespeichert, auch wenn du das Spiel gleich schließt.",
   captions: ["Buchstaben schieben,\n*Wörter leuchten!*","Jede Zeile\n*wird ein Wort*","Wenige Züge,\n*drei Sterne!*","Entdecke\n*eine lebendige Karte*","Gegen die Uhr:\n*Wort-Sprint*","Jeden Tag\n*ein neues Rätsel*","*93 Styles*\nzum Sammeln","Wort antippen,\n*Bedeutung lernen*"]
 };
 
@@ -172,7 +172,7 @@ const PT = {
     "",
     "Listas de palavras e definições em português: Wikcionário e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definições em inglês: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versão 1.0.16\nPurlword, mais refinado do que nunca.\n• Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.\n• Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.\n• Suave como seda: o mapa desliza sob o dedo e o celular trabalha menos.\n• Corrida de Palavras: prolongue a emoção por 30 segundos (vídeo opcional).\n• Corrigido: as moedas ganhas com vídeos são salvas na hora, mesmo se você fechar o jogo.",
+  releaseNotes: "Versão 1.0.17\nPurlword, mais refinado do que nunca.\n• Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.\n• Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.\n• Suave como seda: o mapa desliza sob o dedo e o celular trabalha menos.\n• Corrida de Palavras: prolongue a emoção por 30 segundos (vídeo opcional).\n• Corrigido: as moedas ganhas com vídeos são salvas na hora, mesmo se você fechar o jogo.",
   captions: ["Deslize as letras,\n*ilumine palavras!*","Cada linha\n*vira uma palavra*","Poucas jogadas,\n*três estrelas!*","Explore\n*um mapa vivo*","Contra o relógio:\n*Corrida de Palavras*","Um novo desafio\n*todos os dias*","*93 estilos*\npara colecionar","Toque na palavra,\n*descubra o significado*"]
 };
 // European Portuguese: a few words differ
@@ -208,7 +208,7 @@ const IT = {
     "",
     "Liste di parole e definizioni in italiano: Wikizionario e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definizioni inglesi: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versione 1.0.16\nPurlword, più raffinato che mai.\n• Un negozio più ricco: 93 stili, dal rubino al diamante fino alla corona Reale.\n• Un mondo di parole: 10 lingue, dai menu ai puzzle, e un vocabolario molto più ricco.\n• Fluido come la seta: la mappa scivola sotto il dito e il telefono lavora meno.\n• Corsa di parole: prolunga l'emozione di 30 secondi (video facoltativo).\n• Corretto: le monete vinte con i video vengono salvate subito, anche se chiudi il gioco.",
+  releaseNotes: "Versione 1.0.17\nPurlword, più raffinato che mai.\n• Un negozio più ricco: 93 stili, dal rubino al diamante fino alla corona Reale.\n• Un mondo di parole: 10 lingue, dai menu ai puzzle, e un vocabolario molto più ricco.\n• Fluido come la seta: la mappa scivola sotto il dito e il telefono lavora meno.\n• Corsa di parole: prolunga l'emozione di 30 secondi (video facoltativo).\n• Corretto: le monete vinte con i video vengono salvate subito, anche se chiudi il gioco.",
   captions: ["Sposta le lettere,\n*accendi le parole!*","Ogni riga\n*diventa una parola*","Poche mosse,\n*tre stelle!*","Esplora\n*una mappa viva*","Contro il tempo:\n*Corsa di parole*","Un nuovo puzzle\n*ogni giorno*","*93 stili*\nda collezionare","Tocca una parola,\n*scopri il significato*"]
 };
 
@@ -242,7 +242,7 @@ const AR = {
     "",
     "قوائم الكلمات العربية وتعريفاتها: ويكاموس الإنجليزي (Wiktionary) وFrequencyWords (OpenSubtitles)، برخصة CC BY-SA 4.0. التعريفات الإنجليزية: WordNet 3.0، حقوق النشر 2006 لجامعة برينستون."
   ],
-  releaseNotes: "الإصدار 1.0.16\nPurlword بأناقة لم تعهدها من قبل.\n• متجر أفخم: 93 مظهرًا، من الياقوت والألماس إلى التاج الملكي.\n• عالم من الكلمات: 10 لغات، من القوائم إلى الألغاز، ومفردات أغنى بكثير.\n• نعومة كالحرير: الخريطة تنساب تحت إصبعك وهاتفك يبذل جهدًا أقل.\n• سباق الكلمات: مدّد المتعة 30 ثانية إضافية (فيديو اختياري).\n• تم الإصلاح: العملات المكتسبة من الفيديو تُحفظ فورًا، حتى لو أغلقت اللعبة.",
+  releaseNotes: "الإصدار 1.0.17\nPurlword بأناقة لم تعهدها من قبل.\n• متجر أفخم: 93 مظهرًا، من الياقوت والألماس إلى التاج الملكي.\n• عالم من الكلمات: 10 لغات، من القوائم إلى الألغاز، ومفردات أغنى بكثير.\n• نعومة كالحرير: الخريطة تنساب تحت إصبعك وهاتفك يبذل جهدًا أقل.\n• سباق الكلمات: مدّد المتعة 30 ثانية إضافية (فيديو اختياري).\n• تم الإصلاح: العملات المكتسبة من الفيديو تُحفظ فورًا، حتى لو أغلقت اللعبة.",
   captions: ["حرّك الحروف\n*وأضئ الكلمات!*","كل صف\n*يصبح كلمة*","حركات قليلة\n*وثلاث نجوم!*","استكشف\n*خريطة حيّة*","تحدَّ الوقت في\n*سباق الكلمات*","لغز جديد\n*كل يوم*","*93 نمطًا*\nلتجمعها","المس كلمة\n*واكتشف معناها*"]
 };
 
@@ -276,7 +276,7 @@ const HI = {
     "",
     "हिन्दी शब्द सूचियाँ और अर्थ: अंग्रेज़ी Wiktionary और FrequencyWords (OpenSubtitles), CC BY-SA 4.0। अंग्रेज़ी अर्थ: WordNet 3.0, Copyright 2006 Princeton University।"
   ],
-  releaseNotes: "संस्करण 1.0.16\nPurlword, पहले से कहीं ज़्यादा शानदार।\n• और शानदार स्टाइल शॉप: माणिक और हीरे से शाही ताज तक 93 स्टाइल।\n• शब्दों की दुनिया: मेनू से पहेलियों तक 10 भाषाएँ, और कहीं समृद्ध शब्द-भंडार।\n• रेशम-सी सहजता: मैप उंगली के नीचे फिसलता है और फ़ोन पर कम भार पड़ता है।\n• वर्ड रश: रोमांच को 30 सेकंड और बढ़ाएँ (वैकल्पिक वीडियो)।\n• ठीक किया गया: वीडियो से मिले सिक्के तुरंत सेव होते हैं, भले ही आप गेम बंद कर दें।",
+  releaseNotes: "संस्करण 1.0.17\nPurlword, पहले से कहीं ज़्यादा शानदार।\n• और शानदार स्टाइल शॉप: माणिक और हीरे से शाही ताज तक 93 स्टाइल।\n• शब्दों की दुनिया: मेनू से पहेलियों तक 10 भाषाएँ, और कहीं समृद्ध शब्द-भंडार।\n• रेशम-सी सहजता: मैप उंगली के नीचे फिसलता है और फ़ोन पर कम भार पड़ता है।\n• वर्ड रश: रोमांच को 30 सेकंड और बढ़ाएँ (वैकल्पिक वीडियो)।\n• ठीक किया गया: वीडियो से मिले सिक्के तुरंत सेव होते हैं, भले ही आप गेम बंद कर दें।",
   captions: ["अक्षर खिसकाएँ,\n*शब्द जगमगाएँ!*","हर पंक्ति\n*बने एक शब्द*","कम चालें,\n*तीन सितारे!*","घूमें\n*एक जीवंत नक्शा*","समय से मुकाबला:\n*वर्ड रश*","नई पहेली\n*हर दिन*","*93 स्टाइल*\nइकट्ठा करें","शब्द छुएँ,\n*उसका अर्थ जानें*"]
 };
 
@@ -310,7 +310,7 @@ const ZH = {
     "",
     "中文词表与释义：维基词典（Wiktionary）与 FrequencyWords（OpenSubtitles），CC BY-SA 4.0。英文释义：WordNet 3.0，Copyright 2006 Princeton University。"
   ],
-  releaseNotes: "版本 1.0.16\nPurlword，比以往更加精致。\n• 更奢华的风格商店：93 款风格，从红宝石、钻石到皇家王冠。\n• 文字世界：从菜单到谜题支持 10 种语言，词汇更加丰富。\n• 丝般顺滑：地图随指尖滑动，手机负担更小。\n• 单词冲刺：精彩再延长 30 秒（可选视频）。\n• 修复：观看视频获得的金币会立即保存，即使马上关闭游戏也不会丢失。",
+  releaseNotes: "版本 1.0.17\nPurlword，比以往更加精致。\n• 更奢华的风格商店：93 款风格，从红宝石、钻石到皇家王冠。\n• 文字世界：从菜单到谜题支持 10 种语言，词汇更加丰富。\n• 丝般顺滑：地图随指尖滑动，手机负担更小。\n• 单词冲刺：精彩再延长 30 秒（可选视频）。\n• 修复：观看视频获得的金币会立即保存，即使马上关闭游戏也不会丢失。",
   captions: ["滑动字块\n*点亮词语！*","每一行\n*都变成词语*","步数更少\n*三星到手！*","探索\n*生动的地图*","与时间赛跑\n*单词冲刺*","每天一道\n*全新谜题*","*93 种风格*\n等你收集","轻点词语\n*了解含义*"]
 };
 
@@ -344,7 +344,7 @@ const JA = {
     "",
     "日本語の単語リストと意味：ウィクショナリー（Wiktionary）とFrequencyWords（OpenSubtitles）、CC BY-SA 4.0。英語の意味：WordNet 3.0, Copyright 2006 Princeton University。"
   ],
-  releaseNotes: "バージョン 1.0.16\nPurlwordが、かつてないほど上質に。\n• さらに豪華なスタイルショップ：ルビーやダイヤモンドから王冠まで93種類。\n• 言葉の世界：メニューからパズルまで10言語に対応し、語彙もさらに豊かに。\n• 絹のようななめらかさ：マップが指先で滑り、端末の負荷も軽減。\n• ワードラッシュ：興奮をさらに30秒延長（動画視聴は任意）。\n• 修正：動画で獲得したコインがすぐに保存され、直後にゲームを閉じても失われません。",
+  releaseNotes: "バージョン 1.0.17\nPurlwordが、かつてないほど上質に。\n• さらに豪華なスタイルショップ：ルビーやダイヤモンドから王冠まで93種類。\n• 言葉の世界：メニューからパズルまで10言語に対応し、語彙もさらに豊かに。\n• 絹のようななめらかさ：マップが指先で滑り、端末の負荷も軽減。\n• ワードラッシュ：興奮をさらに30秒延長（動画視聴は任意）。\n• 修正：動画で獲得したコインがすぐに保存され、直後にゲームを閉じても失われません。",
   captions: ["文字をスライド\n*言葉が光る！*","すべての行が\n*言葉になる*","少ない手数で\n*星3つ！*","冒険しよう\n*生きたマップ*","時間と勝負\n*ワードラッシュ*","毎日届く\n*新しいパズル*","*93種のスタイル*\nを集めよう","言葉をタップ\n*意味がわかる*"]
 };
 

@@ -1,5 +1,5 @@
 ﻿<en-US>
-Version 1.0.16
+Version 1.0.17
 Purlword, more refined than ever.
 • A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.
 • A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.
@@ -8,7 +8,7 @@ Purlword, more refined than ever.
 • Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.
 </en-US>
 <ar>
-الإصدار 1.0.16
+الإصدار 1.0.17
 Purlword بأناقة لم تعهدها من قبل.
 • متجر أفخم: 93 مظهرًا، من الياقوت والألماس إلى التاج الملكي.
 • عالم من الكلمات: 10 لغات، من القوائم إلى الألغاز، ومفردات أغنى بكثير.
@@ -17,7 +17,7 @@ Purlword بأناقة لم تعهدها من قبل.
 • تم الإصلاح: العملات المكتسبة من الفيديو تُحفظ فورًا، حتى لو أغلقت اللعبة.
 </ar>
 <de-DE>
-Version 1.0.16
+Version 1.0.17
 Purlword, edler denn je.
 • Ein edlerer Stil-Shop: 93 Stile, von Rubin und Diamant bis zur Königskrone.
 • Eine Welt voller Wörter: 10 Sprachen, von den Menüs bis zu den Rätseln, mit viel reicherem Wortschatz.
@@ -26,7 +26,7 @@ Purlword, edler denn je.
 • Behoben: Münzen aus Videos werden sofort gespeichert, auch wenn du das Spiel gleich schließt.
 </de-DE>
 <en-GB>
-Version 1.0.16
+Version 1.0.17
 Purlword, more refined than ever.
 • A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.
 • A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.
@@ -35,7 +35,7 @@ Purlword, more refined than ever.
 • Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.
 </en-GB>
 <es-419>
-Versión 1.0.16
+Versión 1.0.17
 Purlword, más refinado que nunca.
 • Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
 • Un mundo de palabras: 10 idiomas, de los menús a los rompecabezas, y un vocabulario mucho más rico.
@@ -44,7 +44,7 @@ Purlword, más refinado que nunca.
 • Corregido: las monedas ganadas con videos se guardan al instante, aunque cierres el juego.
 </es-419>
 <es-ES>
-Versión 1.0.16
+Versión 1.0.17
 Purlword, más refinado que nunca.
 • Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
 • Un mundo de palabras: 10 idiomas, de los menús a los puzles, y un vocabulario mucho más rico.
@@ -53,7 +53,7 @@ Purlword, más refinado que nunca.
 • Corregido: las monedas ganadas con vídeos se guardan al instante, aunque cierres el juego.
 </es-ES>
 <es-US>
-Versión 1.0.16
+Versión 1.0.17
 Purlword, más refinado que nunca.
 • Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
 • Un mundo de palabras: 10 idiomas, de los menús a los rompecabezas, y un vocabulario mucho más rico.
@@ -62,7 +62,7 @@ Purlword, más refinado que nunca.
 • Corregido: las monedas ganadas con videos se guardan al instante, aunque cierres el juego.
 </es-US>
 <fr-CA>
-Version 1.0.16
+Version 1.0.17
 Purlword, plus raffiné que jamais.
 • Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.
 • Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.
@@ -71,7 +71,7 @@ Purlword, plus raffiné que jamais.
 • Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.
 </fr-CA>
 <fr-FR>
-Version 1.0.16
+Version 1.0.17
 Purlword, plus raffiné que jamais.
 • Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.
 • Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.
@@ -80,7 +80,7 @@ Purlword, plus raffiné que jamais.
 • Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.
 </fr-FR>
 <hi-IN>
-संस्करण 1.0.16
+संस्करण 1.0.17
 Purlword, पहले से कहीं ज़्यादा शानदार।
 • और शानदार स्टाइल शॉप: माणिक और हीरे से शाही ताज तक 93 स्टाइल।
 • शब्दों की दुनिया: मेनू से पहेलियों तक 10 भाषाएँ, और कहीं समृद्ध शब्द-भंडार।
@@ -89,7 +89,7 @@ Purlword, पहले से कहीं ज़्यादा शानदा
 • ठीक किया गया: वीडियो से मिले सिक्के तुरंत सेव होते हैं, भले ही आप गेम बंद कर दें।
 </hi-IN>
 <it-IT>
-Versione 1.0.16
+Versione 1.0.17
 Purlword, più raffinato che mai.
 • Un negozio più ricco: 93 stili, dal rubino al diamante fino alla corona Reale.
 • Un mondo di parole: 10 lingue, dai menu ai puzzle, e un vocabolario molto più ricco.
@@ -98,7 +98,7 @@ Purlword, più raffinato che mai.
 • Corretto: le monete vinte con i video vengono salvate subito, anche se chiudi il gioco.
 </it-IT>
 <ja-JP>
-バージョン 1.0.16
+バージョン 1.0.17
 Purlwordが、かつてないほど上質に。
 • さらに豪華なスタイルショップ：ルビーやダイヤモンドから王冠まで93種類。
 • 言葉の世界：メニューからパズルまで10言語に対応し、語彙もさらに豊かに。
@@ -107,7 +107,7 @@ Purlwordが、かつてないほど上質に。
 • 修正：動画で獲得したコインがすぐに保存され、直後にゲームを閉じても失われません。
 </ja-JP>
 <pt-BR>
-Versão 1.0.16
+Versão 1.0.17
 Purlword, mais refinado do que nunca.
 • Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.
 • Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.
@@ -116,7 +116,7 @@ Purlword, mais refinado do que nunca.
 • Corrigido: as moedas ganhas com vídeos são salvas na hora, mesmo se você fechar o jogo.
 </pt-BR>
 <pt-PT>
-Versão 1.0.16
+Versão 1.0.17
 Purlword, mais refinado do que nunca.
 • Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.
 • Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.
@@ -125,7 +125,7 @@ Purlword, mais refinado do que nunca.
 • Corrigido: as moedas ganhas com vídeos são guardadas de imediato, mesmo que feche o jogo.
 </pt-PT>
 <zh-CN>
-版本 1.0.16
+版本 1.0.17
 Purlword，比以往更加精致。
 • 更奢华的风格商店：93 款风格，从红宝石、钻石到皇家王冠。
 • 文字世界：从菜单到谜题支持 10 种语言，词汇更加丰富。

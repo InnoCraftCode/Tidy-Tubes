@@ -176,6 +176,9 @@ Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glo
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
 
+## 2026-12-25: AAB 1.0.17 = versionCode 32 (new icon and feature graphics). Next 33
+- `tests/make_icon.gd` redrawn: Purl big in front of a golden P tile on a violet to pink sunburst; the feature graphic spells PURL / WORD in tiles, with the headline of each Play locale (14 files). `-- <dir>` renders a trial elsewhere.
+
 ## 2026-12-24: AAB 1.0.16 = versionCode 31 (words filtered, coin counters that fit, new store screenshots). Next 32
 - `tools/words/not_in_levels.json`: about 300 vulgar, violent or political words of the 9 other languages never build a level. Each was replaced IN PLACE by a word of the same length, so every other level stays the same; a player may still form most of them. Tested per language.
 - `tests/capture_store.gd -- <kit> <lang> tablet`: tablet-7 and tablet-10 sets (JPEG).
