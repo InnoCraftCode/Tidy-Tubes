@@ -1146,7 +1146,7 @@ func _weather(t: float) -> void:
 	var w: float = ms.size.x
 	var h: float = ms.size.y
 	var tt := 0.0 if Game.reduce_motion else t
-	var count: int = {"snow": 46, "leaves": 20, "sprinkles": 28, "fireflies": 24}.get(kind, 20)
+	var count: int = {"snow": 46, "leaves": 20, "sprinkles": 28, "fireflies": 24, "petals": 26, "bubbles": 16, "sand": 30, "embers": 30, "stars": 30}.get(kind, 20)
 	for k in count:
 		var speed := 40.0 + fmod(k * 37.0, 50.0)
 		var y := fmod(k * 263.1 + tt * speed + ms.scroll * 0.3, h - sky_h + 40.0) + sky_h - 20.0
@@ -1167,6 +1167,24 @@ func _weather(t: float) -> void:
 				var blink := 0.5 + 0.5 * sin(tt * 3.0 + k * 1.7)
 				Look.disc(cv, Vector2(x, y), 9.0, Color(0.85, 1.0, 0.55, 0.18 * blink))
 				Look.disc(cv, Vector2(x, y), 2.6, Color(0.95, 1.0, 0.7, 0.9 * blink))
+			"petals":
+				cv.draw_set_transform(Vector2(x, y), tt * 1.4 + k, Vector2(1.0, 0.5))
+				Look.disc(cv, Vector2.ZERO, 6.5, [Color("#FF9FC2"), Color("#FFD6E6"), Color("#D9B8FF")][k % 3])
+				cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			"bubbles": # they rise
+				var up := sky_h + h - y
+				Look.disc(cv, Vector2(x, up), 5.0 + fmod(k * 2.3, 6.0), Color(1, 1, 1, 0.22))
+				Look.disc(cv, Vector2(x - 2, up - 2), 2.0, Color(1, 1, 1, 0.8))
+			"sand":
+				var gust := fmod(k * 137.5 + tt * (90.0 + speed), w + 80.0) - 40.0
+				cv.draw_line(Vector2(gust, y), Vector2(gust + 22.0, y - 2.0), Color(1.0, 0.95, 0.78, 0.6), 2.0, true)
+			"embers":
+				var glow_a := 0.55 + 0.45 * sin(tt * 4.0 + k * 1.3)
+				Look.disc(cv, Vector2(x, sky_h + h - y), 7.0, Color(1.0, 0.45, 0.1, 0.22 * glow_a))
+				Look.disc(cv, Vector2(x, sky_h + h - y), 2.4, Color(1.0, 0.75, 0.35, glow_a))
+			"stars":
+				var shine := 0.5 + 0.5 * sin(tt * 2.2 + k * 2.1)
+				Look.spark(cv, Vector2(x, y), 4.0 + 5.0 * shine, Color(1.0, 0.97, 0.8, 0.35 + 0.6 * shine), k)
 
 
 func _bird(p: Vector2, flap: float, col: Color) -> void:

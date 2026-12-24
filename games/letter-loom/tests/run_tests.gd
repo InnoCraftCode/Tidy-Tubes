@@ -489,7 +489,7 @@ func _style_tests() -> void:
 		check(absf(face.h - Color("#FFC857").h) > 0.04 or face.s < 0.3, "%s tiles cannot be mistaken for a lit row" % it["id"])
 	var g = load("res://src/autoload/game.gd").new()
 	g.save_enabled = false
-	g.coins = 160
+	g.coins = 310
 	check(g.owns("purl.teal") and not g.owns("purl.rose"), "free styles are owned from the start")
 	check(g.buy_style("purl.rose") and g.coins == 10 and g.purl_style == "purl.rose", "buying spends coins and wears the style")
 	check(not g.buy_style("purl.plum") and g.coins == 10 and g.purl_style == "purl.rose", "no purchase without enough coins")
@@ -504,16 +504,30 @@ func _style_tests() -> void:
 	g.unlocked = 10
 	check(not g.buy_style("map.winter") and g.map_style == "map.spring" and g.coins == 100000, "a rare style waits for its level")
 	g.unlocked = 200
-	check(g.buy_style("map.winter") and g.map_style == "map.winter" and g.coins == 96000, "a rare style can be bought at its level")
+	check(g.buy_style("map.winter") and g.map_style == "map.winter" and g.coins == 89000, "a rare style can be bought at its level")
 	check(g.buy_style("fx.sparkles") and g.fx_style == "fx.sparkles", "effects are bought and worn")
 	check(g._style({}, "fx_style", "fx") == "fx.none" and g._style({}, "map_style", "map") == "map.spring", "older saves get no effect and the spring map")
 	var rare := 0
 	for kind in Styles.KINDS:
 		for it in Styles.items(kind):
-			if int(it["price"]) >= 2000:
+			if int(it["price"]) >= 5000:
 				rare += 1
-				check(Styles.level_of(it["id"]) >= 40, "%s is rare: it waits for a level" % it["id"])
+				check(Styles.level_of(it["id"]) >= 35, "%s is rare: it waits for a level" % it["id"])
 	check(rare >= 8, "the shop has rare styles to chase")
+	var total := 0
+	for kind in Styles.KINDS:
+		var last := -1
+		for it in Styles.items(kind):
+			total += 1
+			check(int(it["price"]) >= last, "%s: cheapest first" % it["id"])
+			last = int(it["price"])
+	check(total >= 90, "the shop is full (%d styles)" % total)
+	for it in Styles.TILES: # letters stay readable on every tile (WCAG AA)
+		var a := Color(String(it["face"])).srgb_to_linear().get_luminance()
+		var b := Color(String(it["ink"])).srgb_to_linear().get_luminance()
+		check((maxf(a, b) + 0.05) / (minf(a, b) + 0.05) >= 4.5, "%s letters are readable" % it["id"])
+	check(Styles.rank_of("purl.rose") == "" and Styles.rank_of("purl.candy") == "rare" and Styles.rank_of("purl.gold") == "epic" and Styles.rank_of("purl.royal") == "legendary", "ranks follow the price")
+	check(Styles.money(950) == "950" and Styles.money(60000) == "60\u00a0000" and Styles.money(1234567) == "1\u00a0234\u00a0567", "prices are easy to read")
 	check(Tapestry.order(3) == Tapestry.order(3) and Tapestry.total_before(2) == Tapestry.stitches_of(0) + Tapestry.stitches_of(1), "tapestry caches and totals")
 	g.free()
 

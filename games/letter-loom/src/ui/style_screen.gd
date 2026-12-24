@@ -9,6 +9,7 @@ extends Control
 const KINDS := ["purl", "fx", "tiles", "bg", "map"]
 static var KIND_NAMES := {"purl": Tr.k("Purl"), "fx": Tr.k("Effects"), "tiles": Tr.k("Tiles"), "bg": Tr.k("Board"), "map": Tr.k("Map")}
 const COLS := 2
+const RANK_COLOURS := {"rare": Color("#3E8FE0"), "epic": Color("#A052E0"), "legendary": Color("#E89A12")}
 const CARD_H := 104.0
 const GAP := 12.0
 
@@ -218,7 +219,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(size.x / 2.0 - 40, 124), 0.0, Vector2(maxf(0.25, spin), 1.0))
 	Look.coin(self, Vector2.ZERO, 14)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_string(Look.font(), Vector2(size.x / 2.0 - 18, 134), str(int(round(shown_coins))), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Look.INK)
+	draw_string(Look.font(), Vector2(size.x / 2.0 - 18, 134), Styles.money(int(round(shown_coins))), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Look.INK)
 	if kind == "map":
 		_draw_map_preview()
 	else:
@@ -303,6 +304,16 @@ func _draw_map_preview() -> void:
 				draw_line(Vector2(x, y), Vector2(x + 6, y + 4), [Color("#FF5E9C"), Color("#5CC9F5"), Color("#FFD166")][k % 3], 3.0, true)
 			"fireflies":
 				draw_circle(Vector2(x, y), 3.0, Color(0.95, 1.0, 0.7, 0.5 + 0.5 * sin(tt * 3.0 + k)))
+			"petals":
+				Look.ellipse(self, Vector2(x, y), 6.0, 3.5, [Color("#FF9FC2"), Color("#FFD6E6"), Color("#D9B8FF")][k % 3])
+			"bubbles":
+				Look.disc(self, Vector2(x, r.position.y + r.end.y - y), 5.0 + k % 4, Color(1, 1, 1, 0.35))
+			"sand":
+				draw_line(Vector2(x, y), Vector2(minf(x + 20.0, r.end.x), y - 2.0), Color(1.0, 0.95, 0.78, 0.7), 2.0, true)
+			"embers":
+				Look.disc(self, Vector2(x, r.position.y + r.end.y - y), 3.0, Color(1.0, 0.65, 0.25, 0.55 + 0.45 * sin(tt * 4.0 + k)))
+			"stars":
+				Look.spark(self, Vector2(x, y), 5.0 + 3.0 * sin(tt * 2.2 + k), Color(1.0, 0.97, 0.8, 0.9), k)
 	var hop := 0.0 if Game.reduce_motion else absf(sin(t * 3.0)) * 0.2
 	Look.purl(self, Vector2(r.get_center().x, r.get_center().y + 4.0), 30.0, t, hop, 0.6, 0.0)
 	draw_string(Look.bold(), r.position + Vector2(0, 40), Tr.s(th["name"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 30, Color.WHITE)
@@ -322,6 +333,7 @@ func _draw_card(i: int, item: Dictionary) -> void:
 		grow -= 3.0
 	r = r.grow(grow)
 	var ci := grid
+	var tt := 0.0 if Game.reduce_motion else t
 	var face := Color("#FFF8EC") if not worn else Color("#FFF1CC")
 	if locked:
 		face = Color("#EFE6D8")
@@ -338,23 +350,32 @@ func _draw_card(i: int, item: Dictionary) -> void:
 		ring.set_border_width_all(4)
 		ring.set_corner_radius_all(19)
 		ci.draw_style_box(ring, r.grow(-3))
+	var rank := Styles.rank_of(id)
+	if rank != "" and not worn: # precious styles wear a coloured rim
+		var rim := StyleBoxFlat.new()
+		rim.draw_center = false
+		rim.border_color = Color(RANK_COLOURS[rank], 0.55 if locked else 0.95)
+		rim.set_border_width_all(3)
+		rim.set_corner_radius_all(20)
+		ci.draw_style_box(rim, r.grow(-2))
 	var sw := Vector2(r.position.x + 52.0, r.get_center().y)
 	match kind:
 		"purl":
 			ci.draw_circle(sw, 30.0, Styles.colour(id, "deep"))
 			ci.draw_circle(sw, 27.0, Styles.colour(id, "body"))
 			if item.has("pattern"):
-				ci.draw_circle(sw + Vector2(8, 8), 7.0, Styles.colour(id, "accent") if item.has("accent") else Look.HONEY)
-				Look.spark(ci, sw + Vector2(-10, 10), 7.0, Look.HONEY, t)
+				ci.draw_set_transform(sw)
+				Look.purl_pattern(ci, 27.0, tt, Styles.colour(id, "deep"), item)
+				ci.draw_set_transform(Vector2.ZERO)
 			ci.draw_circle(sw + Vector2(-9, -8), 5.0, Color(1, 1, 1, 0.45))
 		"fx":
 			var tint := Styles.colour(id, "tint")
 			ci.draw_circle(sw, 30.0, Color(tint, 0.25))
-			ci.draw_circle(sw, 16.0, Look.TEAL)
 			if item["fx"] != "":
-				for k in 4:
-					var a := t * 1.4 + k * TAU / 4.0
-					Look.spark(ci, sw + Vector2(cos(a), sin(a)) * 24.0, 6.0, tint, a)
+				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, t, true, item)
+			ci.draw_circle(sw + Vector2(0, 6), 14.0, Look.TEAL)
+			if item["fx"] != "":
+				Look.purl_fx(ci, sw + Vector2(0, 6), 17.0, t, false, item)
 		"tiles":
 			var tile := Rect2(sw - Vector2(28, 28), Vector2(56, 56))
 			var b := StyleBoxFlat.new()
@@ -371,7 +392,11 @@ func _draw_card(i: int, item: Dictionary) -> void:
 		"bg":
 			var sq := Rect2(sw - Vector2(28, 28), Vector2(56, 56))
 			var b := StyleBoxFlat.new()
-			b.bg_color = Styles.colour(id, "top")
+			var c0 := Styles.colour(id, "top")
+			var c1 := Styles.colour(id, "bottom")
+			var q := sq.grow(-3)
+			ci.draw_polygon(PackedVector2Array([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]), PackedColorArray([c0, c0, c1, c1]))
+			b.draw_center = false # the real gradient shows through the frame
 			b.border_color = Styles.colour(id, "thread")
 			b.set_border_width_all(4)
 			b.set_corner_radius_all(14)
@@ -390,11 +415,13 @@ func _draw_card(i: int, item: Dictionary) -> void:
 				for k in 5:
 					ci.draw_circle(sw + Vector2(-20 + k * 10, -20 + (k % 2) * 8), 2.5, Color.WHITE)
 	var tx := r.position.x + 96.0
+	if rank != "":
+		ci.draw_string(Look.bold(), Vector2(tx, r.position.y + 24.0), Tr.s(Styles.RANK_NAMES[rank]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, 16, RANK_COLOURS[rank].darkened(0.25))
 	# a long name shrinks to fit (German "Sonnenuntergang" was cut)
 	var name_fs := 26
 	while name_fs > 17 and Look.bold().get_string_size(Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x > r.size.x - 104.0:
 		name_fs -= 1
-	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y - 4), Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, name_fs, Look.INK)
+	ci.draw_string(Look.bold(), Vector2(tx, r.get_center().y + (2 if rank != "" else -4)), Tr.s(item["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104.0, name_fs, Look.INK)
 	var sub := Tr.s("Wearing") if worn else (Tr.s("Owned") if owned else "")
 	if sub != "":
 		ci.draw_string(Look.font(), Vector2(tx, r.get_center().y + 28), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 21,
@@ -402,8 +429,14 @@ func _draw_card(i: int, item: Dictionary) -> void:
 	elif locked:
 		ci.draw_arc(Vector2(tx + 9, r.get_center().y + 15), 6.0, PI, TAU, 10, Look.INK_SOFT, 2.5, true)
 		ci.draw_rect(Rect2(tx + 1, r.get_center().y + 15, 16, 12), Look.INK_SOFT)
-		ci.draw_string(Look.font(), Vector2(tx + 26, r.get_center().y + 29), Tr.f("Level %d", need), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Look.INK_SOFT)
+		var gate := Tr.f("Level %d", need)
+		ci.draw_string(Look.font(), Vector2(tx + 24, r.get_center().y + 29), gate, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Look.INK_SOFT)
+		var px := tx + 24 + Look.font().get_string_size(gate, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 20.0
+		var cost := Styles.money(int(item["price"]))
+		if px + 13.0 + Look.font().get_string_size(cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x < r.end.x - 8.0: # the price too, when there is room
+			Look.coin(ci, Vector2(px, r.get_center().y + 22), 8)
+			ci.draw_string(Look.font(), Vector2(px + 13, r.get_center().y + 29), cost, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Look.INK_SOFT)
 	else:
 		Look.coin(ci, Vector2(tx + 11, r.get_center().y + 20), 11)
-		ci.draw_string(Look.font(), Vector2(tx + 28, r.get_center().y + 29), str(item["price"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21,
+		ci.draw_string(Look.font(), Vector2(tx + 28, r.get_center().y + 29), Styles.money(int(item["price"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 21,
 			Look.INK if Game.coins >= int(item["price"]) else Look.INK_SOFT)

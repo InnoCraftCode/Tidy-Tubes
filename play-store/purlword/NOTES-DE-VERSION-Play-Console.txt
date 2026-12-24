@@ -1,120 +1,135 @@
 ﻿<en-US>
-Version 1.0.13
-• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Smoother and lighter: the map scrolls better and your phone works less.
-• Many more words to find.
-• Word Rush: play 30 more seconds with an optional video.
-• A brand-new glass design.
+Version 1.0.14
+Purlword, more refined than ever.
+• A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.
+• A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.
+• Silky smooth: the map glides under your finger and your phone works less.
+• Word Rush: keep the thrill going with 30 extra seconds (optional video).
+• Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.
 </en-US>
 <ar>
-الإصدار 1.0.13
-• متوفرة الآن بعشر لغات، في القوائم والألغاز: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• أكثر سلاسة وأخف: تمرير الخريطة أنعم وهاتفك يبذل جهدًا أقل.
-• كلمات أكثر بكثير لتكتشفها.
-• سباق الكلمات: 30 ثانية إضافية مقابل فيديو اختياري.
-• تصميم زجاجي جديد كليًا.
+الإصدار 1.0.14
+Purlword بأناقة لم تعهدها من قبل.
+• متجر أفخم: 93 مظهرًا، من الياقوت والألماس إلى التاج الملكي.
+• عالم من الكلمات: 10 لغات، من القوائم إلى الألغاز، ومفردات أغنى بكثير.
+• نعومة كالحرير: الخريطة تنساب تحت إصبعك وهاتفك يبذل جهدًا أقل.
+• سباق الكلمات: مدّد المتعة 30 ثانية إضافية (فيديو اختياري).
+• تم الإصلاح: العملات المكتسبة من الفيديو تُحفظ فورًا، حتى لو أغلقت اللعبة.
 </ar>
 <de-DE>
-Version 1.0.13
-• Jetzt in 10 Sprachen, Menüs und Rätsel: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Flüssiger und sparsamer: Die Karte scrollt besser und dein Handy arbeitet weniger.
-• Viele neue Wörter zum Finden.
-• Wort-Sprint: 30 Sekunden mehr mit einem freiwilligen Video.
-• Ein ganz neues Glas-Design.
+Version 1.0.14
+Purlword, edler denn je.
+• Ein edlerer Stil-Shop: 93 Stile, von Rubin und Diamant bis zur Königskrone.
+• Eine Welt voller Wörter: 10 Sprachen, von den Menüs bis zu den Rätseln, mit viel reicherem Wortschatz.
+• Seidenweich: Die Karte gleitet unter deinem Finger und dein Handy arbeitet weniger.
+• Wort-Sprint: 30 Sekunden mehr Nervenkitzel (freiwilliges Video).
+• Behoben: Münzen aus Videos werden sofort gespeichert, auch wenn du das Spiel gleich schließt.
 </de-DE>
 <en-GB>
-Version 1.0.13
-• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Smoother and lighter: the map scrolls better and your phone works less.
-• Many more words to find.
-• Word Rush: play 30 more seconds with an optional video.
-• A brand-new glass design.
+Version 1.0.14
+Purlword, more refined than ever.
+• A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.
+• A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.
+• Silky smooth: the map glides under your finger and your phone works less.
+• Word Rush: keep the thrill going with 30 extra seconds (optional video).
+• Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.
 </en-GB>
 <es-419>
-Versión 1.0.13
-• Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
-• Muchas más palabras por encontrar.
-• Carrera de palabras: 30 segundos más con un video opcional.
-• Un diseño de cristal totalmente nuevo.
+Versión 1.0.14
+Purlword, más refinado que nunca.
+• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
+• Un mundo de palabras: 10 idiomas, de los menús a los rompecabezas, y un vocabulario mucho más rico.
+• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.
+• Carrera de palabras: alarga la emoción 30 segundos (video opcional).
+• Corregido: las monedas ganadas con videos se guardan al instante, aunque cierres el juego.
 </es-419>
 <es-ES>
-Versión 1.0.13
-• Ahora en 10 idiomas, menús y puzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
-• Muchas más palabras por encontrar.
-• Carrera de palabras: 30 segundos más con un vídeo opcional.
-• Un diseño de cristal totalmente nuevo.
+Versión 1.0.14
+Purlword, más refinado que nunca.
+• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
+• Un mundo de palabras: 10 idiomas, de los menús a los puzles, y un vocabulario mucho más rico.
+• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.
+• Carrera de palabras: alarga la emoción 30 segundos (vídeo opcional).
+• Corregido: las monedas ganadas con vídeos se guardan al instante, aunque cierres el juego.
 </es-ES>
 <es-US>
-Versión 1.0.13
-• Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
-• Muchas más palabras por encontrar.
-• Carrera de palabras: 30 segundos más con un video opcional.
-• Un diseño de cristal totalmente nuevo.
+Versión 1.0.14
+Purlword, más refinado que nunca.
+• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.
+• Un mundo de palabras: 10 idiomas, de los menús a los rompecabezas, y un vocabulario mucho más rico.
+• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.
+• Carrera de palabras: alarga la emoción 30 segundos (video opcional).
+• Corregido: las monedas ganadas con videos se guardan al instante, aunque cierres el juego.
 </es-US>
 <fr-CA>
-Version 1.0.13
-• Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
-• Beaucoup plus de mots à trouver.
-• Course aux mots : 30 secondes de plus grâce à une vidéo facultative.
-• Un tout nouveau design en verre.
+Version 1.0.14
+Purlword, plus raffiné que jamais.
+• Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.
+• Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.
+• Une fluidité soyeuse : la carte glisse sous le doigt et votre téléphone travaille moins.
+• Course aux mots : prolongez le frisson de 30 secondes (vidéo facultative).
+• Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.
 </fr-CA>
 <fr-FR>
-Version 1.0.13
-• Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
-• Beaucoup plus de mots à trouver.
-• Course aux mots : 30 secondes de plus grâce à une vidéo facultative.
-• Un tout nouveau design en verre.
+Version 1.0.14
+Purlword, plus raffiné que jamais.
+• Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.
+• Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.
+• Une fluidité soyeuse : la carte glisse sous le doigt et votre téléphone travaille moins.
+• Course aux mots : prolongez le frisson de 30 secondes (vidéo facultative).
+• Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.
 </fr-FR>
 <hi-IN>
-संस्करण 1.0.13
-• अब 10 भाषाओं में, मेनू और पहेलियाँ: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語।
-• ज़्यादा स्मूद और हल्का: मैप बेहतर स्क्रॉल होता है और फ़ोन पर कम भार पड़ता है।
-• खोजने के लिए बहुत सारे नए शब्द।
-• वर्ड रश: वैकल्पिक वीडियो देखकर 30 सेकंड और खेलें।
-• बिल्कुल नया काँच जैसा डिज़ाइन।
+संस्करण 1.0.14
+Purlword, पहले से कहीं ज़्यादा शानदार।
+• और शानदार स्टाइल शॉप: माणिक और हीरे से शाही ताज तक 93 स्टाइल।
+• शब्दों की दुनिया: मेनू से पहेलियों तक 10 भाषाएँ, और कहीं समृद्ध शब्द-भंडार।
+• रेशम-सी सहजता: मैप उंगली के नीचे फिसलता है और फ़ोन पर कम भार पड़ता है।
+• वर्ड रश: रोमांच को 30 सेकंड और बढ़ाएँ (वैकल्पिक वीडियो)।
+• ठीक किया गया: वीडियो से मिले सिक्के तुरंत सेव होते हैं, भले ही आप गेम बंद कर दें।
 </hi-IN>
 <it-IT>
-Versione 1.0.13
-• Ora in 10 lingue, menu e puzzle: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Più fluido e leggero: la mappa scorre meglio e il telefono lavora meno.
-• Molte più parole da trovare.
-• Corsa di parole: 30 secondi in più con un video facoltativo.
-• Un design in vetro tutto nuovo.
+Versione 1.0.14
+Purlword, più raffinato che mai.
+• Un negozio più ricco: 93 stili, dal rubino al diamante fino alla corona Reale.
+• Un mondo di parole: 10 lingue, dai menu ai puzzle, e un vocabolario molto più ricco.
+• Fluido come la seta: la mappa scivola sotto il dito e il telefono lavora meno.
+• Corsa di parole: prolunga l'emozione di 30 secondi (video facoltativo).
+• Corretto: le monete vinte con i video vengono salvate subito, anche se chiudi il gioco.
 </it-IT>
 <ja-JP>
-バージョン 1.0.13
-• 10か国語に対応（メニューとパズル）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
-• より滑らかで軽快に：マップのスクロールが改善し、端末の負荷も軽減。
-• 見つけられる単語が大幅に増加。
-• ワードラッシュ：任意の動画視聴で30秒延長。
-• まったく新しいガラス風デザイン。
+バージョン 1.0.14
+Purlwordが、かつてないほど上質に。
+• さらに豪華なスタイルショップ：ルビーやダイヤモンドから王冠まで93種類。
+• 言葉の世界：メニューからパズルまで10言語に対応し、語彙もさらに豊かに。
+• 絹のようななめらかさ：マップが指先で滑り、端末の負荷も軽減。
+• ワードラッシュ：興奮をさらに30秒延長（動画視聴は任意）。
+• 修正：動画で獲得したコインがすぐに保存され、直後にゲームを閉じても失われません。
 </ja-JP>
 <pt-BR>
-Versão 1.0.13
-• Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Mais fluido e leve: o mapa rola com suavidade e o celular trabalha menos.
-• Muitas palavras novas para encontrar.
-• Corrida de Palavras: mais 30 segundos com um vídeo opcional.
-• Um design de vidro totalmente novo.
+Versão 1.0.14
+Purlword, mais refinado do que nunca.
+• Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.
+• Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.
+• Suave como seda: o mapa desliza sob o dedo e o celular trabalha menos.
+• Corrida de Palavras: prolongue a emoção por 30 segundos (vídeo opcional).
+• Corrigido: as moedas ganhas com vídeos são salvas na hora, mesmo se você fechar o jogo.
 </pt-BR>
 <pt-PT>
-Versão 1.0.13
-• Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Mais fluido e leve: o mapa desliza com suavidade e o telemóvel trabalha menos.
-• Muitas palavras novas para encontrar.
-• Corrida de Palavras: mais 30 segundos com um vídeo opcional.
-• Um design de vidro totalmente novo.
+Versão 1.0.14
+Purlword, mais refinado do que nunca.
+• Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.
+• Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.
+• Suave como seda: o mapa desliza sob o dedo e o telemóvel trabalha menos.
+• Corrida de Palavras: prolongue a emoção por 30 segundos (vídeo opcional).
+• Corrigido: as moedas ganhas com vídeos são guardadas de imediato, mesmo que feche o jogo.
 </pt-PT>
 <zh-CN>
-版本 1.0.13
-• 现已支持 10 种语言（菜单和谜题）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
-• 更流畅、更轻快：地图滚动更顺滑，手机负担更小。
-• 新增大量单词。
-• 单词冲刺：观看可选视频，再玩 30 秒。
-• 全新玻璃风格设计。
+版本 1.0.14
+Purlword，比以往更加精致。
+• 更奢华的风格商店：93 款风格，从红宝石、钻石到皇家王冠。
+• 文字世界：从菜单到谜题支持 10 种语言，词汇更加丰富。
+• 丝般顺滑：地图随指尖滑动，手机负担更小。
+• 单词冲刺：精彩再延长 30 秒（可选视频）。
+• 修复：观看视频获得的金币会立即保存，即使马上关闭游戏也不会丢失。
 </zh-CN>

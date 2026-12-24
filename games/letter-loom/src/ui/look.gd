@@ -276,6 +276,8 @@ static func backdrop(ci: CanvasItem, size: Vector2, t: float) -> void:
 
 ## A four-point sparkle (for word, star and reward moments).
 static func spark(ci: CanvasItem, c: Vector2, r: float, col: Color, rot := 0.0) -> void:
+	if r < 0.5: # nothing to see, and a polygon this small cannot be filled
+		return
 	var pts := PackedVector2Array()
 	for i in 8:
 		var a := rot + i * PI / 4.0
@@ -361,7 +363,7 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 		for k in 4: # strands of yarn wound around the ball
 			var a := -0.9 + k * 0.5
 			ci.draw_arc(Vector2(cos(a), sin(a)) * r * 0.25, r * 0.72, a + 0.6, a + 2.3, 14, Color(deep, 0.55), 2.5, true)
-	_purl_pattern(ci, r, t, deep)
+	purl_pattern(ci, r, t, deep, Styles.find(Game.purl_style))
 	disc(ci, Vector2(-r * 0.38, -r * 0.42), r * 0.16, Color(1, 1, 1, 0.35)) # a little shine
 	var blink := fmod(t, 3.4) > 3.25
 	for side in [-1.0, 1.0]:
@@ -387,8 +389,7 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 
 
 ## The pattern of a special Purl (style shop), drawn inside the ball in its local frame.
-static func _purl_pattern(ci: CanvasItem, r: float, t: float, deep: Color) -> void:
-	var item := Styles.find(Game.purl_style)
+static func purl_pattern(ci: CanvasItem, r: float, t: float, deep: Color, item: Dictionary) -> void:
 	var accent := Color(String(item.get("accent", "#FFFFFF")))
 	match String(item.get("pattern", "")):
 		"polka":
@@ -415,12 +416,70 @@ static func _purl_pattern(ci: CanvasItem, r: float, t: float, deep: Color) -> vo
 				var tw := 0.5 + 0.5 * sin(t * 3.0 + k * 1.3)
 				disc(ci, q, r * (0.035 + 0.03 * tw), Color(1, 1, 1, 0.5 + 0.5 * tw))
 			ci.draw_arc(Vector2.ZERO, r * 0.5, t * 0.4, t * 0.4 + 2.2, 16, Color("#B48CFF", 0.6), r * 0.06, true)
+		"leopard":
+			for q in [Vector2(-0.5, 0.35), Vector2(0.05, 0.68), Vector2(0.58, 0.3), Vector2(-0.05, -0.66), Vector2(0.52, -0.5), Vector2(-0.68, -0.12), Vector2(-0.5, -0.6)]:
+				disc(ci, q * r, r * 0.14, Color(accent, 0.9))
+				disc(ci, q * r + Vector2(r * 0.03, r * 0.02), r * 0.075, Color("#C98A3E"))
+		"marble":
+			for k in 4:
+				var vein := PackedVector2Array()
+				for i in 9:
+					var u := i / 8.0 * 2.0 - 1.0
+					vein.append(Vector2(u * 0.72, -0.55 + k * 0.38 + sin(u * 4.0 + k * 2.1) * 0.13) * r)
+				ci.draw_polyline(vein, Color(accent, 0.55 if k % 2 == 0 else 0.3), r * (0.05 if k % 2 == 0 else 0.03), true)
+		"lava":
+			var heat := 0.65 + 0.35 * sin(t * 2.2)
+			for k in 5:
+				var crack := PackedVector2Array()
+				for i in 5:
+					var a := k * TAU / 5.0 + sin(i * 2.3 + k) * 0.28
+					crack.append(Vector2(cos(a), sin(a)) * r * (0.2 + i * 0.17))
+				ci.draw_polyline(crack, Color(accent, 0.35 * heat), r * 0.17, true)
+				ci.draw_polyline(crack, Color(accent.lightened(0.35), heat), r * 0.06, true)
+		"pearl": # soft colours that slide over the surface
+			for k in 3:
+				var a := t * 0.35 + k * TAU / 3.0
+				var tone: Color = [accent, Color("#C9E8FF"), Color("#FFF0C2")][k]
+				disc(ci, Vector2(cos(a), sin(a)) * r * 0.38, r * 0.5, Color(tone, 0.28))
+			ci.draw_arc(Vector2.ZERO, r * 0.8, 3.5, 4.9, 14, Color(1, 1, 1, 0.8), r * 0.08, true)
+		"gem", "diamond": # cut facets, each catching the light in turn
+			for k in 8:
+				var a0 := k * TAU / 8.0
+				var a1 := (k + 1) * TAU / 8.0
+				var lit := 0.08 + 0.3 * pow(0.5 + 0.5 * sin(t * 1.6 + k * 1.9), 3.0)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(cos(a0), sin(a0)) * r * 0.45, Vector2(cos(a0), sin(a0)) * r * 0.92,
+					Vector2(cos(a1), sin(a1)) * r * 0.92, Vector2(cos(a1), sin(a1)) * r * 0.45]), Color(accent, lit))
+				ci.draw_line(Vector2(cos(a0), sin(a0)) * r * 0.45, Vector2(cos(a0), sin(a0)) * r * 0.92, Color(accent, 0.5), 1.5, true)
+			ci.draw_arc(Vector2.ZERO, r * 0.45, 0, TAU, 9, Color(accent, 0.5), 1.5, true)
+			if String(item["pattern"]) == "diamond":
+				for k in 3:
+					var tw := maxf(0.0, sin(t * 2.0 + k * 2.1))
+					spark(ci, Vector2([-0.62, 0.66, 0.1][k], [-0.5, -0.3, 0.72][k]) * r, r * 0.26 * tw, Color(1, 1, 1, 0.95))
+		"royal":
+			ci.draw_arc(Vector2.ZERO, r * 0.8, 0.35, PI - 0.35, 18, accent, r * 0.09, true)
+			for k in 5:
+				var a := 0.5 + k * (PI - 1.0) / 4.0
+				disc(ci, Vector2(cos(a), sin(a)) * r * 0.8, r * 0.075, [Color("#FF5E7E"), Color("#6FE0FF"), Color.WHITE, Color("#6FE0FF"), Color("#FF5E7E")][k])
+			_crown(ci, Vector2(0, -r * 0.86), r * 0.62, accent)
+
+
+## A small gold crown standing on `base` (the Royal Purl).
+static func _crown(ci: CanvasItem, base: Vector2, w: float, gold: Color) -> void:
+	var pts := PackedVector2Array([Vector2(-0.8, 0.12), Vector2(-0.95, -0.75), Vector2(-0.45, -0.3), Vector2(0, -1.0),
+		Vector2(0.45, -0.3), Vector2(0.95, -0.75), Vector2(0.8, 0.12)])
+	for i in pts.size():
+		pts[i] = base + pts[i] * w
+	ci.draw_colored_polygon(pts, gold)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, gold.darkened(0.4), 2.0, true)
+	for k in 3:
+		disc(ci, base + Vector2([-0.95, 0.0, 0.95][k], [-0.8, -1.05, -0.8][k]) * w, w * 0.13, [Color("#6FE0FF"), Color("#FF5E7E"), Color("#6FE0FF")][k])
 
 
 ## The effect around Purl (style shop): behind = glows and trails, in front = little things
 ## that float or circle. Still when animations are calm.
-static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: bool) -> void:
-	var item := Styles.find(Game.fx_style)
+static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: bool, shown := {}) -> void:
+	var item: Dictionary = Styles.find(Game.fx_style) if shown.is_empty() else shown
 	var fx := String(item.get("fx", ""))
 	if fx == "":
 		return
@@ -477,6 +536,72 @@ static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: boo
 						var b := a - (m + 1) * 0.12
 						disc(ci, at + Vector2(cos(b) * r * 1.6, sin(b) * r * 0.7 - r * 0.2), r * (0.08 - m * 0.015), Color(tint, 0.4 - m * 0.09))
 					star(ci, q, r * 0.2, tint)
+		"notes":
+			if not behind:
+				for k in 4:
+					var u := fmod(tt * 0.4 + k * 0.25, 1.0)
+					var q := at + Vector2(sin(k * 2.3 + u * 4.0) * r * 1.2, -r * (0.3 + u * 1.9))
+					var c := Color(tint, 1.0 - u)
+					disc(ci, q, r * 0.13, c)
+					ci.draw_line(q + Vector2(r * 0.11, 0), q + Vector2(r * 0.11, -r * 0.45), c, 2.5, true)
+					ci.draw_line(q + Vector2(r * 0.11, -r * 0.45), q + Vector2(r * 0.32, -r * 0.32), c, 2.5, true)
+		"snow":
+			if not behind:
+				for k in 7:
+					var u := fmod(tt * 0.3 + k / 7.0, 1.0)
+					var q := at + Vector2(sin(k * 1.8 + u * 3.0) * r * 1.5, r * (-1.7 + u * 2.7))
+					for m in 3:
+						var a := tt * 0.8 + k + m * PI / 3.0
+						ci.draw_line(q - Vector2(cos(a), sin(a)) * r * 0.15, q + Vector2(cos(a), sin(a)) * r * 0.15, Color(tint, sin(u * PI)), 2.0, true)
+		"butterflies":
+			if not behind:
+				for k in 3:
+					var a := tt * 0.7 + k * TAU / 3.0
+					var q := at + Vector2(cos(a) * r * 1.5, sin(a * 2.0) * r * 0.5 - r * 0.6)
+					var flap := 0.35 + 0.65 * absf(sin(tt * 7.0 + k))
+					var c: Color = [tint, Color("#7CC8F2"), Color("#FF8FC4")][k]
+					for side in [-1.0, 1.0]:
+						ellipse(ci, q + Vector2(side * r * 0.13 * flap, -r * 0.07), r * 0.15 * flap, r * 0.16, c)
+						ellipse(ci, q + Vector2(side * r * 0.1 * flap, r * 0.1), r * 0.1 * flap, r * 0.1, c.lightened(0.25))
+					ci.draw_line(q + Vector2(0, -r * 0.14), q + Vector2(0, r * 0.15), INK, 2.0, true)
+		"goldrain":
+			if not behind:
+				for k in 8:
+					var u := fmod(tt * 0.5 + k / 8.0, 1.0)
+					var q := at + Vector2(sin(k * 2.7) * r * 1.5, r * (-1.8 + u * 2.8))
+					var turn := maxf(0.2, absf(cos(tt * 5.0 + k)))
+					ellipse(ci, q, r * 0.15 * turn, r * 0.15, Color(tint.darkened(0.25), sin(u * PI)))
+					ellipse(ci, q, r * 0.1 * turn, r * 0.1, Color(tint.lightened(0.3), sin(u * PI)))
+		"fireworks":
+			if behind:
+				for k in 3:
+					var u := fmod(tt * 0.55 + k / 3.0, 1.0)
+					var q := at + Vector2([-1.3, 1.25, 0.1][k], [-0.9, -1.0, -1.7][k]) * r
+					var c: Color = [tint, Color("#FFD166"), Color("#6FE0FF")][k]
+					for m in 9:
+						var d := Vector2.from_angle(m * TAU / 9.0)
+						ci.draw_line(q + d * r * 0.7 * u * 0.6, q + d * r * 0.7 * u, Color(c, 1.0 - u), 3.0, true)
+						disc(ci, q + d * r * 0.7 * u, r * 0.06, Color(c.lightened(0.4), 1.0 - u))
+		"diamonds":
+			if not behind:
+				for k in 5:
+					var a := tt * 0.9 + k * TAU / 5.0
+					var q := at + Vector2(cos(a) * r * 1.55, sin(a) * r * 0.95)
+					var g := r * (0.17 + 0.03 * sin(tt * 4.0 + k))
+					ci.draw_colored_polygon(PackedVector2Array([q + Vector2(-g, -g * 0.3), q + Vector2(-g * 0.55, -g), q + Vector2(g * 0.55, -g), q + Vector2(g, -g * 0.3), q + Vector2(0, g * 1.1)]), tint)
+					ci.draw_colored_polygon(PackedVector2Array([q + Vector2(-g * 0.35, -g * 0.3), q + Vector2(g * 0.35, -g * 0.3), q + Vector2(0, g * 1.1)]), Color(1, 1, 1, 0.7))
+					spark(ci, q + Vector2(g * 0.7, -g * 0.8), r * 0.14 * maxf(0.0, sin(tt * 3.0 + k * 1.7)), Color.WHITE)
+		"halo":
+			if behind:
+				disc(ci, at, r * 1.75, Color(tint, 0.12))
+				for k in 2:
+					var a := tt * (0.7 if k == 0 else -0.5)
+					for m in 3:
+						ci.draw_arc(at, r * (1.32 + k * 0.24), a + m * TAU / 3.0, a + m * TAU / 3.0 + 1.5, 16, Color(tint if k == 0 else Color("#B07CF0"), 0.85), r * 0.07, true)
+			else:
+				for k in 5:
+					var a := tt * 0.7 + k * TAU / 5.0
+					spark(ci, at + Vector2(cos(a), sin(a)) * r * 1.44, r * (0.14 + 0.08 * sin(tt * 4.0 + k * 2.0)), Color("#FFF3C4"), a)
 
 
 static func _heart(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:

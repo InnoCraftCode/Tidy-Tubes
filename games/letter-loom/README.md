@@ -176,7 +176,12 @@ Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glo
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
 
-## 2026-12-24: AAB 1.0.13 = versionCode 28 (next 29)
+## 2026-12-24: AAB 1.0.14 = versionCode 29 (a fuller, more expensive shop). Next 30
+- 93 styles (was 46): new Purl patterns (leopard, marble, lava, pearl, gems, diamond, royal with a crown), effects, tiles,
+  backgrounds and map themes with their weather. Prices 300 to 60 000 coins (was 150 to 6 000); already bought styles stay owned.
+- Ranks by price (`Styles.rank_of`): rare 4 000, epic 10 000, legendary 25 000. Render with `tests/capture_shop.gd`.
+
+## 2026-12-24: AAB 1.0.13 = versionCode 28
 - Video coins (free coins, doubled chest) are paid before the save, so closing the game no longer loses them.
 - The opening screen waits up to 3 s for an app open ad that is due and still loading (`Game.hold_opening`).
 
