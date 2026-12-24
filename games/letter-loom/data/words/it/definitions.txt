@@ -1819,7 +1819,7 @@ NERVO|elemento di trasmissione degli impulsi del sistema nervoso periferico
 NESSO|connessione logica o sintattica; rapporto tra due o più elementi
 NETTO|giusto
 NEUTRO|genere grammaticale differente dal maschile e dal femminile
-NEVE|cocaina
+NEVE|precipitazione di cristalli di ghiaccio bianchi
 NEWTON|unità di misura del Sistema Internazionale della forza. Si indica con il simbolo N
 NIDO|ricovero di forma, grandezza e struttura varia
 NIENTE|nessuna cosa

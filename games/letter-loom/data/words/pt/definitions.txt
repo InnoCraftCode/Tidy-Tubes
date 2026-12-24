@@ -976,7 +976,7 @@ COBRIR|pôr cobertura em
 COCAR|esfregar com as unhas, ou com outro objeto, qualquer parte do corpo onde se sente comichão
 COCA|arbusto frondoso sul-americano da família Erythroxylaceae, seu nome científico é Erythroxylum coca
 COCHE|carruagem antiga e rica
-COCO|o mesmo que cocô
+COCO|fruto do coqueiro
 CODEA|parte externa endurecida do pão
 CODIGO|norma de conduta
 COELHO|mamífero da família Leporidae de longas orelhas, muito prolífico e muito apreciado pela pele e pela carne
@@ -3123,7 +3123,7 @@ PRESO|prisioneiro
 PRESSA|rapidez
 PRETA|a bola número 8 dum bilhar ou duma sinuca
 PRETOR|juiz de direito
-PRETO|pessoa da raça negra
+PRETO|da cor do carvão
 PREVER|ver, saber, examinar antecipadamente; antever
 PREVIO|dito ou feito antes de algo; antecipado; anterior; preliminar
 PRIMO|filho da tia ou do tio; possuí em comum com outrem, zero pais e dois avós em comum
@@ -4082,7 +4082,7 @@ VEIO|filão, na extração mineira acúmulo de mineral em camada, que segue uma 
 VELAR|som produzido no véu palatino
 VELA|peça de brim ou lona que, presa às vergas de um mastro ou ao próprio mastro da embarcação
 VELCRO|fecho de tecido aderente
-VELHA|a morte
+VELHA|que tem muita idade
 VELHO|aquele que tem mais idade
 VELOZ|rápido
 VELUDO|tecido de seda com pelo raso, denso e macio

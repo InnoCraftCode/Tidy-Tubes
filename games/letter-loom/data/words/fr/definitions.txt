@@ -5726,3 +5726,12 @@ ZOOM|Agrandissement. Entre autres, au cinéma, avancée de la caméra (soit par 
 ZOO|Lieu d’attraction où les visiteurs peuvent observer des animaux
 ZORRO|Autre dénomination du chien des buissons (Speothos venaticus)
 ZOULOU|Relatif aux Zoulous
+CHATS|Pluriel de chat
+ROSES|Pluriel de rose
+MIELS|Pluriel de miel
+LUNES|Pluriel de lune
+PAINS|Pluriel de pain
+ROBES|Pluriel de robe
+KIWIS|Pluriel de kiwi
+CERFS|Pluriel de cerf
+HERON|Grand oiseau échassier au long bec

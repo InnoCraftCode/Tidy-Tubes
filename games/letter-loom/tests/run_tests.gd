@@ -852,6 +852,14 @@ func _language_word_tests() -> void:
 		PuzzleGen.reset(false, cols)
 		var enough := w.of_length(5).size() >= 900 and w.of_length(4).size() >= 400 if cols == 5 else w.of_length(4).size() >= 900 and w.of_length(3).size() >= 250
 		check(enough, "%s: enough design words (%d of 5, %d of 4, %d of 3)" % [code, w.of_length(5).size(), w.of_length(4).size(), w.of_length(3).size()])
+		# vulgar, violent or political words never build a level (tools/words/not_in_levels.json, 2026-12-24)
+		var barred: PackedStringArray = String(JSON.parse_string(FileAccess.get_file_as_string("res://tools/words/not_in_levels.json"))[code]).split(" ")
+		var leaked := []
+		for n in [3, 4, 5]:
+			for word in w.of_length(n):
+				if w.shown(word) in barred:
+					leaked.append(w.shown(word))
+		check(barred.size() > 15 and leaked.is_empty(), "%s: no barred word builds a level (%s)" % [code, " ".join(leaked)])
 		var started := Time.get_ticks_msec()
 		var bad := 0
 		for n in [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]:

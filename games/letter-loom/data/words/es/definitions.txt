@@ -1839,7 +1839,7 @@ HIENA|Carnívoro terrestre nativo de África y Asia
 HIERBA|Planta cuyo tallo, raíz y ramaje no presentan lignificación, es decir
 HIERRO|Metal compuesto fundamentalmente del elemento químico Fe
 HIGADO|Órgano presente en los animales vertebrados que almacena y metaboliza nutrientes
-HIGO|Excrecencia que se forma alrededor del ano
+HIGO|Fruto dulce de la higuera
 HIJO|Por extensión, persona con respecto a su linaje
 HILERA|Serie de cosas o personas que se suceden en línea
 HILO|Fibra textil delgada, formada por pocas hebras, de largo variable
@@ -4257,3 +4257,10 @@ ZUMBA|Cencerro que lleva el caballo que está al frente de una recua o el buey m
 ZUMO|Líquido que se extrae de un sólido, en especial de un vegetal, mediante presión, infusión o molienda
 ZURDO|Órgano de los animales que se ocupa de bombear la sangre
 ZURRA|Acción de zurrar las pieles (quitarles el pelo, curtirlas y adobarlas)
+GATOS|Plural de gato
+LUNAS|Plural de luna
+ROSAS|Plural de rosa
+PATOS|Plural de pato
+NUBES|Plural de nube
+PERAS|Plural de pera
+MESAS|Plural de mesa

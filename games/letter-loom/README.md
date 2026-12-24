@@ -176,7 +176,9 @@ Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glo
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
 
-## 2026-12-24: new store screenshots, coin counters that fit (after AAB 30, not in it)
+## 2026-12-24: AAB 1.0.16 = versionCode 31 (words filtered, coin counters that fit, new store screenshots). Next 32
+- `tools/words/not_in_levels.json`: about 300 vulgar, violent or political words of the 9 other languages never build a level. Each was replaced IN PLACE by a word of the same length, so every other level stays the same; a player may still form most of them. Tested per language.
+- `tests/capture_store.gd -- <kit> <lang> tablet`: tablet-7 and tablet-10 sets (JPEG).
 - `tests/capture_store.gd` rewritten: a colour per picture, tilted phones, Purl, a yarn thread across the 8 pictures; one run per language writes all its locales. Headlines: `captions` in `play-store/purlword/tools/listing-translations.js` (`\n` = line break, `*gold*`). Boards are hand-picked per language in `PICKS`: the dictionaries hold awkward words, check the boards after any change.
 - The star and coin pills (map, level, Word Rush) grow with the number: `Look.counter_w`, `Styles.money`.
 

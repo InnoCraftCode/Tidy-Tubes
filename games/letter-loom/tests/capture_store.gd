@@ -3,13 +3,13 @@ extends SceneTree
 ## no alpha. Every phone shows a REAL screen of the game, in styles sold in its shop; around it: a
 ## colour per picture, a two-line headline, Purl, and a yarn thread that runs on from one picture
 ## to the next.
-##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_store.gd -- <play-store/purlword> [language]
+##   Godot_v4.7.2-stable_win64_console.exe --path . --script res://tests/capture_store.gd -- <play-store/purlword> [language] [tablet]
 ## language: a Tr code ("fr"), default "en". Writes every Play locale of that language:
 ## en-US in <kit>/screenshots/phone, the others in <kit>/localized/<locale>/screenshots/phone.
+## "tablet": the game on a 10:16 screen, as JPEG in screenshots/tablet-7 (1080 x 1920) and tablet-10 (1440 x 2560).
 ## Headlines: <kit>/tools/captions-marked.json, made by tools/listing-translations.js.
 ## The feature graphic and the 512 icon come from tests/make_icon.gd.
 
-const SHOT := Vector2i(1080, 2160)
 const PAGE := Vector2(1080, 1920)
 const GOLD := Color("#FFD84D")
 ## name, background top and bottom, phones [shot, centre, width, tilt in degrees] back to front,
@@ -51,6 +51,11 @@ const PICKS := {
 	"ja": [80, 93, 41, 108, 2, 104, 0]}
 const DAILY_FROM := 20811
 
+## Tablets (third argument "tablet"): one tablet per picture, in a 10:16 screen.
+const TABLET_PHONES := {"04-map": [["map_night", Vector2(745, 1010), 560.0, 6.0], ["map_day", Vector2(395, 1240), 680.0, -4.0]]}
+
+var shot := Vector2i(1080, 2160)
+var tablet := false
 var main: Control
 var game
 var kit := "user://store"
@@ -66,6 +71,9 @@ func _init() -> void:
 		kit = args[0]
 	if args.size() > 1 and args[1] in Tr.codes():
 		lang = args[1]
+	if "tablet" in args:
+		tablet = true
+		shot = Vector2i(1600, 2560)
 	_run.call_deferred()
 
 
@@ -109,7 +117,7 @@ func _almost() -> void:
 
 func _run() -> void:
 	L = load("res://src/ui/look.gd")
-	root.size = SHOT # game units stay 720 wide
+	root.size = shot # game units stay 720 wide
 	game = root.get_node("Game")
 	game.save_enabled = false
 	game.language = lang
@@ -242,10 +250,12 @@ func _run() -> void:
 	for locale: String in captions:
 		if locale.get_slice("-", 0) != lang or locale == "en-GB": # Play shows the default pictures there
 			continue
-		var dir := kit.path_join("screenshots/phone") if locale == "en-US" else kit.path_join("localized/%s/screenshots/phone" % locale)
-		DirAccess.make_dir_recursive_absolute(dir)
+		var dir := kit.path_join("screenshots") if locale == "en-US" else kit.path_join("localized/%s/screenshots" % locale)
 		for i in PAGES.size():
-			await _page(PAGES[i], String(captions[locale][i]), dir.path_join(PAGES[i]["name"] + ".png"))
+			if tablet: # JPEG: Play takes it, and the kit stays light
+				await _page(PAGES[i], String(captions[locale][i]), [[dir.path_join("tablet-7"), 1.0], [dir.path_join("tablet-10"), 4.0 / 3.0]])
+			else:
+				await _page(PAGES[i], String(captions[locale][i]), [[dir.path_join("phone"), 1.0]])
 	quit()
 
 
@@ -259,7 +269,7 @@ func _layer(to: Control, paint: Callable, at := Vector2.ZERO, tilt := 0.0, zoom 
 	return c
 
 
-func _page(page: Dictionary, caption: String, path: String) -> void:
+func _page(page: Dictionary, caption: String, outputs: Array) -> void:
 	var vp := SubViewport.new()
 	vp.size = Vector2i(PAGE)
 	vp.disable_3d = true
@@ -272,21 +282,36 @@ func _page(page: Dictionary, caption: String, path: String) -> void:
 	root.add_child(vp)
 	_layer(canvas, _backdrop.bind(Color(String(page["top"])), Color(String(page["low"]))))
 	_layer(canvas, _yarn)
-	for p: Array in page["phones"]:
-		_phone(canvas, shots[p[0]], p[1], p[2], p[3])
+	if tablet and TABLET_PHONES.has(page["name"]):
+		for p: Array in TABLET_PHONES[page["name"]]:
+			_phone(canvas, shots[p[0]], p[1], p[2], p[3])
+	else:
+		for p: Array in page["phones"]:
+			if tablet:
+				_phone(canvas, shots[p[0]], Vector2(540, 1110), 850.0, p[3] * 0.7)
+			else:
+				_phone(canvas, shots[p[0]], p[1], p[2], p[3])
 	for b: Array in page["bits"]:
 		if b[2] > 0.0:
 			_layer(canvas, _bit.bind(b[0], b[2]), b[1], b[3])
 	for p: Array in page["purls"]: # drawn at the game's size and enlarged: the face keeps its line weight
 		_layer(canvas, _purl.bind(p[0], p[3], p[4], p[5]), p[1], 0.0, p[2] / 40.0)
 	_headline(canvas, caption)
-	await _frames(5)
-	await RenderingServer.frame_post_draw
-	var img := vp.get_texture().get_image()
-	img.convert(Image.FORMAT_RGB8) # Play: no alpha channel
-	img.save_png(path)
+	for o: Array in outputs: # the same picture at each size: drawn again larger, never stretched
+		vp.size = Vector2i(PAGE * float(o[1]))
+		canvas.scale = Vector2(o[1], o[1])
+		await _frames(5)
+		await RenderingServer.frame_post_draw
+		var img := vp.get_texture().get_image()
+		img.convert(Image.FORMAT_RGB8) # Play: no alpha channel
+		DirAccess.make_dir_recursive_absolute(o[0])
+		var path: String = String(o[0]).path_join(page["name"])
+		if tablet:
+			img.save_jpg(path + ".jpg", 0.93)
+		else:
+			img.save_png(path + ".png")
+		print("Wrote ", path)
 	vp.queue_free()
-	print("Wrote ", path)
 
 
 func _backdrop(ci: Control, top: Color, low: Color) -> void:
@@ -318,18 +343,18 @@ func _yarn(ci: Control) -> void:
 
 
 func _phone(to: Control, tex: Texture2D, centre: Vector2, w: float, tilt: float) -> void:
-	var size := Vector2(w, w * SHOT.y / SHOT.x)
+	var size := Vector2(w, w * float(shot.y) / shot.x)
 	var holder := _layer(to, func(ci: Control):
 		var body := StyleBoxFlat.new()
 		body.bg_color = Color("#17121F")
 		body.border_color = Color("#6B6279")
 		body.set_border_width_all(4)
-		body.set_corner_radius_all(int(w * 0.105))
+		body.set_corner_radius_all(int(w * (0.05 if tablet else 0.105)))
 		body.corner_detail = 16
 		body.shadow_color = Color(0.05, 0.0, 0.1, 0.4)
 		body.shadow_size = 46
 		body.shadow_offset = Vector2(0, 26)
-		ci.draw_style_box(body, Rect2(-size / 2.0, size).grow(20)), centre, tilt)
+		ci.draw_style_box(body, Rect2(-size / 2.0, size).grow(28 if tablet else 20)), centre, tilt)
 	var screen := TextureRect.new()
 	screen.texture = tex
 	screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -348,7 +373,7 @@ void fragment() {
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.set_shader_parameter("size", size)
-	mat.set_shader_parameter("r", w * 0.085)
+	mat.set_shader_parameter("r", w * (0.03 if tablet else 0.085))
 	screen.material = mat
 	holder.add_child(screen)
 

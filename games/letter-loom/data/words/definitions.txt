@@ -1538,7 +1538,7 @@ CLOTS|clot: A lump of material formed from the content of a liquid
 CLOUD|Any collection of particles (e.g., smoke or dust) or gases that is visible
 CLOUT|A target used in archery
 CLOVE|Aromatic flower bud of a clove tree
-CLOWN|A rude or vulgar fool
+CLOWN|A performer who makes people laugh, often at a circus
 CLOY|Supply or feed to surfeit
 CLOYS|cloy: Supply or feed to surfeit
 CLOZE|Based on or being a test of reading skill using the cloze procedure
@@ -5807,7 +5807,7 @@ PACS|pac: Committee formed by a special-interest group to raise money for their 
 PACT|A written agreement between two states or sovereigns
 PACTS|pact: A written agreement between two states or sovereigns
 PAD|A number of sheets of paper fastened together along one edge
-PADDY|(ethnic slur) offensive term for a person of Irish descent
+PADDY|A flooded field where rice is grown
 PADRE|A chaplain in one of the military services
 PADS|pad: A number of sheets of paper fastened together along one edge
 PAEAN|A formal expression of praise
@@ -8049,7 +8049,7 @@ TACIT|Implied by or inferred from actions or statements
 TACK|Fasten with tacks
 TACKS|tack: Fasten with tacks
 TACKY|(of a glutinous liquid such as paint) not completely dried and slightly sticky to the touch
-TACO|(ethnic slur) offensive term for a person of Mexican descent
+TACO|A folded tortilla with a filling, from Mexico
 TACOS|taco: (ethnic slur) offensive term for a person of Mexican descent
 TACT|Consideration in dealing with others and avoiding giving offense
 TACTS|tact: Consideration in dealing with others and avoiding giving offense
