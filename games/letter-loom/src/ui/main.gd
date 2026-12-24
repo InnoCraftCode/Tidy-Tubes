@@ -14,7 +14,16 @@ var parked: Control              ## the home screen kept (hidden) while a page i
 var backdrop: Control
 var _cap: ColorRect               ## fills the top safe margin for screens that ask (see _paint_cap)
 var t := 0.0
-var _tick := 0
+var _wait := 0.0                 ## seconds before the backdrop is drawn again
+
+## Frame pacing (2026-12-24, phones only): 60 images a second while the player touches the screen or
+## something moves, 30 when the screen only breathes: half the work and battery for the same look.
+## Also spares 90 / 120 Hz phones the images nobody asked for.
+const FPS_AWAKE := 60
+const FPS_CALM := 30
+const AWAKE_S := 2.5
+static var pace := OS.has_feature("mobile")
+var awake := AWAKE_S
 
 
 func _ready() -> void:
@@ -42,11 +51,37 @@ func _process(delta: float) -> void:
 	t += delta
 	Look.parallax = Look.parallax.lerp(Look.parallax_target, minf(1.0, delta * 8.0))
 	Look.parallax_target = Vector2.ZERO # the level screen asks again every frame while it wants one
-	# the backdrop drifts slowly: every other frame is enough, except while it follows a dragged column
-	_tick += 1
-	if _tick % 2 == 0 or Look.parallax.length_squared() > 0.01:
+	# the backdrop drifts slowly: 30 times a second is enough, except while it follows a dragged column
+	_wait -= delta
+	backdrop.visible = not _home_covers()
+	if backdrop.visible and (_wait <= 0.0 or Look.parallax.length_squared() > 0.01):
+		_wait = Look.CALM_S
 		backdrop.queue_redraw()
 	_paint_cap()
+	if pace:
+		_pace(delta)
+
+
+## The home map is opaque: at rest it hides the whole backdrop, unless the phone keeps a strip
+## free at the bottom (gesture bar), where the backdrop shows.
+func _home_covers() -> bool:
+	if not (current is HomeScreen) or not is_instance_valid(current):
+		return false
+	var inset := safe_insets()
+	return inset.y <= 0.0 and current.modulate.a >= 1.0 and current.position.is_equal_approx(Vector2(0, inset.x))
+
+
+func _pace(delta: float) -> void:
+	awake = maxf(0.0, awake - delta)
+	if current != null and is_instance_valid(current) and current.has_method("lively") and current.call("lively"):
+		awake = maxf(awake, 0.3)
+	var fps := FPS_AWAKE if awake > 0.0 else FPS_CALM
+	if Engine.max_fps != fps:
+		Engine.max_fps = fps
+
+
+func _input(_event: InputEvent) -> void:
+	awake = AWAKE_S
 
 
 ## The strip beside the camera, above the safe area: a screen whose top is a picture (the sky of
@@ -158,6 +193,7 @@ func _fit(screen: Control) -> void:
 func _swap(screen: Control) -> void:
 	var old := current
 	current = screen
+	awake = AWAKE_S
 	Telemetry.event("screen_view", {"screen_name": String(screen.get_script().get_global_name())})
 	Music.play("level" if screen is LoomScreen else "home")
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

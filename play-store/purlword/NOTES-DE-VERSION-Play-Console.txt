@@ -1,122 +1,120 @@
 ﻿<en-US>
-Version 1.0.11
+Version 1.0.12
 • Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• A brand-new glass design: frosted panes, a glass board and a clean rounded font.
-• Pick your language on first launch, or any time in Settings.
-• The Daily button counts down to the next puzzle.
-• Gentle vibrations as your stars land.
-• Slide columns and rows until every row is a word!
+• Smoother and lighter: the map scrolls better and your phone works less.
+• Many more words to find.
+• Word Rush: play 30 more seconds with an optional video.
+• A brand-new glass design.
 </en-US>
 <ar>
-الإصدار 1.0.11
+الإصدار 1.0.12
 • متوفرة الآن بعشر لغات، في القوائم والألغاز: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• تصميم زجاجي جديد كليًا: ألواح زجاجية مصنفرة ولوحة من الزجاج وخط دائري أنيق.
-• اختر لغتك عند التشغيل الأول أو في أي وقت من الإعدادات.
-• زر «يومي» يعرض الوقت المتبقي حتى اللغز التالي.
-• اهتزازات خفيفة عند وصول نجومك.
+• أكثر سلاسة وأخف: تمرير الخريطة أنعم وهاتفك يبذل جهدًا أقل.
+• كلمات أكثر بكثير لتكتشفها.
+• سباق الكلمات: 30 ثانية إضافية مقابل فيديو اختياري.
+• تصميم زجاجي جديد كليًا.
 </ar>
 <de-DE>
-Version 1.0.11
+Version 1.0.12
 • Jetzt in 10 Sprachen, Menüs und Rätsel: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Ein ganz neues Glas-Design: Milchglas-Flächen, ein Brett aus Glas und eine runde Schrift.
-• Wähle deine Sprache beim ersten Start oder jederzeit in den Einstellungen.
-• Der Täglich-Knopf zählt bis zum nächsten Rätsel herunter.
-• Sanfte Vibrationen, wenn deine Sterne landen.
+• Flüssiger und sparsamer: Die Karte scrollt besser und dein Handy arbeitet weniger.
+• Viele neue Wörter zum Finden.
+• Wort-Sprint: 30 Sekunden mehr mit einem freiwilligen Video.
+• Ein ganz neues Glas-Design.
 </de-DE>
 <en-GB>
-Version 1.0.11
+Version 1.0.12
 • Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• A brand-new glass design: frosted panes, a glass board and a clean rounded font.
-• Pick your language on first launch, or any time in Settings.
-• The Daily button counts down to the next puzzle.
-• Gentle vibrations as your stars land.
-• Slide columns and rows until every row is a word!
+• Smoother and lighter: the map scrolls better and your phone works less.
+• Many more words to find.
+• Word Rush: play 30 more seconds with an optional video.
+• A brand-new glass design.
 </en-GB>
 <es-419>
-Versión 1.0.11
+Versión 1.0.12
 • Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un diseño de cristal totalmente nuevo: paneles esmerilados, tablero de cristal y una fuente redondeada.
-• Elige tu idioma al abrir el juego por primera vez o cuando quieras en Ajustes.
-• El botón Diario muestra la cuenta atrás hasta el próximo rompecabezas.
-• Vibraciones suaves cuando llegan tus estrellas.
+• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
+• Muchas más palabras por encontrar.
+• Carrera de palabras: 30 segundos más con un video opcional.
+• Un diseño de cristal totalmente nuevo.
 </es-419>
 <es-ES>
-Versión 1.0.11
+Versión 1.0.12
 • Ahora en 10 idiomas, menús y puzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un diseño de cristal totalmente nuevo: paneles esmerilados, tablero de cristal y una fuente redondeada.
-• Elige tu idioma al abrir el juego por primera vez o cuando quieras en Ajustes.
-• El botón Diario muestra la cuenta atrás hasta el próximo puzle.
-• Vibraciones suaves cuando llegan tus estrellas.
+• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
+• Muchas más palabras por encontrar.
+• Carrera de palabras: 30 segundos más con un vídeo opcional.
+• Un diseño de cristal totalmente nuevo.
 </es-ES>
 <es-US>
-Versión 1.0.11
+Versión 1.0.12
 • Ahora en 10 idiomas, menús y rompecabezas: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un diseño de cristal totalmente nuevo: paneles esmerilados, tablero de cristal y una fuente redondeada.
-• Elige tu idioma al abrir el juego por primera vez o cuando quieras en Ajustes.
-• El botón Diario muestra la cuenta atrás hasta el próximo rompecabezas.
-• Vibraciones suaves cuando llegan tus estrellas.
+• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.
+• Muchas más palabras por encontrar.
+• Carrera de palabras: 30 segundos más con un video opcional.
+• Un diseño de cristal totalmente nuevo.
 </es-US>
 <fr-CA>
-Version 1.0.11
+Version 1.0.12
 • Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un tout nouveau design en verre : panneaux dépolis, plateau en verre et police arrondie.
-• Choisissez votre langue au premier lancement, ou à tout moment dans les Réglages.
-• Le bouton Du jour affiche le temps avant le prochain puzzle.
-• De légères vibrations quand vos étoiles arrivent.
+• Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
+• Beaucoup plus de mots à trouver.
+• Course aux mots : 30 secondes de plus grâce à une vidéo facultative.
+• Un tout nouveau design en verre.
 </fr-CA>
 <fr-FR>
-Version 1.0.11
+Version 1.0.12
 • Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un tout nouveau design en verre : panneaux dépolis, plateau en verre et police arrondie.
-• Choisissez votre langue au premier lancement, ou à tout moment dans les Réglages.
-• Le bouton Du jour affiche le temps avant le prochain puzzle.
-• De légères vibrations quand vos étoiles arrivent.
+• Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.
+• Beaucoup plus de mots à trouver.
+• Course aux mots : 30 secondes de plus grâce à une vidéo facultative.
+• Un tout nouveau design en verre.
 </fr-FR>
 <hi-IN>
-संस्करण 1.0.11
+संस्करण 1.0.12
 • अब 10 भाषाओं में, मेनू और पहेलियाँ: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語।
-• बिल्कुल नया काँच जैसा डिज़ाइन: धुंधले काँच के पैनल, काँच का बोर्ड और गोल अक्षरों वाला फ़ॉन्ट।
-• पहली बार खोलने पर या कभी भी सेटिंग्स में अपनी भाषा चुनें।
-• दैनिक बटन अगली पहेली तक का समय दिखाता है।
-• सितारे मिलने पर हल्का कंपन।
+• ज़्यादा स्मूद और हल्का: मैप बेहतर स्क्रॉल होता है और फ़ोन पर कम भार पड़ता है।
+• खोजने के लिए बहुत सारे नए शब्द।
+• वर्ड रश: वैकल्पिक वीडियो देखकर 30 सेकंड और खेलें।
+• बिल्कुल नया काँच जैसा डिज़ाइन।
 </hi-IN>
 <it-IT>
-Versione 1.0.11
+Versione 1.0.12
 • Ora in 10 lingue, menu e puzzle: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Un design in vetro tutto nuovo: pannelli smerigliati, plancia di vetro e un carattere arrotondato.
-• Scegli la lingua al primo avvio o quando vuoi nelle Impostazioni.
-• Il pulsante Del giorno mostra il conto alla rovescia per il prossimo puzzle.
-• Vibrazioni delicate quando arrivano le tue stelle.
+• Più fluido e leggero: la mappa scorre meglio e il telefono lavora meno.
+• Molte più parole da trovare.
+• Corsa di parole: 30 secondi in più con un video facoltativo.
+• Un design in vetro tutto nuovo.
 </it-IT>
 <ja-JP>
-バージョン 1.0.11
+バージョン 1.0.12
 • 10か国語に対応（メニューとパズル）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
-• まったく新しいガラス風デザイン：すりガラスのパネル、ガラスの盤面、丸みのあるフォント。
-• 初回起動時、または設定からいつでも言語を選べます。
-• デイリーボタンに次のパズルまでのカウントダウンを表示。
-• 星が付くときにやさしい振動。
+• より滑らかで軽快に：マップのスクロールが改善し、端末の負荷も軽減。
+• 見つけられる単語が大幅に増加。
+• ワードラッシュ：任意の動画視聴で30秒延長。
+• まったく新しいガラス風デザイン。
 </ja-JP>
 <pt-BR>
-Versão 1.0.11
+Versão 1.0.12
 • Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Um design de vidro totalmente novo: painéis foscos, tabuleiro de vidro e uma fonte arredondada.
-• Escolha o idioma na primeira abertura ou quando quiser em Configurações.
-• O botão Diário mostra a contagem até o próximo desafio.
-• Vibrações suaves quando suas estrelas chegam.
+• Mais fluido e leve: o mapa rola com suavidade e o celular trabalha menos.
+• Muitas palavras novas para encontrar.
+• Corrida de Palavras: mais 30 segundos com um vídeo opcional.
+• Um design de vidro totalmente novo.
 </pt-BR>
 <pt-PT>
-Versão 1.0.11
+Versão 1.0.12
 • Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.
-• Um design de vidro totalmente novo: painéis foscos, tabuleiro de vidro e uma fonte arredondada.
-• Escolha o idioma na primeira abertura ou quando quiser em Definições.
-• O botão Diário mostra a contagem até ao próximo desafio.
-• Vibrações suaves quando as suas estrelas chegam.
+• Mais fluido e leve: o mapa desliza com suavidade e o telemóvel trabalha menos.
+• Muitas palavras novas para encontrar.
+• Corrida de Palavras: mais 30 segundos com um vídeo opcional.
+• Um design de vidro totalmente novo.
 </pt-PT>
 <zh-CN>
-版本 1.0.11
+版本 1.0.12
 • 现已支持 10 种语言（菜单和谜题）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。
-• 全新玻璃风格设计：磨砂面板、玻璃棋盘和圆润字体。
-• 首次启动时选择语言，也可随时在设置中更改。
-• 每日按钮会倒计时到下一道谜题。
-• 星星落下时有轻柔的振动。
+• 更流畅、更轻快：地图滚动更顺滑，手机负担更小。
+• 新增大量单词。
+• 单词冲刺：观看可选视频，再玩 30 秒。
+• 全新玻璃风格设计。
 </zh-CN>

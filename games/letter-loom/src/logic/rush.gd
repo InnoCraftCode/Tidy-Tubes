@@ -8,6 +8,7 @@ extends RefCounted
 const FROM_LEVEL := 10           ## the mode appears on the map once this level is reached
 const SECONDS := 90.0
 const BONUS_SECONDS := 4.0       ## per solved board
+const EXTRA_SECONDS := 30.0       ## once a run, when time is up, for a rewarded video
 const COINS_PER_BOARD := 3
 const COINS_PER_RUN := 45
 const COINS_PER_DAY := 120

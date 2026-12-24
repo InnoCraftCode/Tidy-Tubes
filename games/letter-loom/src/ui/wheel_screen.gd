@@ -87,6 +87,11 @@ func _spin_video() -> void:
 		Game.pacing.on_full_screen_ad(Game.now_s()))
 
 
+## The wheel turns or its confetti falls (main.gd slows the game down otherwise).
+func lively() -> bool:
+	return spin_t >= 0.0 or not confetti.is_empty()
+
+
 ## Turns the wheel so slice i stops under the pointer, after a few full turns.
 func _start(i: int) -> void:
 	result = i

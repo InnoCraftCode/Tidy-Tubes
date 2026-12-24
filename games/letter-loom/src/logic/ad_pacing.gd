@@ -1,6 +1,9 @@
 class_name AdPacing
 extends RefCounted
-## When ads may show (GDD section 8). Owner, 2026-12-14: more ads (earlier start, 45 s gap, banner
+## When ads may show (GDD section 8). Owner, 2026-12-24: more ads again: app open past level 3,
+## after 5 min away, every 30 min; a banner during Word Rush; more opt-in videos (Gifts, LuckyWheel,
+## 30 more seconds in Word Rush). Interstitials stay at one per two wins, AdMob's limit.
+## Owner, 2026-12-14: more ads (earlier start, 45 s gap, banner
 ## from level 2, app open after 15 min away and hourly, an interstitial after a Word Rush run).
 ## Before that, owner's choices of 2026-11-25: the same rules as Knotlight
 ## and Tidy Tubes for interstitials, plus a banner and an app open ad.
@@ -23,9 +26,9 @@ const MIN_LEVEL := 3
 const EVERY_WINS := 2
 const MIN_GAP_S := 45.0
 const BANNER_FROM := 2
-const APP_OPEN_FROM_LEVEL := 5
-const APP_OPEN_AWAY_S := 900
-const APP_OPEN_EVERY_S := 3600
+const APP_OPEN_FROM_LEVEL := 3
+const APP_OPEN_AWAY_S := 300
+const APP_OPEN_EVERY_S := 1800
 
 var wins := 0
 var last_full_screen := -1.0e9

@@ -1,4 +1,4 @@
-// Store listing texts of Purlword in every language the game speaks (2026-12-23, version 1.0.11).
+// Store listing texts of Purlword in every language the game speaks (2026-12-23, version 1.0.12).
 // node listing-translations.js  -> rewrites ../listing.json "languages" (en-US first), then run
 // tools/store/export-listing-csv.ps1 -Game purlword for the review CSV.
 // Honesty rules (Play metadata policy): themed boards and the word book's families exist in English
@@ -36,7 +36,7 @@ const EN = {
     "",
     "English definitions from WordNet 3.0, Copyright 2006 by Princeton University. Other languages: word lists and definitions from Wiktionary and FrequencyWords (OpenSubtitles), CC BY-SA 4.0."
   ],
-  releaseNotes: "Version 1.0.11\n• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• A brand-new glass design: frosted panes, a glass board and a clean rounded font.\n• Pick your language on first launch, or any time in Settings.\n• The Daily button counts down to the next puzzle.\n• Gentle vibrations as your stars land.\n• Slide columns and rows until every row is a word!",
+  releaseNotes: "Version 1.0.12\n• Now in 10 languages, menus and puzzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Smoother and lighter: the map scrolls better and your phone works less.\n• Many more words to find.\n• Word Rush: play 30 more seconds with an optional video.\n• A brand-new glass design.",
   captions: ["Slide columns and rows. Make every row a word.", "One slide can light up a whole row", "Solve it in the fewest moves for three stars", "A new daily puzzle, the same for everyone", "Travel a living map, from dawn to night", "Every star stitches your tapestry", "Learn what every word means", "Dress up Purl and your board"]
 };
 
@@ -70,7 +70,7 @@ const FR = {
     "",
     "Listes de mots et définitions en français : Wiktionnaire et FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Définitions anglaises : WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Version 1.0.11\n• Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Un tout nouveau design en verre : panneaux dépolis, plateau en verre et police arrondie.\n• Choisissez votre langue au premier lancement, ou à tout moment dans les Réglages.\n• Le bouton Du jour affiche le temps avant le prochain puzzle.\n• De légères vibrations quand vos étoiles arrivent.",
+  releaseNotes: "Version 1.0.12\n• Disponible en 10 langues, menus et puzzles : English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Plus fluide et plus léger : la carte défile mieux et votre téléphone travaille moins.\n• Beaucoup plus de mots à trouver.\n• Course aux mots : 30 secondes de plus grâce à une vidéo facultative.\n• Un tout nouveau design en verre.",
   captions: ["Glissez colonnes et lignes. Un mot sur chaque ligne.", "Un seul glissement peut allumer une ligne", "Le moins de coups possible pour trois étoiles", "Un puzzle du jour, le même pour tous", "Une carte vivante, de l'aube à la nuit", "Chaque étoile tisse votre tapisserie", "Découvrez le sens de chaque mot", "Habillez Purl et votre plateau"]
 };
 
@@ -104,7 +104,7 @@ const ES = {
     "",
     "Listas de palabras y definiciones en español: Wikcionario y FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definiciones en inglés: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versión 1.0.11\n• Ahora en 10 idiomas, menús y puzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Un diseño de cristal totalmente nuevo: paneles esmerilados, tablero de cristal y una fuente redondeada.\n• Elige tu idioma al abrir el juego por primera vez o cuando quieras en Ajustes.\n• El botón Diario muestra la cuenta atrás hasta el próximo puzle.\n• Vibraciones suaves cuando llegan tus estrellas.",
+  releaseNotes: "Versión 1.0.12\n• Ahora en 10 idiomas, menús y puzles: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Más fluido y ligero: el mapa se desliza con suavidad y tu teléfono trabaja menos.\n• Muchas más palabras por encontrar.\n• Carrera de palabras: 30 segundos más con un vídeo opcional.\n• Un diseño de cristal totalmente nuevo.",
   captions: ["Desliza columnas y filas. Una palabra en cada fila.", "Un solo deslizamiento puede iluminar una fila", "Resuélvelo con pocos movimientos: tres estrellas", "Un puzle diario, el mismo para todos", "Recorre un mapa vivo, del amanecer a la noche", "Cada estrella teje tu tapiz", "Aprende qué significa cada palabra", "Viste a Purl y tu tablero"]
 };
 
@@ -138,7 +138,7 @@ const DE = {
     "",
     "Deutsche Wortlisten und Erklärungen: Wiktionary und FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Englische Definitionen: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Version 1.0.11\n• Jetzt in 10 Sprachen, Menüs und Rätsel: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Ein ganz neues Glas-Design: Milchglas-Flächen, ein Brett aus Glas und eine runde Schrift.\n• Wähle deine Sprache beim ersten Start oder jederzeit in den Einstellungen.\n• Der Täglich-Knopf zählt bis zum nächsten Rätsel herunter.\n• Sanfte Vibrationen, wenn deine Sterne landen.",
+  releaseNotes: "Version 1.0.12\n• Jetzt in 10 Sprachen, Menüs und Rätsel: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Flüssiger und sparsamer: Die Karte scrollt besser und dein Handy arbeitet weniger.\n• Viele neue Wörter zum Finden.\n• Wort-Sprint: 30 Sekunden mehr mit einem freiwilligen Video.\n• Ein ganz neues Glas-Design.",
   captions: ["Schiebe Spalten und Zeilen. Jede Zeile ein Wort.", "Ein Zug kann eine ganze Zeile erleuchten", "Wenige Züge bringen drei Sterne", "Jeden Tag ein Rätsel, für alle gleich", "Eine lebendige Karte, vom Morgen bis zur Nacht", "Jeder Stern webt deinen Wandteppich", "Lerne, was jedes Wort bedeutet", "Gestalte Purl und dein Brett"]
 };
 
@@ -172,11 +172,11 @@ const PT = {
     "",
     "Listas de palavras e definições em português: Wikcionário e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definições em inglês: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versão 1.0.11\n• Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Um design de vidro totalmente novo: painéis foscos, tabuleiro de vidro e uma fonte arredondada.\n• Escolha o idioma na primeira abertura ou quando quiser em Configurações.\n• O botão Diário mostra a contagem até o próximo desafio.\n• Vibrações suaves quando suas estrelas chegam.",
+  releaseNotes: "Versão 1.0.12\n• Agora em 10 idiomas, menus e desafios: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Mais fluido e leve: o mapa rola com suavidade e o celular trabalha menos.\n• Muitas palavras novas para encontrar.\n• Corrida de Palavras: mais 30 segundos com um vídeo opcional.\n• Um design de vidro totalmente novo.",
   captions: ["Deslize colunas e linhas. Uma palavra por linha.", "Um só movimento pode acender uma linha", "Poucas jogadas valem três estrelas", "Um desafio diário, igual para todos", "Um mapa vivo, do amanhecer à noite", "Cada estrela tece sua tapeçaria", "Aprenda o que cada palavra significa", "Vista o Purl e seu tabuleiro"]
 };
 // European Portuguese: a few words differ
-const ptPT = (s) => s.replace(/no seu ritmo/g, "ao seu ritmo").replace(/planejou/g, "planeou").replace(/bônus/g, "bónus").replace(/empacar/g, "ficar preso").replace(/compartilhar/g, "partilhar").replace(/cronômetro/g, "cronómetro").replace(/Configurações/g, "Definições").replace(/você voltar a ficar online/g, "voltar a estar online").replace(/quando você /g, "quando ").replace(/POR QUE VOCÊ VAI ADORAR/g, "PORQUE VAI ADORAR").replace(/sua escolha/g, "uma escolha sua").replace(/suas estrelas/g, "as suas estrelas").replace(/sua tapeçaria/g, "a sua tapeçaria").replace(/suas peças/g, "as suas peças").replace(/seu tabuleiro/g, "o seu tabuleiro").replace(/que você pode/g, "que pode").replace(/até o próximo/g, "até ao próximo");
+const ptPT = (s) => s.replace(/o mapa rola com suavidade e o celular/g, "o mapa desliza com suavidade e o telemóvel").replace(/no seu ritmo/g, "ao seu ritmo").replace(/planejou/g, "planeou").replace(/bônus/g, "bónus").replace(/empacar/g, "ficar preso").replace(/compartilhar/g, "partilhar").replace(/cronômetro/g, "cronómetro").replace(/Configurações/g, "Definições").replace(/você voltar a ficar online/g, "voltar a estar online").replace(/quando você /g, "quando ").replace(/POR QUE VOCÊ VAI ADORAR/g, "PORQUE VAI ADORAR").replace(/sua escolha/g, "uma escolha sua").replace(/suas estrelas/g, "as suas estrelas").replace(/sua tapeçaria/g, "a sua tapeçaria").replace(/suas peças/g, "as suas peças").replace(/seu tabuleiro/g, "o seu tabuleiro").replace(/que você pode/g, "que pode").replace(/até o próximo/g, "até ao próximo");
 
 const IT = {
   title: "Purlword: Giochi di parole",
@@ -208,7 +208,7 @@ const IT = {
     "",
     "Liste di parole e definizioni in italiano: Wikizionario e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definizioni inglesi: WordNet 3.0, Copyright 2006 Princeton University."
   ],
-  releaseNotes: "Versione 1.0.11\n• Ora in 10 lingue, menu e puzzle: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Un design in vetro tutto nuovo: pannelli smerigliati, plancia di vetro e un carattere arrotondato.\n• Scegli la lingua al primo avvio o quando vuoi nelle Impostazioni.\n• Il pulsante Del giorno mostra il conto alla rovescia per il prossimo puzzle.\n• Vibrazioni delicate quando arrivano le tue stelle.",
+  releaseNotes: "Versione 1.0.12\n• Ora in 10 lingue, menu e puzzle: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• Più fluido e leggero: la mappa scorre meglio e il telefono lavora meno.\n• Molte più parole da trovare.\n• Corsa di parole: 30 secondi in più con un video facoltativo.\n• Un design in vetro tutto nuovo.",
   captions: ["Fai scorrere colonne e righe. Una parola per riga.", "Una sola mossa può accendere una riga", "Poche mosse per tre stelle", "Un puzzle al giorno, uguale per tutti", "Una mappa viva, dall'alba alla notte", "Ogni stella tesse il tuo arazzo", "Scopri il significato di ogni parola", "Vesti Purl e la tua plancia"]
 };
 
@@ -242,7 +242,7 @@ const AR = {
     "",
     "قوائم الكلمات العربية وتعريفاتها: ويكاموس الإنجليزي (Wiktionary) وFrequencyWords (OpenSubtitles)، برخصة CC BY-SA 4.0. التعريفات الإنجليزية: WordNet 3.0، حقوق النشر 2006 لجامعة برينستون."
   ],
-  releaseNotes: "الإصدار 1.0.11\n• متوفرة الآن بعشر لغات، في القوائم والألغاز: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• تصميم زجاجي جديد كليًا: ألواح زجاجية مصنفرة ولوحة من الزجاج وخط دائري أنيق.\n• اختر لغتك عند التشغيل الأول أو في أي وقت من الإعدادات.\n• زر «يومي» يعرض الوقت المتبقي حتى اللغز التالي.\n• اهتزازات خفيفة عند وصول نجومك.",
+  releaseNotes: "الإصدار 1.0.12\n• متوفرة الآن بعشر لغات، في القوائم والألغاز: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語.\n• أكثر سلاسة وأخف: تمرير الخريطة أنعم وهاتفك يبذل جهدًا أقل.\n• كلمات أكثر بكثير لتكتشفها.\n• سباق الكلمات: 30 ثانية إضافية مقابل فيديو اختياري.\n• تصميم زجاجي جديد كليًا.",
   captions: ["حرّك الأعمدة والصفوف. اجعل كل صف كلمة.", "حركة واحدة قد تضيء صفًا كاملًا", "أقل عدد من الحركات يمنحك ثلاث نجوم", "لغز يومي جديد، نفسه للجميع", "خريطة حيّة من الفجر حتى الليل", "كل نجمة تنسج سجّادتك", "تعلّم معنى كل كلمة", "زيّن بيرل ولوحتك"]
 };
 
@@ -276,7 +276,7 @@ const HI = {
     "",
     "हिन्दी शब्द सूचियाँ और अर्थ: अंग्रेज़ी Wiktionary और FrequencyWords (OpenSubtitles), CC BY-SA 4.0। अंग्रेज़ी अर्थ: WordNet 3.0, Copyright 2006 Princeton University।"
   ],
-  releaseNotes: "संस्करण 1.0.11\n• अब 10 भाषाओं में, मेनू और पहेलियाँ: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語।\n• बिल्कुल नया काँच जैसा डिज़ाइन: धुंधले काँच के पैनल, काँच का बोर्ड और गोल अक्षरों वाला फ़ॉन्ट।\n• पहली बार खोलने पर या कभी भी सेटिंग्स में अपनी भाषा चुनें।\n• दैनिक बटन अगली पहेली तक का समय दिखाता है।\n• सितारे मिलने पर हल्का कंपन।",
+  releaseNotes: "संस्करण 1.0.12\n• अब 10 भाषाओं में, मेनू और पहेलियाँ: English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語।\n• ज़्यादा स्मूद और हल्का: मैप बेहतर स्क्रॉल होता है और फ़ोन पर कम भार पड़ता है।\n• खोजने के लिए बहुत सारे नए शब्द।\n• वर्ड रश: वैकल्पिक वीडियो देखकर 30 सेकंड और खेलें।\n• बिल्कुल नया काँच जैसा डिज़ाइन।",
   captions: ["कॉलम और पंक्तियाँ खिसकाएँ। हर पंक्ति एक शब्द।", "एक चाल पूरी पंक्ति जगा सकती है", "कम चालें, तीन सितारे", "हर दिन नई पहेली, सबके लिए एक जैसी", "सुबह से रात तक एक जीवंत नक्शा", "हर सितारा आपकी कढ़ाई बुनता है", "हर शब्द का अर्थ जानें", "पर्ल और अपना बोर्ड सजाएँ"]
 };
 
@@ -310,7 +310,7 @@ const ZH = {
     "",
     "中文词表与释义：维基词典（Wiktionary）与 FrequencyWords（OpenSubtitles），CC BY-SA 4.0。英文释义：WordNet 3.0，Copyright 2006 Princeton University。"
   ],
-  releaseNotes: "版本 1.0.11\n• 现已支持 10 种语言（菜单和谜题）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。\n• 全新玻璃风格设计：磨砂面板、玻璃棋盘和圆润字体。\n• 首次启动时选择语言，也可随时在设置中更改。\n• 每日按钮会倒计时到下一道谜题。\n• 星星落下时有轻柔的振动。",
+  releaseNotes: "版本 1.0.12\n• 现已支持 10 种语言（菜单和谜题）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。\n• 更流畅、更轻快：地图滚动更顺滑，手机负担更小。\n• 新增大量单词。\n• 单词冲刺：观看可选视频，再玩 30 秒。\n• 全新玻璃风格设计。",
   captions: ["滑动行与列，让每一行都成为词语", "一次滑动就能点亮一整行", "步数越少，越能拿到三颗星", "每日新谜题，人人相同", "从清晨到夜晚的生动地图", "每颗星都在编织你的挂毯", "了解每个词的意思", "装扮 Purl 和你的棋盘"]
 };
 
@@ -344,7 +344,7 @@ const JA = {
     "",
     "日本語の単語リストと意味：ウィクショナリー（Wiktionary）とFrequencyWords（OpenSubtitles）、CC BY-SA 4.0。英語の意味：WordNet 3.0, Copyright 2006 Princeton University。"
   ],
-  releaseNotes: "バージョン 1.0.11\n• 10か国語に対応（メニューとパズル）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。\n• まったく新しいガラス風デザイン：すりガラスのパネル、ガラスの盤面、丸みのあるフォント。\n• 初回起動時、または設定からいつでも言語を選べます。\n• デイリーボタンに次のパズルまでのカウントダウンを表示。\n• 星が付くときにやさしい振動。",
+  releaseNotes: "バージョン 1.0.12\n• 10か国語に対応（メニューとパズル）：English, Français, العربية, Español, Deutsch, Português, Italiano, हिन्दी, 中文, 日本語。\n• より滑らかで軽快に：マップのスクロールが改善し、端末の負荷も軽減。\n• 見つけられる単語が大幅に増加。\n• ワードラッシュ：任意の動画視聴で30秒延長。\n• まったく新しいガラス風デザイン。",
   captions: ["列と行をスライド。すべての行を言葉に", "ひとつの動きで行全体が光る", "少ない手数で星3つ", "毎日のパズル、みんな同じ問題", "夜明けから夜まで、生きたマップ", "星がタペストリーを織りあげる", "すべての言葉の意味を学ぼう", "Purlと盤面を着せ替え"]
 };
 
@@ -357,8 +357,8 @@ const LOCALES = [
   ["fr-FR", "Français (France)", FR, id],
   ["fr-CA", "Français (Canada)", FR, id],
   ["es-ES", "Español (España)", ES, id],
-  ["es-419", "Español (Latinoamérica)", ES, (s) => s.replace(/puzles/g, "rompecabezas").replace(/puzle/g, "rompecabezas").replace(/Puzle/g, "Rompecabezas").replace(/destripar nada/g, "revelar la solución").replace(/vídeos/g, "videos").replace(/Rompecabezas de palabras/g, "Juego de palabras")],
-  ["es-US", "Español (Estados Unidos)", ES, (s) => s.replace(/puzles/g, "rompecabezas").replace(/puzle/g, "rompecabezas").replace(/Puzle/g, "Rompecabezas").replace(/destripar nada/g, "revelar la solución").replace(/vídeos/g, "videos").replace(/Rompecabezas de palabras/g, "Juego de palabras")],
+  ["es-419", "Español (Latinoamérica)", ES, (s) => s.replace(/puzles/g, "rompecabezas").replace(/puzle/g, "rompecabezas").replace(/Puzle/g, "Rompecabezas").replace(/destripar nada/g, "revelar la solución").replace(/vídeo/g, "video").replace(/Rompecabezas de palabras/g, "Juego de palabras")],
+  ["es-US", "Español (Estados Unidos)", ES, (s) => s.replace(/puzles/g, "rompecabezas").replace(/puzle/g, "rompecabezas").replace(/Puzle/g, "Rompecabezas").replace(/destripar nada/g, "revelar la solución").replace(/vídeo/g, "video").replace(/Rompecabezas de palabras/g, "Juego de palabras")],
   ["de-DE", "Deutsch (Deutschland)", DE, id],
   ["pt-BR", "Português (Brasil)", PT, id],
   ["pt-PT", "Português (Portugal)", PT, ptPT],

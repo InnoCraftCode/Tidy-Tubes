@@ -107,14 +107,27 @@ static func gild(b: Button) -> void:
 
 
 static func star(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 10:
-		var a := -PI / 2.0 + i * PI / 5.0
-		pts.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
-	var cols := PackedColorArray() # light from above
-	for p in pts:
-		cols.append(col.lightened(0.32).lerp(col.darkened(0.14), clampf((p.y - c.y + r) / (2.0 * r), 0.0, 1.0)))
-	ci.draw_polygon(pts, cols)
+	var key := col.to_rgba32()
+	if not _stars.has(key): # one shape per colour, kept on the graphics chip
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray() # light from above
+		for i in 10:
+			var a := -PI / 2.0 + i * PI / 5.0
+			var p := Vector2(cos(a), sin(a)) * (1.0 if i % 2 == 0 else 0.45)
+			pts.append(p)
+			cols.append(col.lightened(0.32).lerp(col.darkened(0.14), clampf((p.y + 1.0) / 2.0, 0.0, 1.0)))
+		var parts := []
+		parts.resize(Mesh.ARRAY_MAX)
+		parts[Mesh.ARRAY_VERTEX] = pts
+		parts[Mesh.ARRAY_COLOR] = cols
+		parts[Mesh.ARRAY_INDEX] = Geometry2D.triangulate_polygon(pts)
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
+		_stars[key] = mesh
+	ci.draw_mesh(_stars[key], null, Transform2D(0.0, Vector2(r, r), 0.0, c))
+
+
+static var _stars := {}
 
 
 ## Letter tiles: honey when the row is a word. High contrast (setting) darkens edges and ink.
@@ -158,6 +171,41 @@ static func soft() -> Texture2D:
 	return _soft
 
 
+static var _disc: Texture2D
+
+## A white disc with a smooth edge, made once. draw_circle() builds a new shape on the graphics
+## chip for every circle of every frame; pictures are drawn in batches instead (2026-12-24: the home
+## map ran at 20 images a second on the emulator because of it).
+static func disc_texture() -> Texture2D:
+	if _disc == null:
+		var half := 64
+		var img := Image.create_empty(half * 2, half * 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color(1, 1, 1, 0))
+		for y in half:
+			for x in half:
+				var a := clampf(half - 0.5 - Vector2(x + 0.5, y + 0.5).length(), 0.0, 1.0)
+				if a <= 0.0:
+					break
+				var col := Color(1, 1, 1, a)
+				img.set_pixel(half + x, half + y, col)
+				img.set_pixel(half - 1 - x, half + y, col)
+				img.set_pixel(half + x, half - 1 - y, col)
+				img.set_pixel(half - 1 - x, half - 1 - y, col)
+		img.generate_mipmaps()
+		_disc = ImageTexture.create_from_image(img)
+	return _disc
+
+
+## A filled circle (use this instead of draw_circle in anything drawn again and again).
+static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	ellipse(ci, c, r, r, col)
+
+
+static func ellipse(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
+	if rx > 0.0 and ry > 0.0:
+		ci.draw_texture_rect(disc_texture(), Rect2(c - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, col)
+
+
 ## A soft blob of colour (light, shade, haze) centred on c.
 static func glow(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
 	ci.draw_texture_rect(soft(), Rect2(c - Vector2(rx, ry), Vector2(rx, ry) * 2.0), false, col)
@@ -166,6 +214,9 @@ static func glow(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -
 ## Depth: the level screen asks for a small shift while a column is dragged; far things move
 ## less than near ones. main.gd eases `parallax` towards `parallax_target` and clears the target.
 static var parallax := Vector2.ZERO
+## Time between two drawings of things that only drift: 30 a second, whatever the frame rate
+## (a little under 1/30 s so a 30 or 60 fps frame never just misses it).
+const CALM_S := 0.028
 static var parallax_target := Vector2.ZERO
 
 
@@ -280,7 +331,7 @@ static func coin(ci: CanvasItem, c: Vector2, r: float) -> void:
 	orb(ci, c, r, HONEY, HONEY_DEEP.darkened(0.2))
 	orb(ci, c, r * 0.78, Color("#FFE694"), HONEY)
 	orb(ci, c, r * 0.36, HONEY_DEEP, Color("#FFD777"), false) # a sunk centre: dark on top
-	ci.draw_circle(c + Vector2(-r * 0.38, -r * 0.42), r * 0.13, Color(1, 1, 1, 0.8))
+	disc(ci, c + Vector2(-r * 0.38, -r * 0.42), r * 0.13, Color(1, 1, 1, 0.8))
 
 
 ## Purl, the yarn-ball mascot. `hop` 0..1 lifts it, `joy` 0..1 opens a smile, `look` -1..1
@@ -293,7 +344,7 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 	var stretch := 1.0 + 0.12 * hop
 	var at := c - Vector2(0, hop * r * 0.9)
 	if shadow:
-		ci.draw_circle(c + Vector2(0, r * 0.92), r * 0.7 * (1.0 - hop * 0.4), Color(WOOD_DARK, 0.18))
+		disc(ci, c + Vector2(0, r * 0.92), r * 0.7 * (1.0 - hop * 0.4), Color(WOOD_DARK, 0.18))
 	purl_fx(ci, at, r, t, true)
 	# a loose thread trailing behind
 	var tail := PackedVector2Array()
@@ -304,14 +355,14 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 	ci.draw_set_transform(at, 0.0, Vector2(1.0 / stretch, stretch))
 	if not sprite(ci, "purl_body", Vector2.ZERO, r * 2.0, tint(body.lightened(0.08))):
 		if not ART_3D: # drawn look: an ink line round the ball
-			ci.draw_circle(Vector2.ZERO, r + 2.5, ink_of(deep))
-		ci.draw_circle(Vector2.ZERO, r, deep)
+			disc(ci, Vector2.ZERO, r + 2.5, ink_of(deep))
+		disc(ci, Vector2.ZERO, r, deep)
 		orb(ci, Vector2.ZERO, r - 3.0, body.lightened(0.22), body.darkened(0.14), false)
 		for k in 4: # strands of yarn wound around the ball
 			var a := -0.9 + k * 0.5
 			ci.draw_arc(Vector2(cos(a), sin(a)) * r * 0.25, r * 0.72, a + 0.6, a + 2.3, 14, Color(deep, 0.55), 2.5, true)
 	_purl_pattern(ci, r, t, deep)
-	ci.draw_circle(Vector2(-r * 0.38, -r * 0.42), r * 0.16, Color(1, 1, 1, 0.35)) # a little shine
+	disc(ci, Vector2(-r * 0.38, -r * 0.42), r * 0.16, Color(1, 1, 1, 0.35)) # a little shine
 	var blink := fmod(t, 3.4) > 3.25
 	for side in [-1.0, 1.0]:
 		var eye: Vector2 = Vector2(side * r * 0.34, -r * 0.12)
@@ -319,16 +370,16 @@ static func purl(ci: CanvasItem, c: Vector2, r: float, t: float, hop := 0.0, joy
 			ci.draw_line(eye - Vector2(r * 0.16, 0), eye + Vector2(r * 0.16, 0), INK, 3.0, true)
 		else:
 			var big := 1.18 if mood == "oh" else 1.0
-			ci.draw_circle(eye, r * 0.2 * big, Color.WHITE)
-			ci.draw_circle(eye + Vector2(look * r * 0.07, r * 0.02), r * 0.11 * big, INK)
+			disc(ci, eye, r * 0.2 * big, Color.WHITE)
+			disc(ci, eye + Vector2(look * r * 0.07, r * 0.02), r * 0.11 * big, INK)
 		if mood == "oh":
 			ci.draw_line(eye + Vector2(-r * 0.15, -r * 0.34), eye + Vector2(r * 0.15, -r * 0.4), INK, 2.5, true)
 	if joy > 0.5 or mood == "wink":
 		for side in [-1.0, 1.0]: # rosy cheeks when happy
-			ci.draw_circle(Vector2(side * r * 0.55, r * 0.18), r * 0.12, Color("#FF9FB4"))
+			disc(ci, Vector2(side * r * 0.55, r * 0.18), r * 0.12, Color("#FF9FB4"))
 	var mouth := Vector2(0, r * 0.3)
 	if mood == "oh":
-		ci.draw_circle(mouth + Vector2(0, r * 0.05), r * 0.12, INK)
+		disc(ci, mouth + Vector2(0, r * 0.05), r * 0.12, INK)
 	else:
 		ci.draw_arc(mouth, r * (0.16 + 0.1 * joy), 0.25, PI - 0.25, 10, INK, 3.0, true)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -342,7 +393,7 @@ static func _purl_pattern(ci: CanvasItem, r: float, t: float, deep: Color) -> vo
 	match String(item.get("pattern", "")):
 		"polka":
 			for q in [Vector2(-0.45, 0.25), Vector2(0.1, 0.55), Vector2(0.55, 0.2), Vector2(-0.1, -0.62), Vector2(0.5, -0.45), Vector2(-0.62, -0.2)]:
-				ci.draw_circle(q * r, r * 0.12, Color(accent, 0.9))
+				disc(ci, q * r, r * 0.12, Color(accent, 0.9))
 		"stripes":
 			for k in 4:
 				var a := -0.9 + k * 0.5
@@ -362,7 +413,7 @@ static func _purl_pattern(ci: CanvasItem, r: float, t: float, deep: Color) -> vo
 			for k in 9:
 				var q := Vector2(sin(k * 2.4) * 0.62, cos(k * 1.7) * 0.6) * r
 				var tw := 0.5 + 0.5 * sin(t * 3.0 + k * 1.3)
-				ci.draw_circle(q, r * (0.035 + 0.03 * tw), Color(1, 1, 1, 0.5 + 0.5 * tw))
+				disc(ci, q, r * (0.035 + 0.03 * tw), Color(1, 1, 1, 0.5 + 0.5 * tw))
 			ci.draw_arc(Vector2.ZERO, r * 0.5, t * 0.4, t * 0.4 + 2.2, 16, Color("#B48CFF", 0.6), r * 0.06, true)
 
 
@@ -379,8 +430,8 @@ static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: boo
 		"aura":
 			if behind:
 				var pulse := 0.5 + 0.5 * sin(tt * 2.4)
-				ci.draw_circle(at, r * (1.55 + 0.12 * pulse), Color(tint, 0.14))
-				ci.draw_circle(at, r * 1.3, Color(tint, 0.22))
+				disc(ci, at, r * (1.55 + 0.12 * pulse), Color(tint, 0.14))
+				disc(ci, at, r * 1.3, Color(tint, 0.22))
 				for k in 8:
 					var a := tt * 0.6 + k * TAU / 8.0
 					ci.draw_line(at + Vector2(cos(a), sin(a)) * r * 1.15, at + Vector2(cos(a), sin(a)) * r * (1.5 + 0.15 * pulse), Color(tint, 0.5), 3.0, true)
@@ -389,7 +440,7 @@ static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: boo
 				for k in 10:
 					var u := k / 10.0
 					var q := at + Vector2(-r * (0.6 + u * 2.4), sin(tt * 3.0 - u * 4.0) * r * 0.25 * u)
-					ci.draw_circle(q, r * (0.55 - u * 0.45), Color(tint, 0.35 * (1.0 - u)))
+					disc(ci, q, r * (0.55 - u * 0.45), Color(tint, 0.35 * (1.0 - u)))
 		"sparkles":
 			if not behind:
 				for k in 6:
@@ -408,14 +459,14 @@ static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: boo
 					var u := fmod(tt * 0.35 + k * 0.2, 1.0)
 					var q := at + Vector2(sin(k * 1.9 + u * 6.0) * r * 1.1, -r * (0.4 + u * 2.0))
 					ci.draw_arc(q, r * (0.1 + 0.04 * float(k % 3)), 0, TAU, 14, Color(tint, 0.9 * (1.0 - u)), 2.0, true)
-					ci.draw_circle(q + Vector2(-2, -2), 1.6, Color(1, 1, 1, 0.8 * (1.0 - u)))
+					disc(ci, q + Vector2(-2, -2), 1.6, Color(1, 1, 1, 0.8 * (1.0 - u)))
 		"petals":
 			if not behind:
 				for k in 6:
 					var a := tt * 0.8 + k * TAU / 6.0
 					var q := at + Vector2(cos(a) * r * 1.45, sin(a) * r * 0.9)
 					ci.draw_set_transform(q, a * 2.0, Vector2(1.0, 0.55))
-					ci.draw_circle(Vector2.ZERO, r * 0.14, Color(tint, 0.9))
+					disc(ci, Vector2.ZERO, r * 0.14, Color(tint, 0.9))
 					ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"stars":
 			if not behind:
@@ -424,13 +475,13 @@ static func purl_fx(ci: CanvasItem, at: Vector2, r: float, t: float, behind: boo
 					var q := at + Vector2(cos(a) * r * 1.6, sin(a) * r * 0.7 - r * 0.2)
 					for m in 4: # a short trail
 						var b := a - (m + 1) * 0.12
-						ci.draw_circle(at + Vector2(cos(b) * r * 1.6, sin(b) * r * 0.7 - r * 0.2), r * (0.08 - m * 0.015), Color(tint, 0.4 - m * 0.09))
+						disc(ci, at + Vector2(cos(b) * r * 1.6, sin(b) * r * 0.7 - r * 0.2), r * (0.08 - m * 0.015), Color(tint, 0.4 - m * 0.09))
 					star(ci, q, r * 0.2, tint)
 
 
 static func _heart(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:
-	ci.draw_circle(c + Vector2(-s * 0.5, 0), s * 0.55, col)
-	ci.draw_circle(c + Vector2(s * 0.5, 0), s * 0.55, col)
+	disc(ci, c + Vector2(-s * 0.5, 0), s * 0.55, col)
+	disc(ci, c + Vector2(s * 0.5, 0), s * 0.55, col)
 	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 1.02, s * 0.15), c + Vector2(s * 1.02, s * 0.15), c + Vector2(0, s * 1.25)]), col)
 
 
@@ -717,9 +768,7 @@ static func gloss(ci: CanvasItem, c: Vector2, r: float, strength := 0.5) -> void
 		orb(ci, c, 0.0, Color.TRANSPARENT, Color.TRANSPARENT, false)
 	var pts := PackedVector2Array()
 	if not ART_3D:
-		for u in _unit:
-			pts.append(c + Vector2(-r * 0.32 + u.x * r * 0.3, -r * 0.46 + u.y * r * 0.15))
-		ci.draw_colored_polygon(pts, Color(1, 1, 1, minf(0.85, strength * 1.3)))
+		ellipse(ci, c + Vector2(-r * 0.32, -r * 0.46), r * 0.3, r * 0.15, Color(1, 1, 1, minf(0.85, strength * 1.3)))
 		return
 	for u in _unit:
 		pts.append(c + Vector2(u.x * r * 0.74, -r * 0.42 + u.y * r * 0.46))
@@ -735,7 +784,7 @@ static func _chest(ci: CanvasItem, c: Vector2, s: float, body_col: Color, lid: C
 	grad_rect(ci, Rect2(c + Vector2(-s * 0.46, -s * 0.1), Vector2(s * 0.92, s * 0.09)), band.lightened(0.3), band.darkened(0.12))
 	grad_rect(ci, Rect2(c + Vector2(-s * 0.06, -s * 0.36), Vector2(s * 0.12, s * 0.8)), strap.lightened(0.35), strap.darkened(0.12))
 	grad_rr(ci, Rect2(c + Vector2(-s * 0.1, -s * 0.08), Vector2(s * 0.2, s * 0.2)), lock.lightened(0.45), lock.darkened(0.15), s * 0.05)
-	ci.draw_circle(c + Vector2(0, s * 0.02), s * 0.035, Color(0, 0, 0, 0.45))
+	disc(ci, c + Vector2(0, s * 0.02), s * 0.035, Color(0, 0, 0, 0.45))
 
 
 static var _tex3d := {}
@@ -817,7 +866,7 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 				ci.draw_line(c + Vector2(x, -s * 0.5), c + Vector2(x, -s * 0.3), _al(Color.WHITE, col.a), w * 1.0, true)
 			for k in 6:
 				var at := c + Vector2(-s * 0.25 + (k % 3) * s * 0.25, s * 0.08 + (s * 0.22 if k >= 3 else 0.0))
-				ci.draw_circle(at, s * 0.07, _al(HONEY_DEEP, col.a) if k == 4 else Color(INK_SOFT, 0.5 * col.a))
+				disc(ci, at, s * 0.07, _al(HONEY_DEEP, col.a) if k == 4 else Color(INK_SOFT, 0.5 * col.a))
 		"tapestry": # a woven cloth hanging from a rod, with a fringe
 			var cloth := Rect2(c + Vector2(-s * 0.38, -s * 0.36), Vector2(s * 0.76, s * 0.72))
 			ci.draw_rect(Rect2(cloth.position + Vector2(s * 0.03, s * 0.06), cloth.size), Color(0, 0, 0, 0.28 * col.a))
@@ -852,15 +901,15 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 			grad_rr(ci, Rect2(r.position + Vector2(0, s * 0.08), r.size), Color(0, 0, 0, 0.32 * col.a), Color(0, 0, 0, 0.32 * col.a), s * 0.14, false)
 			grad_rr(ci, r, _al(Color("#FFA273"), col.a), _al(coral.darkened(0.22), col.a), s * 0.14)
 			grad_rr(ci, Rect2(r.position + Vector2(s * 0.06, s * 0.04), Vector2(r.size.x - s * 0.12, r.size.y * 0.4)), Color(1, 1, 1, 0.4 * col.a), Color(1, 1, 1, 0.0), s * 0.1, false)
-			ci.draw_circle(c + Vector2(-s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
-			ci.draw_circle(c + Vector2(s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
+			disc(ci, c + Vector2(-s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
+			disc(ci, c + Vector2(s * 0.22, -s * 0.1), w * 0.6, _al(coral.darkened(0.4), col.a))
 			star(ci, c + Vector2(0, s * 0.19), s * 0.19, _al(Color("#FFF3D6"), col.a))
 		"gear":
 			for k in 8:
 				var a := k * TAU / 8.0
 				ci.draw_line(c + Vector2(cos(a), sin(a)) * s * 0.28, c + Vector2(cos(a), sin(a)) * s * 0.48, col, s * 0.16, true)
-			ci.draw_circle(c, s * 0.34, col)
-			ci.draw_circle(c, s * 0.13, Color(0, 0, 0, 0.35))
+			disc(ci, c, s * 0.34, col)
+			disc(ci, c, s * 0.13, Color(0, 0, 0, 0.35))
 		"undo":
 			ci.draw_arc(c + Vector2(s * 0.05, s * 0.05), s * 0.32, -PI * 0.9, PI * 0.55, 18, col, w * 1.3, true)
 			var tip := c + Vector2(-s * 0.27, -s * 0.12)
@@ -874,22 +923,22 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 			for k in 5: # little rays: the idea lights up
 				var a := -PI * 0.5 + (k - 2) * 0.55
 				ci.draw_line(g + Vector2(cos(a), sin(a)) * s * 0.36, g + Vector2(cos(a), sin(a)) * s * 0.5, col, w * 0.8, true)
-			ci.draw_circle(g, s * 0.26, col)
+			disc(ci, g, s * 0.26, col)
 			ci.draw_colored_polygon(PackedVector2Array([g + Vector2(-s * 0.18, s * 0.14), g + Vector2(s * 0.18, s * 0.14), g + Vector2(s * 0.11, s * 0.3), g + Vector2(-s * 0.11, s * 0.3)]), col)
 			ci.draw_line(c + Vector2(-s * 0.11, s * 0.31), c + Vector2(s * 0.11, s * 0.31), col, w, true)
 			ci.draw_line(c + Vector2(-s * 0.08, s * 0.4), c + Vector2(s * 0.08, s * 0.4), col, w, true)
-			ci.draw_circle(g + Vector2(-s * 0.09, -s * 0.08), s * 0.07, Color(1, 1, 1, 0.7))
+			disc(ci, g + Vector2(-s * 0.09, -s * 0.08), s * 0.07, Color(1, 1, 1, 0.7))
 		"star":
 			star(ci, c, s * 0.5, col)
 		"star_badge": # a star with a little depth under it (the Daily button)
 			star(ci, c + Vector2(0, s * 0.08), s * 0.5, _al(HONEY_DEEP.darkened(0.35), col.a))
 			star(ci, c, s * 0.5, col)
 		"target": # a bullseye with a dart (missions): bold enough to read small
-			ci.draw_circle(c + Vector2(0, s * 0.06), s * 0.46, Color(0, 0, 0, 0.22 * col.a))
+			disc(ci, c + Vector2(0, s * 0.06), s * 0.46, Color(0, 0, 0, 0.22 * col.a))
 			orb(ci, c, s * 0.46, _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.22), col.a))
 			orb(ci, c, s * 0.33, _al(Color.WHITE, col.a), _al(Color("#DDD5C8"), col.a))
 			orb(ci, c, s * 0.2, _al(Color("#FF8478"), col.a), _al(BADGE.darkened(0.22), col.a))
-			ci.draw_circle(c, s * 0.07, _al(Color.WHITE, col.a))
+			disc(ci, c, s * 0.07, _al(Color.WHITE, col.a))
 			gloss(ci, c, s * 0.46, 0.35 * col.a)
 			ci.draw_line(c, c + Vector2(s * 0.4, -s * 0.4), _al(PLUM_DEEP, col.a), w, true)
 			grad_poly(ci, PackedVector2Array([c + Vector2(s * 0.28, -s * 0.52), c + Vector2(s * 0.52, -s * 0.52), c + Vector2(s * 0.52, -s * 0.28)]), _al(HONEY, col.a), _al(HONEY_DEEP, col.a))
@@ -902,7 +951,7 @@ static func icon(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color)
 		"back": # a rounded arrow pointing left
 			ci.draw_line(c + Vector2(s * 0.36, 0), c + Vector2(-s * 0.3, 0), col, w * 1.5, true)
 			ci.draw_polyline(PackedVector2Array([c + Vector2(-s * 0.02, -s * 0.32), c + Vector2(-s * 0.34, 0), c + Vector2(-s * 0.02, s * 0.32)]), col, w * 1.5, true)
-			ci.draw_circle(c + Vector2(-s * 0.34, 0), w * 0.75, col)
+			disc(ci, c + Vector2(-s * 0.34, 0), w * 0.75, col)
 		"home":
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.46), c + Vector2(s * 0.48, -s * 0.04), c + Vector2(-s * 0.48, -s * 0.04)]), col)
 			ci.draw_rect(Rect2(c + Vector2(-s * 0.34, -s * 0.06), Vector2(s * 0.68, s * 0.5)), col)

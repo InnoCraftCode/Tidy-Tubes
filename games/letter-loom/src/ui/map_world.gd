@@ -41,7 +41,17 @@ const LIVE_KINDS := ["butterflies", "house", "lamp"]
 var ms                           ## the MapScreen: _node_pos, size, scroll, t, last_level()
 var cv: CanvasItem               ## where drawing goes: the MapScreen (LIVE) or a chunk (STATIC)
 var mode := LIVE
-var layers: Array = []           ## Node2D containers behind the MapScreen: ground, details, road, props
+var layers: Array = []           ## Node2D containers in the plate: ground, details, road, props
+## The plate (2026-12-24): the still scenery was ~600 draw calls in every frame. It is now painted
+## into one picture, a little taller than the screen, that just slides with the scroll; it is
+## painted again only when the scroll leaves it, or the scenery changes.
+var plate: SubViewport
+var plate_rect: TextureRect
+var plate_scroll := 0.0          ## scroll the plate was painted at
+var plate_dirty := true
+var plate_paints := 0            ## how many times it was painted (tests)
+const PLATE_PAD := 320.0         ## scenery painted above and below the screen
+const PLATE_MAX := 4096.0        ## largest side in pixels (every OpenGL ES 3 phone does this)
 var chunks := {}                 ## "layer:k" -> Node2D: chunk k covers content heights [k, k+1) * chunk_h
 var chunk_h := 1280.0
 var laid_out_w := -1.0           ## screen size and journey length the days and chunks were made for
@@ -244,13 +254,26 @@ func _days_here() -> Array:
 # one screen high; each thing belongs to the chunk holding its anchor point, so nothing is drawn
 # twice. Chunks are made around the screen as the road scrolls and dropped far away.
 
-## Creates the four layer containers behind the MapScreen (ground, details, road, props).
+## Creates the plate behind the MapScreen and its four layers (ground, details, road, props).
 func make_layers() -> void:
+	plate = SubViewport.new()
+	plate.disable_3d = true
+	plate.gui_disable_input = true
+	plate.canvas_item_default_texture_filter = ms.get_viewport().canvas_item_default_texture_filter
+	plate.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	ms.add_child(plate)
+	plate_rect = TextureRect.new()
+	plate_rect.show_behind_parent = true
+	plate_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate_rect.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	plate_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plate_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	plate_rect.texture = plate.get_texture()
+	ms.add_child(plate_rect)
+	ms.move_child(plate_rect, 0)
 	for k in 4:
 		var n := Node2D.new()
-		n.show_behind_parent = true
-		ms.add_child(n)
-		ms.move_child(n, k)
+		plate.add_child(n)
 		layers.append(n)
 
 
@@ -262,6 +285,7 @@ func reset() -> void:
 		c.queue_free()
 	chunks.clear()
 	days.clear()
+	plate_dirty = true
 	chunk_h = maxf(ms.size.y, 400.0)
 	laid_out_w = ms.size.x
 	laid_out_h = ms.size.y
@@ -280,9 +304,10 @@ func stale() -> bool:
 	return laid_out_w != ms.size.x or laid_out_h != ms.size.y or laid_out_last != ms.last_level() or laid_out_map != Game.map_style
 
 
+## The chunks the plate shows (they reach a little over their edges), and `extra` more around.
 func _k_range(extra: int) -> Vector2i:
-	var lo := floori((ms.scroll - 220.0) / chunk_h) - extra
-	var hi := floori((ms.scroll + ms.size.y + 220.0) / chunk_h) + extra
+	var lo := floori((ms.scroll - PLATE_PAD - 220.0) / chunk_h) - extra
+	var hi := floori((ms.scroll + ms.size.y + PLATE_PAD + 220.0) / chunk_h) + extra
 	var k_min := floori(ms._min_scroll() / chunk_h)
 	var k_max := floori((ms._max_scroll() + ms.size.y) / chunk_h)
 	return Vector2i(maxi(lo, k_min), mini(hi, k_max))
@@ -315,6 +340,7 @@ func place_chunks() -> void:
 			if not c.visible:
 				if k >= near.x and k <= near.y:
 					c.visible = true
+					plate_dirty = true
 				elif waiting == null:
 					waiting = c
 	if waiting != null:
@@ -328,7 +354,32 @@ func place_chunks() -> void:
 			c.get_parent().remove_child(c)
 			c.queue_free()
 			continue
-		c.position = Vector2(0, ms.scroll - k * chunk_h)
+	_place_plate()
+
+
+## Slides the plate with the scroll, and paints it again when it no longer covers the screen.
+func _place_plate() -> void:
+	if ms.size.x < 1.0 or ms.size.y < 1.0:
+		return
+	var tall: float = ms.size.y + PLATE_PAD * 2.0
+	var px: float = ms.get_viewport().get_final_transform().get_scale().x # screen pixels per game unit
+	px = minf(maxf(px, 0.1), PLATE_MAX / maxf(tall, ms.size.x))
+	var want := Vector2i(ceili(ms.size.x * px), ceili(tall * px))
+	if plate.size != want:
+		plate.size = want
+		plate_dirty = true
+	if plate_dirty or absf(ms.scroll - plate_scroll) > PLATE_PAD:
+		plate_dirty = false
+		plate_paints += 1
+		plate_scroll = ms.scroll
+		plate.canvas_transform = Transform2D(0.0, Vector2(px, px), 0.0, Vector2.ZERO)
+		for key in chunks:
+			var c: Node2D = chunks[key]
+			c.position = Vector2(0, plate_scroll - int(c.get_meta("k")) * chunk_h + PLATE_PAD)
+		plate.render_target_update_mode = SubViewport.UPDATE_ONCE
+	plate_rect.size = Vector2(plate.size) / px
+	# whole pixels: the picture stays sharp while it slides
+	plate_rect.position = Vector2(0, roundf((ms.scroll - plate_scroll - PLATE_PAD) * px) / px)
 
 
 ## Shows every chunk around the screen now.
@@ -420,8 +471,8 @@ func _ground_details() -> void:
 			var b := biome_c(tf["c"])
 			var p := Vector2(tf["x"] * w, y)
 			if b == "coast":
-				cv.draw_circle(p, 2.0, Color("#D8BE84"))
-				cv.draw_circle(p + Vector2(6, 3), 1.5, Color("#D8BE84"))
+				Look.disc(cv, p, 2.0, Color("#D8BE84"))
+				Look.disc(cv, p + Vector2(6, 3), 1.5, Color("#D8BE84"))
 			else:
 				var g: Color = _g(b).darkened(0.16)
 				if Look.sprite(cv, "tuft", p + Vector2(0, -6), 20.0, Look.tint(_g(b).darkened(0.2))):
@@ -599,10 +650,10 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 			_shadow(p + Vector2(4, 8) * s, 26 * s, 12 * s)
 			if not Look.sprite(cv, "bush", p + Vector2(0, -2) * s, 54 * s, Look.tint(leaf)):
 				for k in 3:
-					cv.draw_circle(p + Vector2(-12 + k * 12, -2 + absf(k - 1) * 4) * s, 13 * s, leaf_dark if k != 1 else leaf)
-				cv.draw_circle(p + Vector2(-4, -8) * s, 5 * s, leaf_light)
-			cv.draw_circle(p + Vector2(8, 2) * s, 2.5 * s, c)
-			cv.draw_circle(p + Vector2(-10, 4) * s, 2.5 * s, c)
+					Look.disc(cv, p + Vector2(-12 + k * 12, -2 + absf(k - 1) * 4) * s, 13 * s, leaf_dark if k != 1 else leaf)
+				Look.disc(cv, p + Vector2(-4, -8) * s, 5 * s, leaf_light)
+			Look.disc(cv, p + Vector2(8, 2) * s, 2.5 * s, c)
+			Look.disc(cv, p + Vector2(-10, 4) * s, 2.5 * s, c)
 		"flowers":
 			for k in 5:
 				var q := p + Vector2(cos(k * 1.9 + seed) * 16, sin(k * 2.3 + seed) * 10) * s
@@ -632,17 +683,17 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				var q := p + Vector2(-14 + k * 14, (k % 2) * 6) * s
 				var r := (8.0 + (k % 2) * 3.0) * s
 				cv.draw_rect(Rect2(q + Vector2(-2.5 * s, 0), Vector2(5 * s, r)), Color("#F4ECDC"))
-				cv.draw_circle(q, r, Color("#E2493B"))
-				cv.draw_circle(q + Vector2(-r * 0.4, -r * 0.3), r * 0.22, Color.WHITE)
-				cv.draw_circle(q + Vector2(r * 0.35, -r * 0.1), r * 0.16, Color.WHITE)
+				Look.disc(cv, q, r, Color("#E2493B"))
+				Look.disc(cv, q + Vector2(-r * 0.4, -r * 0.3), r * 0.22, Color.WHITE)
+				Look.disc(cv, q + Vector2(r * 0.35, -r * 0.1), r * 0.16, Color.WHITE)
 		"log":
 			_shadow(p + Vector2(3, 8), 34 * s, 9 * s)
 			if Look.sprite(cv, "log", p, 64 * s):
 				return
 			cv.draw_rect(Rect2(p + Vector2(-30, -9) * s, Vector2(60, 18) * s), Color("#8A5A32"))
-			cv.draw_circle(p + Vector2(30, 0) * s, 9 * s, Color("#D9A86C"))
+			Look.disc(cv, p + Vector2(30, 0) * s, 9 * s, Color("#D9A86C"))
 			cv.draw_arc(p + Vector2(30, 0) * s, 5 * s, 0, TAU, 12, Color("#A97A45"), 1.5, true)
-			cv.draw_circle(p + Vector2(-8, -12) * s, 4 * s, leaf)
+			Look.disc(cv, p + Vector2(-8, -12) * s, 4 * s, leaf)
 		"reeds":
 			for k in 5:
 				var sway := sin(k + seed) * 3.0
@@ -663,7 +714,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 					Look.glow(cv, p + Vector2(0, -37) * s, 9 * s, 9 * s, Color("#FFE9A8"))
 				return
 			cv.draw_rect(Rect2(p + Vector2(-2, -34) * s, Vector2(4, 36) * s), Color("#4A4A55"))
-			cv.draw_circle(p + Vector2(0, -38) * s, 7 * s, Color("#FFE9A8") if night > 0.3 else Color("#E8E2CF"))
+			Look.disc(cv, p + Vector2(0, -38) * s, 7 * s, Color("#FFE9A8") if night > 0.3 else Color("#E8E2CF"))
 		"fence":
 			if Look.sprite(cv, "fence", p + Vector2(2, -4) * s, 72 * s):
 				return
@@ -676,7 +727,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 		"haystack":
 			_shadow(p + Vector2(5, 10) * s, 24 * s, 9 * s)
 			if not Look.sprite(cv, "haystack", p + Vector2(0, -5) * s, 42 * s):
-				cv.draw_circle(p, 20 * s, Color("#E3B94F"))
+				Look.disc(cv, p, 20 * s, Color("#E3B94F"))
 				cv.draw_rect(Rect2(p + Vector2(-20, 0) * s, Vector2(40, 10) * s), Color("#E3B94F"))
 				for k in 4:
 					cv.draw_line(p + Vector2(-14 + k * 9, -10) * s, p + Vector2(-12 + k * 9, 8) * s, Color("#C99A35"), 1.5, true)
@@ -691,7 +742,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				var a0 := k * TAU / 8.0
 				cv.draw_colored_polygon(PackedVector2Array([p, p + Vector2(cos(a0), sin(a0)) * 26 * s, p + Vector2(cos(a0 + TAU / 8.0), sin(a0 + TAU / 8.0)) * 26 * s]),
 					c if k % 2 == 0 else Color.WHITE)
-			cv.draw_circle(p, 3 * s, Color("#6B4A2B"))
+			Look.disc(cv, p, 3 * s, Color("#6B4A2B"))
 			cv.draw_rect(Rect2(p + Vector2(18, 16) * s, Vector2(30, 14) * s), Color("#5B8BD9")) # a towel
 		"palm":
 			_shadow(p + Vector2(14, 14) * s, 30 * s, 10 * s)
@@ -703,7 +754,7 @@ func _prop(kind: String, p: Vector2, s: float, pr: Dictionary, t: float, night: 
 				var tip := p + Vector2(cos(a), sin(a) * 0.7) * 32 * s
 				cv.draw_line(p, tip, Color("#3E9A55"), 7.0 * s, true)
 				cv.draw_line(p, tip.lerp(p, 0.15), Color("#6CC46A"), 3.0 * s, true)
-			cv.draw_circle(p, 5 * s, Color("#7A5230"))
+			Look.disc(cv, p, 5 * s, Color("#7A5230"))
 		"starfish":
 			var pts := PackedVector2Array()
 			for k in 10:
@@ -730,9 +781,9 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 					for m in 5:
 						_flower(q + Vector2(-12 + m * 6, (m % 2) * 4 - 2), 3.5, PETALS[(k + m) % PETALS.size()])
 				if not Look.sprite(cv, "fountain", p + Vector2(0, -4), 72.0):
-					cv.draw_circle(p, 34, Color("#C9C3B0"))
-					cv.draw_circle(p, 29, WATER)
-					cv.draw_circle(p, 8, Color("#E9E2CC"))
+					Look.disc(cv, p, 34, Color("#C9C3B0"))
+					Look.disc(cv, p, 29, WATER)
+					Look.disc(cv, p, 8, Color("#E9E2CC"))
 			if moving:
 				if not Game.reduce_motion:
 					for k in 2:
@@ -742,7 +793,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 					var u := fmod(t * 0.9 + k / 8.0, 1.0)
 					var a := k * TAU / 8.0
 					var q := p + Vector2(cos(a), sin(a) * 0.7) * u * 22.0 + Vector2(0, -sin(u * PI) * 16.0)
-					cv.draw_circle(q, 2.4, Color(1, 1, 1, 0.85))
+					Look.disc(cv, q, 2.4, Color(1, 1, 1, 0.85))
 				if night < 0.5:
 					_butterfly(p + Vector2(cos(t * 0.7) * 70, sin(t * 1.1) * 30 - 30), 1.0, t * 13.0, Color("#FFD166"))
 		"grove":
@@ -757,7 +808,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 				_tree(p, 1.35, t, 9)
 				var deer := p + Vector2(70, 46)
 				_ell(deer, 16, 8, Color("#B07A48"))
-				cv.draw_circle(deer + Vector2(14, -6), 6, Color("#B07A48"))
+				Look.disc(cv, deer + Vector2(14, -6), 6, Color("#B07A48"))
 				cv.draw_line(deer + Vector2(16, -11), deer + Vector2(20, -19), Color("#7A5230"), 2.0, true)
 		"pond":
 			if still:
@@ -767,7 +818,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 				_ell(p + Vector2(-6, -4), 70, 40, WATER)
 				for k in 3: # lily pads
 					var q := p + Vector2(-40 + k * 34, (k % 2) * 18 - 6)
-					cv.draw_circle(q, 9, Color("#4FA34A"))
+					Look.disc(cv, q, 9, Color("#4FA34A"))
 					if k == 1:
 						_flower(q + Vector2(2, -2), 3.5, Color("#FF8FA3"))
 				for k in 4:
@@ -784,17 +835,17 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 						cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 						continue
 					_ell(q, 11, 7, Color.WHITE)
-					cv.draw_circle(q + dir * 9.0 + Vector2(0, -3), 5, Color.WHITE)
-					cv.draw_circle(q + dir * 14.0 + Vector2(0, -3), 2.5, Color("#FFA53A"))
-					cv.draw_circle(q + dir * 10.0 + Vector2(0, -5), 1.2, Look.INK)
+					Look.disc(cv, q + dir * 9.0 + Vector2(0, -3), 5, Color.WHITE)
+					Look.disc(cv, q + dir * 14.0 + Vector2(0, -3), 2.5, Color("#FFA53A"))
+					Look.disc(cv, q + dir * 10.0 + Vector2(0, -5), 1.2, Look.INK)
 		"hamlet":
 			if still:
 				_ell(p, 96, 58, Color("#D8C9A3")) # a little square
 				_ell(p, 90, 52, Color("#E7DCBF"))
 				var well := p + Vector2(-58, 34)
 				if not Look.sprite(cv, "well", well + Vector2(0, -10), 36.0):
-					cv.draw_circle(well, 14, Color("#9AA0A6"))
-					cv.draw_circle(well, 9, WATER_DEEP)
+					Look.disc(cv, well, 14, Color("#9AA0A6"))
+					Look.disc(cv, well, 9, WATER_DEEP)
 					cv.draw_line(well + Vector2(-14, -16), well + Vector2(14, -16), Color("#8A5A32"), 4.0, true)
 			_house(p + Vector2(-46, -22), 1.05, ROOFS[ch % ROOFS.size()], t, ch, night)
 			_house(p + Vector2(42, -26), 0.95, ROOFS[(ch + 2) % ROOFS.size()], t, ch + 3, night)
@@ -821,7 +872,7 @@ func _piece(kind: String, p: Vector2, t: float, night: float, ch: int) -> void:
 					for m in 4:
 						var r := 0.25 + m * 0.22
 						cv.draw_line(hub + dir * 62.0 * r, hub + dir * 62.0 * r + side * 13.0, Color("#C9B79A"), 1.2, true)
-				cv.draw_circle(hub, 6, Color("#6B4A2B"))
+				Look.disc(cv, hub, 6, Color("#6B4A2B"))
 		"lighthouse":
 			if still:
 				_shadow(p + Vector2(12, 40), 30, 10)
@@ -947,12 +998,12 @@ func _tree(p: Vector2, s: float, t: float, seed: int) -> void:
 	_shadow(p + Vector2(10, 22) * s, 30 * s, 11 * s)
 	cv.draw_rect(Rect2(p + Vector2(-4, 4) * s, Vector2(8, 20) * s), Color("#8A5A32"))
 	if not Look.sprite(cv, "tree_top", p + Vector2(sway, -8 * s), 60 * s, Look.tint(leaf)):
-		cv.draw_circle(p + Vector2(sway, -6 * s), 26 * s, leaf_dark)
-		cv.draw_circle(p + Vector2(sway - 5 * s, -11 * s), 20 * s, leaf)
-		cv.draw_circle(p + Vector2(sway - 10 * s, -17 * s), 9 * s, leaf_light)
+		Look.disc(cv, p + Vector2(sway, -6 * s), 26 * s, leaf_dark)
+		Look.disc(cv, p + Vector2(sway - 5 * s, -11 * s), 20 * s, leaf)
+		Look.disc(cv, p + Vector2(sway - 10 * s, -17 * s), 9 * s, leaf_light)
 	if seed % 3 == 0: # some trees bear fruit
 		for k in 3:
-			cv.draw_circle(p + Vector2(sway + (-8 + k * 9) * s, (-2 + (k % 2) * 6) * s), 3.2 * s, Color("#E2493B"))
+			Look.disc(cv, p + Vector2(sway + (-8 + k * 9) * s, (-2 + (k % 2) * 6) * s), 3.2 * s, Color("#E2493B"))
 
 
 func _pine(p: Vector2, s: float, t: float, seed: int) -> void:
@@ -985,7 +1036,7 @@ func _house(p: Vector2, s: float, roof: Color, t: float, seed: int, night: float
 			for k in 3:
 				var u := fmod(t * 0.35 + k / 3.0 + seed * 0.13, 1.0)
 				var q := chimney + Vector2(3.5 * s + sin(u * 5.0 + seed) * 5.0, -u * 34.0 * s)
-				cv.draw_circle(q, (3.0 + u * 6.0) * s, Color(0.95, 0.95, 0.95, 0.55 * (1.0 - u)))
+				Look.disc(cv, q, (3.0 + u * 6.0) * s, Color(0.95, 0.95, 0.95, 0.55 * (1.0 - u)))
 		return
 	_shadow(p + Vector2(10, 24) * s, 34 * s, 10 * s)
 	if Look.icon3d("house_body") != null:
@@ -1022,16 +1073,16 @@ func _flower(p: Vector2, r: float, c: Color) -> void:
 		Look.orb(cv, p, r * 0.62, Color("#FFE08A"), Color("#E8A32E"), false)
 		return
 	for k in 5:
-		cv.draw_circle(p + Vector2(cos(k * TAU / 5.0), sin(k * TAU / 5.0)) * r, r * 0.8, c)
-	cv.draw_circle(p, r * 0.6, Color("#FFC857"))
+		Look.disc(cv, p + Vector2(cos(k * TAU / 5.0), sin(k * TAU / 5.0)) * r, r * 0.8, c)
+	Look.disc(cv, p, r * 0.6, Color("#FFC857"))
 
 
 func _butterfly(p: Vector2, s: float, phase: float, c: Color) -> void:
 	var flap := 0.35 + 0.65 * absf(sin(phase))
 	for sgn in [-1.0, 1.0]:
 		cv.draw_set_transform(p + Vector2(sgn * 5.0 * flap * s, 0), 0.0, Vector2(flap, 1.0))
-		cv.draw_circle(Vector2(0, -3) * s, 6.0 * s, c)
-		cv.draw_circle(Vector2(0, 4) * s, 4.0 * s, c.darkened(0.15))
+		Look.disc(cv, Vector2(0, -3) * s, 6.0 * s, c)
+		Look.disc(cv, Vector2(0, 4) * s, 4.0 * s, c.darkened(0.15))
 	cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	cv.draw_line(p + Vector2(0, -6) * s, p + Vector2(0, 6) * s, Look.INK, 2.0, true)
 
@@ -1042,11 +1093,7 @@ func _shadow(c: Vector2, rx: float, ry: float) -> void:
 
 
 func _ell(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for k in 32:
-		var a := k * TAU / 32.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	cv.draw_colored_polygon(pts, col)
+	Look.ellipse(cv, c, rx, ry, col)
 
 
 # ---------------------------------------------------------------- life above the land
@@ -1066,8 +1113,8 @@ func draw_clouds() -> void:
 		_ell(p + Vector2(0, 14) * s, 86 * s, 24 * s, Color(shade, CLOUD_ALPHA * 0.9))
 		for k in 5:
 			var r := (36.0 - absf(k - 2) * 7.0) * s
-			cv.draw_circle(p + Vector2(-56 + k * 28, -absf(k - 2) * -6.0 - 4.0) * s, r, Color(shade, CLOUD_ALPHA * 0.92))
-			cv.draw_circle(p + Vector2(-56 + k * 28 - 3, -absf(k - 2) * -6.0 - 9.0) * s, r * 0.9, Color(col, CLOUD_ALPHA))
+			Look.disc(cv, p + Vector2(-56 + k * 28, -absf(k - 2) * -6.0 - 4.0) * s, r, Color(shade, CLOUD_ALPHA * 0.92))
+			Look.disc(cv, p + Vector2(-56 + k * 28 - 3, -absf(k - 2) * -6.0 - 9.0) * s, r * 0.9, Color(col, CLOUD_ALPHA))
 
 
 ## Cloud shadows and birds, with the weather (drawn before the tint: dusk greys them).
@@ -1078,7 +1125,7 @@ func draw_sky_life() -> void:
 		var p := Vector2(c["x"], c["y"])
 		var s: float = c["s"]
 		for k in 5:
-			cv.draw_circle(p + Vector2(70, 110) + Vector2(-56 + k * 28, 0) * s, (36.0 - absf(k - 2) * 6.0) * s, Color(0.1, 0.2, 0.1, 0.08))
+			Look.disc(cv, p + Vector2(70, 110) + Vector2(-56 + k * 28, 0) * s, (36.0 - absf(k - 2) * 6.0) * s, Color(0.1, 0.2, 0.1, 0.08))
 	for f in flocks:
 		var dir := 1.0 if f["vx"] > 0.0 else -1.0
 		for k in int(f["n"]):
@@ -1106,11 +1153,11 @@ func _weather(t: float) -> void:
 		var x := fmod(k * 137.5 + sin(tt * 0.7 + k) * 24.0 + tt * 8.0, w + 40.0) - 20.0
 		match kind:
 			"snow":
-				cv.draw_circle(Vector2(x, y), 2.0 + fmod(k * 1.7, 3.0), Color(1, 1, 1, 0.85))
+				Look.disc(cv, Vector2(x, y), 2.0 + fmod(k * 1.7, 3.0), Color(1, 1, 1, 0.85))
 			"leaves":
 				var col: Color = [Color("#E07A2E"), Color("#F2B045"), Color("#B5541C")][k % 3]
 				cv.draw_set_transform(Vector2(x, y), tt * 2.0 + k, Vector2(1.0, 0.5))
-				cv.draw_circle(Vector2.ZERO, 7.0, col)
+				Look.disc(cv, Vector2.ZERO, 7.0, col)
 				cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			"sprinkles":
 				var col: Color = [Color("#FF5E9C"), Color("#5CC9F5"), Color("#FFD166"), Color("#8BE38F")][k % 4]
@@ -1118,8 +1165,8 @@ func _weather(t: float) -> void:
 				cv.draw_line(Vector2(x, y) - Vector2(cos(a), sin(a)) * 5.0, Vector2(x, y) + Vector2(cos(a), sin(a)) * 5.0, col, 3.0, true)
 			"fireflies":
 				var blink := 0.5 + 0.5 * sin(tt * 3.0 + k * 1.7)
-				cv.draw_circle(Vector2(x, y), 9.0, Color(0.85, 1.0, 0.55, 0.18 * blink))
-				cv.draw_circle(Vector2(x, y), 2.6, Color(0.95, 1.0, 0.7, 0.9 * blink))
+				Look.disc(cv, Vector2(x, y), 9.0, Color(0.85, 1.0, 0.55, 0.18 * blink))
+				Look.disc(cv, Vector2(x, y), 2.6, Color(0.95, 1.0, 0.7, 0.9 * blink))
 
 
 func _bird(p: Vector2, flap: float, col: Color) -> void:
@@ -1155,8 +1202,8 @@ func draw_lights() -> void:
 		var p: Vector2 = g[0]
 		var r: float = g[1]
 		var c: Color = g[2]
-		cv.draw_circle(p, r, Color(c, 0.16 * night))
-		cv.draw_circle(p, r * 0.55, Color(c, 0.30 * night))
+		Look.disc(cv, p, r, Color(c, 0.16 * night))
+		Look.disc(cv, p, r * 0.55, Color(c, 0.30 * night))
 	for o in beams: # the lighthouse beam sweeping the shore
 		var a: float = ms.t * 1.2
 		cv.draw_polygon(PackedVector2Array([o, o + Vector2(cos(a - 0.13), sin(a - 0.13)) * 260.0, o + Vector2(cos(a + 0.13), sin(a + 0.13)) * 260.0]),
@@ -1167,8 +1214,8 @@ func draw_lights() -> void:
 		var y := fmod(k * 263.1 + ms.scroll, h - sky_h) + sky_h
 		var p := Vector2(fmod(k * 137.5, w) + sin(t * 0.7 + k) * 18.0, y + cos(t * 0.9 + k * 2.0) * 12.0)
 		var blink := 0.5 + 0.5 * sin(t * 3.0 + k * 1.7)
-		cv.draw_circle(p, 8.0, Color(0.85, 1.0, 0.45, 0.16 * night * blink))
-		cv.draw_circle(p, 2.4, Color(0.95, 1.0, 0.6, 0.9 * night * blink))
+		Look.disc(cv, p, 8.0, Color(0.85, 1.0, 0.45, 0.16 * night * blink))
+		Look.disc(cv, p, 2.4, Color(0.95, 1.0, 0.6, 0.9 * night * blink))
 
 
 # ---------------------------------------------------------------- the sky band (header)
@@ -1191,32 +1238,32 @@ func draw_sky() -> void:
 		for k in 26:
 			var p := Vector2(fmod(k * 97.3 + 13.0, w), fmod(k * 41.7, sky_h - 40.0) + 6.0)
 			var tw := 0.6 + 0.4 * sin(t * 2.0 + k * 1.3)
-			cv.draw_circle(p, 1.6 + (k % 3) * 0.5, Color(1, 1, 0.9, night * tw))
+			Look.disc(cv, p, 1.6 + (k % 3) * 0.5, Color(1, 1, 0.9, night * tw))
 	var horizon := sky_h - 26.0
 	var sun := MapScenery.sun(f)
 	var sp := Vector2(w * float(sun["x"]), horizon - float(sun["h"]) * (horizon - 34.0))
 	if sun["moon"]:
-		cv.draw_circle(sp, 30.0, Color(1, 1, 0.9, 0.12))
-		cv.draw_circle(sp, 18.0, Color("#F4F1E0"))
-		cv.draw_circle(sp + Vector2(-5, -4), 4.0, Color("#DEDACB"))
-		cv.draw_circle(sp + Vector2(6, 5), 3.0, Color("#DEDACB"))
+		Look.disc(cv, sp, 30.0, Color(1, 1, 0.9, 0.12))
+		Look.disc(cv, sp, 18.0, Color("#F4F1E0"))
+		Look.disc(cv, sp + Vector2(-5, -4), 4.0, Color("#DEDACB"))
+		Look.disc(cv, sp + Vector2(6, 5), 3.0, Color("#DEDACB"))
 	else:
 		var warm := Color("#FFD84D").lerp(Color("#FF8A3D"), 1.0 - float(sun["h"]))
-		cv.draw_circle(sp, 50.0, Color(warm, 0.18))
-		cv.draw_circle(sp, 34.0, Color(warm, 0.3))
+		Look.disc(cv, sp, 50.0, Color(warm, 0.18))
+		Look.disc(cv, sp, 34.0, Color(warm, 0.3))
 		var spin := 0.0 if Game.reduce_motion else t * 0.3
 		for k in 12:
 			var a := spin + k * TAU / 12.0
 			cv.draw_line(sp + Vector2(cos(a), sin(a)) * 27.0, sp + Vector2(cos(a), sin(a)) * 38.0, Color(warm, 0.55), 3.0, true)
-		cv.draw_circle(sp, 22.0, warm)
-		cv.draw_circle(sp + Vector2(-6, -6), 7.0, Color(1, 1, 1, 0.35))
+		Look.disc(cv, sp, 22.0, warm)
+		Look.disc(cv, sp + Vector2(-6, -6), 7.0, Color(1, 1, 1, 0.35))
 	# small clouds drifting in the sky
 	for k in 3:
 		var cx := fmod(t * (6.0 + k * 3.0) + k * 280.0, w + 200.0) - 100.0
 		var cy := 30.0 + k * 22.0
 		var cc := Color(1, 1, 1, 0.75).lerp(Color(0.6, 0.6, 0.8, 0.5), night)
 		for m in 3:
-			cv.draw_circle(Vector2(cx + m * 18.0, cy + (m % 2) * -6.0), 13.0 - absf(m - 1) * 3.0, cc)
+			Look.disc(cv, Vector2(cx + m * 18.0, cy + (m % 2) * -6.0), 13.0 - absf(m - 1) * 3.0, cc)
 	# hills on the horizon hide the sun when it rises and sets
 	var back := PackedVector2Array([Vector2(0, sky_h)])
 	var front := PackedVector2Array([Vector2(0, sky_h)])

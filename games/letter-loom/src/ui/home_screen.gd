@@ -11,6 +11,7 @@ extends Control
 
 var main: Node
 var t := 0.0
+var hud_wait := 0.016            ## seconds before the HUD is drawn again (offset from the map's)
 var map: MapScreen
 var overlay: Control             ## HUD pills and the bottom bar, drawn over the map
 var buttons: Array[Button] = []
@@ -473,7 +474,15 @@ func _process(delta: float) -> void:
 		var k := 1.0 + 0.025 * sin(t * 3.2)
 		play_button.scale = Vector2(k, k)
 	_stack_sides()
-	overlay.queue_redraw()
+	hud_wait -= delta
+	if hud_wait <= 0.0: # small slow movements only: 30 times a second is enough
+		hud_wait = Look.CALM_S
+		overlay.queue_redraw()
+
+
+## The map is on the move (main.gd slows the game down otherwise).
+func lively() -> bool:
+	return map.pressing or map.glide_to >= 0.0 or absf(map.velocity) > 5.0 or not map.shake.is_empty()
 
 
 ## The two round offers on the left: free coins (a coin with a play mark) and the gift chest
@@ -512,12 +521,12 @@ func _draw_offers(o: Control) -> void:
 		var zoom := SIDE_ZOOM if not Look.ART_3D else 1.0
 		o.draw_set_transform(c * (1.0 - zoom), 0.0, Vector2(zoom, zoom)) # everything below shrinks round the disc
 		if Look.ART_3D:
-			o.draw_circle(c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
-			o.draw_circle(c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
+			Look.disc(o, c + Vector2(0, 4), 42.0, Color(0, 0, 0, 0.18))
+			Look.disc(o, c + Vector2(0, 5), 43.0, Color(0, 0, 0, 0.22))
 			Look.orb(o, c, 42.0, Color("#7D5893"), Look.PLUM_DEEP)
 		else: # drawn: a hard shadow, an ink ring and a cream face
-			o.draw_circle(c + Vector2(0, 5), 41.0, Color(Look.PLUM_DEEP, 0.35) if Look.GLASS else Color(Look.INK_LINE, 0.55))
-			o.draw_circle(c, 39.0 if Look.GLASS else 41.0, Look.edge_line())
+			Look.disc(o, c + Vector2(0, 5), 41.0, Color(Look.PLUM_DEEP, 0.35) if Look.GLASS else Color(Look.INK_LINE, 0.55))
+			Look.disc(o, c, 39.0 if Look.GLASS else 41.0, Look.edge_line())
 		Look.orb(o, c, 36.0, Color.WHITE, Color("#F0DBB8"))
 		if kind == "wheel":
 			var spin := 0.0 if Game.reduce_motion else t * (1.6 if ready else 0.3)
@@ -534,14 +543,14 @@ func _draw_offers(o: Control) -> void:
 					pts.append(c + Vector2(cos(a), sin(a)) * 32.0)
 				o.draw_colored_polygon(pts, WheelScreen.COLORS[k])
 			if wheel3d == null:
-				o.draw_circle(c, 8.0, Color.WHITE)
+				Look.disc(o, c, 8.0, Color.WHITE)
 			o.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -26), c + Vector2(-8, -42), c + Vector2(8, -42)]), Look.BADGE)
 		elif kind == "rush":
 			# a stopwatch whose hand turns
 			if not Look.sprite(o, "stopwatch", c + Vector2(0, -1.5), 50.0):
 				o.draw_rect(Rect2(c.x - 5, c.y - 31, 10, 9), Look.PLUM_DEEP)
-				o.draw_circle(c + Vector2(0, 3), 24.0, Look.PLUM_DEEP)
-				o.draw_circle(c + Vector2(0, 3), 19.0, Look.HONEY)
+				Look.disc(o, c + Vector2(0, 3), 24.0, Look.PLUM_DEEP)
+				Look.disc(o, c + Vector2(0, 3), 19.0, Look.HONEY)
 			var ha := -PI / 2.0 if Game.reduce_motion else t * 1.5
 			o.draw_line(c + Vector2(0, 3), c + Vector2(0, 3) + Vector2(cos(ha), sin(ha)) * 15.0, Look.PLUM_DEEP, 4.0, true)
 		elif kind == "missions":
@@ -555,7 +564,7 @@ func _draw_offers(o: Control) -> void:
 			Look.star(o, c + Vector2(0, -20), 11.0, Look.HONEY)
 		elif kind == "coins":
 			Look.coin(o, c + Vector2(-4, -2), 20)
-			o.draw_circle(c + Vector2(20, 18), 15.0, Look.TEAL)
+			Look.disc(o, c + Vector2(20, 18), 15.0, Look.TEAL)
 			Look.icon(o, "play", c + Vector2(21, 18), 16.0, Color.WHITE)
 		else:
 			Look.icon(o, "chest", c, 46.0, Color.WHITE)
@@ -639,18 +648,18 @@ func _draw_hud() -> void:
 		box.border_width_top = 4
 	o.draw_style_box(box, bar)
 	# the raised Daily button, cradled by the bar, with a slow turning glow while it waits
-	o.draw_circle(daily_c, 64.0, Color(Look.PLUM_DEEP, 0.95))
+	Look.disc(o, daily_c, 64.0, Color(Look.PLUM_DEEP, 0.95))
 	if not Game.daily_done() and not Game.reduce_motion:
 		var glow := 0.5 + 0.5 * sin(t * 2.4)
-		o.draw_circle(daily_c, 58.0 + glow * 6.0, Color(Look.HONEY, 0.25 * glow))
+		Look.disc(o, daily_c, 58.0 + glow * 6.0, Color(Look.HONEY, 0.25 * glow))
 	if not Look.ART_3D:
-		o.draw_circle(daily_c + Vector2(0, 2), 55.0 if Look.GLASS else 56.0, Look.edge_line())
-	o.draw_circle(daily_c + Vector2(0, 5), 52.0, Look.HONEY_DEEP)
+		Look.disc(o, daily_c + Vector2(0, 2), 55.0 if Look.GLASS else 56.0, Look.edge_line())
+	Look.disc(o, daily_c + Vector2(0, 5), 52.0, Look.HONEY_DEEP)
 	if not Look.ART_3D:
-		o.draw_circle(daily_c, 52.0, Look.ink_of(Look.HONEY_DEEP))
-	o.draw_circle(daily_c, 49.0 if not Look.ART_3D else 52.0, Look.HONEY)
+		Look.disc(o, daily_c, 52.0, Look.ink_of(Look.HONEY_DEEP))
+	Look.disc(o, daily_c, 49.0 if not Look.ART_3D else 52.0, Look.HONEY)
 	if Look.ART_3D:
-		o.draw_circle(daily_c + Vector2(-16, -20), 14.0, Color(1, 1, 1, 0.35))
+		Look.disc(o, daily_c + Vector2(-16, -20), 14.0, Color(1, 1, 1, 0.35))
 	else:
 		Look.gloss(o, daily_c, 49.0, 0.6)
 	# today's puzzle solved: the button counts down to the next one (a new puzzle every UTC day)
@@ -658,8 +667,8 @@ func _draw_hud() -> void:
 	o.draw_string(Look.bold(), Vector2(daily_c.x - 60.0, bar.position.y + 86.0), label, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 19, Color(1, 1, 1, 0.92))
 	if Game.daily_done(): # a green check badge at the button's edge (the star stays in the middle)
 		var m := daily_c + Vector2(38, 30)
-		o.draw_circle(m, 17.0, Look.edge_line())
-		o.draw_circle(m, 14.0, Color("#4FB56A"))
+		Look.disc(o, m, 17.0, Look.edge_line())
+		Look.disc(o, m, 14.0, Color("#4FB56A"))
 		var pts := PackedVector2Array([m + Vector2(-7, 0), m + Vector2(-2, 5), m + Vector2(7, -5)])
 		o.draw_polyline(pts, Color.WHITE, 4.0, true)
 	var streak := Game.current_streak()

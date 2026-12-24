@@ -38,6 +38,8 @@ var jump: Button                 ## "back to level N" when the road is far from 
 var back: Button
 var star_total := 0              ## total stars, read once per frame (star gates)
 var gates: Array = []            ## closed gates met while drawing, drawn over the nodes
+var draw_wait := 0.0             ## seconds before a still map is drawn again
+var drawn_scroll := -1.0         ## scroll of the last drawing (a moving map is drawn every frame)
 var draw_us := 0                 ## time of the last _draw in microseconds (benchmark)
 var embedded := false            ## inside the home screen: it owns the HUD and the bottom bar
 var bottom_pad := 0.0            ## the road can scroll this far below level 1 (room for the bar)
@@ -180,6 +182,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		pressing = false
 		dragging = false
+	elif what == NOTIFICATION_APPLICATION_RESUMED and world != null:
+		world.plate_dirty = true # the phone may have dropped the picture of the scenery
 
 
 func _tap(p: Vector2) -> void:
@@ -232,7 +236,11 @@ func _process(delta: float) -> void:
 		jump.text = Tr.f("Level %d", Game.unlocked) + ("   v" if cur_y > size.y / 2.0 else "   ^")
 	world.update(delta)
 	world.place_chunks()
-	queue_redraw()
+	draw_wait -= delta
+	if draw_wait <= 0.0 or scroll != drawn_scroll or not shake.is_empty(): # still map: clouds and water drift slowly
+		drawn_scroll = scroll
+		draw_wait = Look.CALM_S
+		queue_redraw()
 
 
 # ---------------------------------------------------------------- drawing
@@ -320,17 +328,17 @@ func _draw_node(level: int, p: Vector2) -> void:
 	var r := NODE_R
 	if current and not Game.reduce_motion:
 		r += 3.0 * sin(t * 4.0)
-		draw_circle(p, r + 14.0 + 4.0 * sin(t * 4.0), Color(Look.TEAL, 0.18))
-	draw_circle(p + Vector2(0, 6), r, Color(Look.WOOD_DARK, 0.25))
+		Look.disc(self, p, r + 14.0 + 4.0 * sin(t * 4.0), Color(Look.TEAL, 0.18))
+	Look.disc(self, p + Vector2(0, 6), r, Color(Look.WOOD_DARK, 0.25))
 	var face := Look.TEAL if current else (Look.HONEY if stars > 0 else (Look.TILE if open else Look.PAPER_DEEP))
 	var edge := Look.TEAL_DEEP if current else (Look.HONEY_DEEP if stars > 0 else (Look.PAPER_DEEP.darkened(0.18) if open else Look.PAPER_DEEP.darkened(0.08)))
 	if not Look.sprite(self, "node", p - Vector2(0, 2), r * 2.0 + 4.0, Look.tint(face)):
 		# drawn look: an ink ring, the darker lip, the face, and a crisp highlight
 		var ink_line := Look.ink_of(edge)
-		draw_circle(p, r + 3.0, ink_line)
-		draw_circle(p, r, edge)
-		draw_circle(p - Vector2(0, 5), r - 1.0, ink_line)
-		draw_circle(p - Vector2(0, 5), r - 3.5, face)
+		Look.disc(self, p, r + 3.0, ink_line)
+		Look.disc(self, p, r, edge)
+		Look.disc(self, p - Vector2(0, 5), r - 1.0, ink_line)
+		Look.disc(self, p - Vector2(0, 5), r - 3.5, face)
 		Look.gloss(self, p - Vector2(0, 5), r - 3.5, 0.55)
 	var ink := Color.WHITE if current else (Look.INK if open else Color(Look.INK_SOFT, 0.55))
 	var fs := 30 if level < 1000 else (24 if level < 10000 else 18)
@@ -392,7 +400,7 @@ func _draw_gate(level: int, p: Vector2) -> void:
 	var b := at + side * 46.0
 	for post in [a, b]:
 		draw_rect(Rect2(post + Vector2(-5, -26), Vector2(10, 32)), Look.WOOD_DARK)
-		draw_circle(post + Vector2(0, -27), 7.0, Look.HONEY_DEEP)
+		Look.disc(self, post + Vector2(0, -27), 7.0, Look.HONEY_DEEP)
 	var sag := at + Vector2(0, -6)
 	var rope := PackedVector2Array()
 	for k in 11:
@@ -405,7 +413,7 @@ func _draw_gate(level: int, p: Vector2) -> void:
 	draw_arc(Vector2(0, -2), 9.0, PI, TAU, 12, Look.INK, 4.0, true)
 	draw_rect(Rect2(-12, -2, 24, 20), Look.HONEY)
 	draw_rect(Rect2(-12, -2, 24, 20), Look.HONEY_DEEP, false, 2.0)
-	draw_circle(Vector2(0, 7), 3.0, Look.INK)
+	Look.disc(self, Vector2(0, 7), 3.0, Look.INK)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

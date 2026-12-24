@@ -5,7 +5,7 @@ extends RefCounted
 ## player chooses. Eight prizes with weights: small prizes often, the jackpot rarely. Pure and
 ## tested; the spin draws a number in [0, total_weight) and pick() turns it into a prize.
 
-const VIDEO_SPINS := 2
+const VIDEO_SPINS := 4
 ## [label, coins, hints, weight]. Order = slices clockwise from the top of the wheel.
 const PRIZES := [
 	["20", 20, 0, 24],

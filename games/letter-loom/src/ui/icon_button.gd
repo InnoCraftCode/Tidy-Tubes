@@ -69,6 +69,6 @@ func _draw() -> void:
 		draw_string(Look.font(), Vector2(0, size.y - 22.0 + sink), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 19, col)
 	if badge != "":
 		var at := Vector2(size.x - 14.0, 14.0)
-		draw_circle(at, 17.0, Color.WHITE)
-		draw_circle(at, 14.0, Look.BADGE)
+		Look.disc(self, at, 17.0, Color.WHITE)
+		Look.disc(self, at, 14.0, Look.BADGE)
 		draw_string(Look.bold(), at + Vector2(-17, 7), badge, HORIZONTAL_ALIGNMENT_CENTER, 34, 20, Color.WHITE)

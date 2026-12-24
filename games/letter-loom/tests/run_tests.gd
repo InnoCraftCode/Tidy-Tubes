@@ -324,15 +324,15 @@ func _pacing_tests() -> void:
 	# banner: puzzle screen only, not on the teaching levels
 	check(not AdPacing.banner_allowed(1, false), "no banner on the first level")
 	check(AdPacing.banner_allowed(2, false) and AdPacing.banner_allowed(1, true), "banner from level 2 and on daily puzzles")
-	# app open: never on the first launch, only past level 5, after 15 min away, once an hour
+	# app open: never on the first launch, only past level 3, after 5 min away, every 30 min
 	var o := AdPacing.new()
 	var now := 1800000000
 	check(not o.app_open_allowed(now, 0, 50, 1 << 30, 1, 10.0), "no app open ad on the very first launch")
-	check(not o.app_open_allowed(now, 0, 5, 1 << 30, 5, 10.0), "no app open ad before level 6")
+	check(not o.app_open_allowed(now, 0, 3, 1 << 30, 5, 10.0) and o.app_open_allowed(now, 0, 4, 1 << 30, 5, 10.0), "app open ads start at level 4")
 	check(o.app_open_allowed(now, 0, 50, 1 << 30, 5, 10.0), "a cold start may show one")
-	check(not o.app_open_allowed(now, 0, 50, 600, 5, 10.0), "not after a short break (10 min)")
-	check(o.app_open_allowed(now, 0, 50, 900, 5, 10.0), "after 15 minutes away")
-	check(not o.app_open_allowed(now, now - 3000, 50, 1 << 30, 5, 10.0), "at most one an hour")
+	check(not o.app_open_allowed(now, 0, 50, 299, 5, 10.0), "not after a short break (under 5 min)")
+	check(o.app_open_allowed(now, 0, 50, 300, 5, 10.0), "after 5 minutes away")
+	check(not o.app_open_allowed(now, now - 1799, 50, 1 << 30, 5, 10.0) and o.app_open_allowed(now, now - 1800, 50, 1 << 30, 5, 10.0), "at most one every 30 minutes")
 	o.on_full_screen_ad(100.0)
 	check(not o.app_open_allowed(now, 0, 50, 1 << 30, 5, 120.0), "never right after another full-screen ad")
 
@@ -589,7 +589,7 @@ func _star_gate_tests() -> void:
 
 func _gift_tests() -> void:
 	check(Gifts.videos_left(100, 99, 6) == Gifts.VIDEOS_PER_DAY, "gifts: the video count restarts each day")
-	check(Gifts.videos_left(100, 100, 4) == 2 and Gifts.videos_left(100, 100, 9) == 0, "gifts: daily video cap")
+	check(Gifts.videos_left(100, 100, 4) == Gifts.VIDEOS_PER_DAY - 4 and Gifts.videos_left(100, 100, Gifts.VIDEOS_PER_DAY + 3) == 0, "gifts: daily video cap")
 	check(Gifts.chest_wait(1000, 0) == 0, "gifts: a chest never opened is ready")
 	check(Gifts.chest_wait(10000, 10000) == Gifts.CHEST_EVERY_S, "gifts: a chest just opened waits 3 hours")
 	check(Gifts.chest_wait(10000 + Gifts.CHEST_EVERY_S, 10000) == 0, "gifts: ready again after 3 hours")
@@ -674,7 +674,7 @@ func _wheel_tests() -> void:
 	check(ok, "wheel: each slice comes up as often as its weight")
 	check(int(LuckyWheel.PRIZES[7][3]) == 1 and int(LuckyWheel.PRIZES[7][1]) == 300, "wheel: the jackpot is the rarest")
 	check(LuckyWheel.free_ready(100, 99) and not LuckyWheel.free_ready(100, 100), "wheel: one free spin a day")
-	check(LuckyWheel.video_spins_left(100, 99, 2) == LuckyWheel.VIDEO_SPINS and LuckyWheel.video_spins_left(100, 100, 2) == 0, "wheel: video spins capped a day")
+	check(LuckyWheel.video_spins_left(100, 99, 2) == LuckyWheel.VIDEO_SPINS and LuckyWheel.video_spins_left(100, 100, LuckyWheel.VIDEO_SPINS) == 0, "wheel: video spins capped a day")
 	var g = load("res://src/autoload/game.gd").new()
 	g.save_enabled = false
 	g.online = false
@@ -686,7 +686,10 @@ func _wheel_tests() -> void:
 	var prize: Array = LuckyWheel.PRIZES[i]
 	check(i >= 0 and g.coins == coins_before + int(prize[1]) and g.hints == hints_before + int(prize[2]), "wheel: the free spin pays its slice")
 	check(g.spin_free() < 0, "wheel: the free spin is once a day")
-	check(g.spin_after_video() >= 0 and g.spin_after_video() >= 0 and g.spin_after_video() < 0, "wheel: two video spins a day")
+	var spins := 0
+	while spins < 20 and g.spin_after_video() >= 0:
+		spins += 1
+	check(spins == LuckyWheel.VIDEO_SPINS, "wheel: %d video spins a day" % LuckyWheel.VIDEO_SPINS)
 	g.free()
 
 

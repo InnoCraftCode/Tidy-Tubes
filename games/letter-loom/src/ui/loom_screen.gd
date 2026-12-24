@@ -63,6 +63,9 @@ var tray_frost: ColorRect         ## glass look: the blurred pane under the boar
 ## direction to go (level 1: every move; levels 2-3: after 4 s without action; up to level 10:
 ## after 10 s). Never on the daily puzzle.
 var idle_t := 0.0
+var board_live := false          ## the board moved in the last frame (see _board_moves)
+var board_drawn := []            ## what the last recorded board showed
+var draw_wait := 0.0             ## seconds before the title, wallet and help are drawn again
 var laid_banner := -1.0          ## banner height the children were last placed for
 var guide: Array = []            ## [column, steps down] or empty
 var hop_t := 0.0                 ## Purl hops while > 0
@@ -116,12 +119,16 @@ func _ready() -> void:
 	restart()
 	_layout()
 	_introduce.call_deferred()
-	if AdPacing.banner_allowed(level_number, daily):
+	if _wants_banner():
 		Game.ads.banner_changed.connect(_layout)
 		Game.want_banner(self)
 		tree_exiting.connect(func():
 			Game.ads.banner_changed.disconnect(_layout)
 			Game.release_banner(self))
+
+
+func _wants_banner() -> bool:
+	return AdPacing.banner_allowed(level_number, daily)
 
 
 ## The first level of each twist explains it, once (not again when the level is replayed).
@@ -885,9 +892,32 @@ func _process(delta: float) -> void:
 		p["life"] -= delta
 		p["rot"] += p["spin"] * delta
 	particles = particles.filter(func(p): return p["life"] > 0.0)
-	queue_redraw()
-	board.queue_redraw()
+	draw_wait -= delta
+	if draw_wait <= 0.0 or shake_t > 0.0 or won: # title, wallet and help: 30 times a second is enough
+		draw_wait = Look.CALM_S
+		queue_redraw()
+	# the tiles are recorded once and drawn again only while something on the board moves
+	var live := _board_moves()
+	var shows := [state.get_instance_id(), won, board.size]
+	if live or board_live or shows != board_drawn:
+		board.queue_redraw()
+		board_drawn = shows
+	board_live = live
 	overlay.queue_redraw()
+
+
+func _board_moves() -> bool:
+	if _dragging() or not settle.is_empty() or not settle_rows.is_empty() or not pop.is_empty():
+		return true
+	# the last row still to find glows in and out (see _draw_board)
+	return not won and not Game.reduce_motion and state.rows > 2 and lit.count(true) == state.rows - 1
+
+
+## True while something moves that deserves every frame (main.gd slows the game down otherwise).
+func lively() -> bool:
+	return _dragging() or not settle.is_empty() or not settle_rows.is_empty() or not pop.is_empty() \
+		or not particles.is_empty() or not flyers.is_empty() or not floaters.is_empty() \
+		or combo_t > 0.0 or hop_t > 0.0 or (won and win_t < 3.0)
 
 
 ## Pixels the column is away from its resting place right now (drag or settling).
@@ -1112,7 +1142,7 @@ func _draw_tile(rect: Rect2, r: int, c: int, slot: int, glow: bool, held: bool, 
 		var br := rect.size.x * 0.27
 		if Look.sprite(board, "yarn", m, br * 2.3):
 			return
-		board.draw_circle(m, br, Color("#8E6BBF"))
+		Look.disc(board, m, br, Color("#8E6BBF"))
 		for turn in 3:
 			board.draw_arc(m, br * (0.85 - turn * 0.25), 0.4 + turn * 0.9, 3.4 + turn * 0.9, 14, Color(1, 1, 1, 0.45), 3.0, true)
 		return
@@ -1151,8 +1181,8 @@ func _draw_overlay() -> void:
 		for c in members:
 			var x := b.position.x + (c + 0.5) * cell
 			overlay.draw_line(Vector2(x, y), Vector2(x, b.position.y - 8.0), Look.TEAL_DEEP, 6.0, true)
-			overlay.draw_circle(Vector2(x, y), 11.0, Look.TEAL_DEEP)
-			overlay.draw_circle(Vector2(x, y), 7.0, Color("#F28C5B") if mirror else Look.TEAL)
+			Look.disc(overlay, Vector2(x, y), 11.0, Look.TEAL_DEEP)
+			Look.disc(overlay, Vector2(x, y), 7.0, Color("#F28C5B") if mirror else Look.TEAL)
 			if mirror: # arrows on the cord: one up, the other down
 				var up := -1.0 if state.dir[c] > 0 else 1.0
 				var tip := Vector2(x, y + up * 25.0)
@@ -1160,9 +1190,9 @@ func _draw_overlay() -> void:
 	if state.nailed >= 0: # two brass nails through the bars
 		var nx := b.position.x + (state.nailed + 0.5) * cell
 		for ny in [b.position.y - 8.0, b.end.y + 8.0]:
-			overlay.draw_circle(Vector2(nx, ny + 2.0), 12.0, Look.WOOD_DARK)
-			overlay.draw_circle(Vector2(nx, ny), 11.0, Color("#D9A441"))
-			overlay.draw_circle(Vector2(nx - 3.0, ny - 3.0), 4.0, Color(1, 1, 1, 0.6))
+			Look.disc(overlay, Vector2(nx, ny + 2.0), 12.0, Look.WOOD_DARK)
+			Look.disc(overlay, Vector2(nx, ny), 11.0, Color("#D9A441"))
+			Look.disc(overlay, Vector2(nx - 3.0, ny - 3.0), 4.0, Color(1, 1, 1, 0.6))
 	# Purl sits on the top bar, looks at the dragged column and hops when a word appears.
 	var hop := 0.0 if Game.reduce_motion else sin(clampf(hop_t / 0.45, 0.0, 1.0) * PI)
 	if won and not Game.reduce_motion:
@@ -1184,10 +1214,10 @@ func _draw_overlay() -> void:
 		overlay.draw_set_transform(p["p"], p["rot"], Vector2.ONE)
 		match int(p.get("shape", 0)):
 			1:
-				overlay.draw_circle(Vector2(-3, 0), 5.5, Color(p["c"], alpha)) # petals
-				overlay.draw_circle(Vector2(3, 0), 5.5, Color(p["c"], alpha))
+				Look.disc(overlay, Vector2(-3, 0), 5.5, Color(p["c"], alpha)) # petals
+				Look.disc(overlay, Vector2(3, 0), 5.5, Color(p["c"], alpha))
 			2:
-				overlay.draw_circle(Vector2.ZERO, 8.0, Color(p["c"], alpha)) # little balls of yarn
+				Look.disc(overlay, Vector2.ZERO, 8.0, Color(p["c"], alpha)) # little balls of yarn
 				overlay.draw_arc(Vector2.ZERO, 4.5, 0.3, 3.4, 8, Color(1, 1, 1, 0.5 * alpha), 1.5)
 			_:
 				overlay.draw_rect(Rect2(-7, -4, 14, 8), Color(p["c"], alpha))
@@ -1294,7 +1324,7 @@ func _draw_win() -> void:
 			var ks: float = Tween.interpolate_value(1.8, -0.8, appear, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT)
 			var turn := (1.0 - appear) * -1.6
 			var glow := 0.0 if Game.reduce_motion else 0.5 + 0.5 * sin(t * 4.0 + i)
-			overlay.draw_circle(c, 44.0, Color(Look.HONEY, 0.2 * glow * appear))
+			Look.disc(overlay, c, 44.0, Color(Look.HONEY, 0.2 * glow * appear))
 			overlay.draw_set_transform(o + c * k, turn, Vector2(k * ks, k * ks))
 			Look.star(overlay, Vector2(0, 4), 39.0, Color(Look.CARD_INK, 0.5))
 			Look.star(overlay, Vector2.ZERO, 39.0, Look.CARD_INK)

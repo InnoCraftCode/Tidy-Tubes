@@ -231,6 +231,17 @@ func _run() -> void:
 	var rush_boards: int = rush.index
 	rush.left = 0.01
 	await _frames(6)
+	# time is up: 30 more seconds for a video (once a run), then the result
+	var offered: bool = rush.dialog != null and not rush.running and game.rush_best == 0
+	rush.dialog.queue_free()
+	rush._watch_for_time()
+	var waited := 0
+	while not rush.running and waited < 600:
+		waited += 1
+		await process_frame
+	print("Smoke: rush extra time offered=%s running=%s left=%d" % [offered, rush.running, ceili(rush.left)])
+	rush.left = 0.01
+	await _frames(6)
 	print("Smoke: rush boards=%d score=%d best=%d card=%s" % [rush_boards, rush.score, game.rush_best, str(rush.dialog != null)])
 	main.show_style()
 	await _frames(4)

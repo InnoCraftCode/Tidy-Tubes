@@ -175,3 +175,12 @@ Also 3D since 2026-12-14: home, back, gear, undo, restart, bulb icons, the two l
 Backdrop (all screens) since 2026-12-14: smooth gradient, soft lights (`Look.glow`), out-of-focus yarn balls, 3D floating tiles. Map ground: edge shading, soft hills, 3D grass tufts, shaded road.
 More map props in 3D (after the 1.0.3 AAB): fence, lamp, parasol (2 layers), palm, bench, log, mushrooms, flowers, boat, bridge, well, duck.
 Still vector: big wheel screen, reeds, starfish, fields, deer, river and sea.
+
+## 2026-12-24: AAB 1.0.12 = versionCode 27 (more ads, lighter drawing; 26 skipped by the owner). Next 28
+- **Ads (owner: more ads)**: app open past level 3, after 5 min away, every 30 min at most (was 5 / 15 min / 1 h);
+  banner during Word Rush; opt-in videos: 10 free-coin videos a day (was 6), 4 wheel spins (was 2), and 30 more
+  seconds once per Word Rush run. Interstitials unchanged: one per two wins is AdMob's limit.
+- **Drawing**: the still map scenery is one picture (`MapWorld.plate`), painted again only when the scroll leaves it;
+  circles and stars come from `Look.disc` / `Look.star` (never `draw_circle` in something drawn every frame);
+  the board is recorded again only when a tile moves; phones run at 60 fps while something moves, 30 at rest
+  (`main.gd` `_pace`, screens say `lively()`). Measure with `tests/perf_screens.gd`.

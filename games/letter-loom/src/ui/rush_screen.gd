@@ -2,7 +2,8 @@ class_name RushScreen
 extends LoomScreen
 ## Word Rush: small boards against the clock (rules in Rush). Reuses the puzzle screen for the
 ## board, drags and feedback; only the clock, the score and what follows a solved board differ.
-## No hints, no stars, no ads during a run.
+## No hints, no stars, no full-screen ad during a run; when time is up, one rewarded video (the
+## player's choice) adds Rush.EXTRA_SECONDS to the same run.
 
 var run_seed := 0
 var index := 0                   ## boards solved in this run
@@ -12,6 +13,7 @@ var left := Rush.SECONDS
 var running := false
 var gap := 0.0                   ## short pause on a solved board before the next one
 var last_second := 99
+var extended := false            ## the extra time of this run was offered already
 
 
 func _ready() -> void:
@@ -20,6 +22,10 @@ func _ready() -> void:
 	hint_button.visible = false
 	_ask(Tr.s("Word Rush"), Tr.f("Solve as many boards as you can in %d seconds. Each one adds %d seconds. Solve several in a row with the fewest moves: your points multiply!", [
 		int(Rush.SECONDS), int(Rush.BONUS_SECONDS)]), Tr.s("Start"))
+
+
+func _wants_banner() -> bool:
+	return true
 
 
 func _make_start() -> void:
@@ -55,6 +61,7 @@ func _start_run() -> void:
 	multiplier = 1
 	left = Rush.SECONDS
 	last_second = 99
+	extended = false
 	gap = 0.0
 	running = true
 	_next_board()
@@ -127,6 +134,41 @@ func _finish() -> void:
 	running = false
 	left = 0.0
 	_cancel_drag()
+	if not extended and index > 0 and Game.online and Game.ads.rewarded_ready():
+		extended = true
+		_offer_time()
+		return
+	_report()
+
+
+## Time is up: 30 more seconds for a video, or the result. The clock starts again only once the
+## ad is closed (the reward itself arrives while it still covers the game).
+func _offer_time() -> void:
+	Sfx.play("unlock")
+	dialog = Dialog.open(self, Tr.s("Time's up!"), Tr.f("Keep your score and play %d more seconds?", int(Rush.EXTRA_SECONDS)), [
+		[Tr.f("+%d s (video)", int(Rush.EXTRA_SECONDS)), _watch_for_time, false],
+		[Tr.s("Not now"), _report, true]])
+	var opened := dialog
+	dialog.tree_exited.connect(func():
+		if dialog == opened:
+			dialog = null)
+
+
+func _watch_for_time() -> void:
+	var got := [false]
+	Game.ads.show_rewarded(func(): got[0] = true, func():
+		Game.pacing.on_full_screen_ad(Game.now_s())
+		if not is_inside_tree():
+			return
+		if got[0]:
+			left = Rush.EXTRA_SECONDS
+			last_second = 99
+			running = true
+		else:
+			_report())
+
+
+func _report() -> void:
 	var best_before: int = Game.rush_best
 	var coins := Game.record_rush(index, score)
 	ad_due = Game.pacing.on_rush(Game.now_s())

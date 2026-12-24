@@ -7,7 +7,7 @@ extends RefCounted
 ## Free claims need a connection (offline rewards rule), the videos do anyway. Pure and tested.
 
 const VIDEO_COINS := 25
-const VIDEOS_PER_DAY := 6
+const VIDEOS_PER_DAY := 10
 const CHEST_EVERY_S := 3 * 3600
 const CHEST_COINS := [20, 30, 25, 40, 30, 50]
 
