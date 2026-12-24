@@ -7,9 +7,11 @@ const fs = require("fs"), path = require("path");
 const FILE = path.join(__dirname, "..", "listing.json");
 
 const EN = {
-  title: "Purlword: Daily Word Puzzle",
-  shortDescription: "Slide columns and rows until every row is a word. A cozy daily word puzzle.",
+  title: "Purlword: Word Puzzle Game",
+  shortDescription: "Slide the letters, make words, train your brain! A new word puzzle every day.",
   fullDescription: [
+    "Love word games? Purlword is a relaxing word puzzle game for your brain: slide the letters, make words and light up the board. Play offline, at your own pace, with a new daily word puzzle.",
+    "",
     "Rows of letters hang on a little loom. Every column is a loop of letters that slides up and down, and every row slides left and right. Slide them until every row reads a word, and the whole board lights up in honey gold.",
     "",
     "HOW TO PLAY",
@@ -39,9 +41,11 @@ const EN = {
 };
 
 const FR = {
-  title: "Purlword : Puzzle de mots",
-  shortDescription: "Faites glisser colonnes et lignes jusqu'à ce que chaque ligne forme un mot.",
+  title: "Purlword : Jeu de mots",
+  shortDescription: "Glissez les lettres, formez des mots ! Un jeu de lettres relaxant chaque jour.",
   fullDescription: [
+    "Vous aimez les jeux de mots ? Purlword est un jeu de lettres relaxant qui fait travailler vos méninges : faites glisser les lettres, formez des mots et illuminez le plateau. Jouez hors ligne, à votre rythme, avec un nouveau puzzle de mots chaque jour.",
+    "",
     "Des rangées de lettres sont tendues sur un petit métier à tisser. Chaque colonne est une boucle de lettres qui glisse vers le haut ou vers le bas, et chaque ligne glisse à gauche ou à droite. Faites-les glisser jusqu'à ce que chaque ligne forme un mot : tout le plateau s'illumine alors couleur miel.",
     "",
     "COMMENT JOUER",
@@ -71,9 +75,11 @@ const FR = {
 };
 
 const ES = {
-  title: "Purlword: Puzle de palabras",
-  shortDescription: "Desliza columnas y filas hasta que cada fila forme una palabra. Un reto diario.",
+  title: "Purlword: Juego de palabras",
+  shortDescription: "¡Desliza las letras y forma palabras! Un juego mental relajante para cada día.",
   fullDescription: [
+    "¿Te gustan los juegos de palabras? Purlword es un juego mental relajante: desliza las letras, forma palabras e ilumina el tablero. Juega sin conexión, a tu ritmo, con un nuevo reto de palabras cada día.",
+    "",
     "Filas de letras cuelgan de un pequeño telar. Cada columna es un bucle de letras que se desliza arriba y abajo, y cada fila se desliza a izquierda y derecha. Deslízalas hasta que cada fila forme una palabra y todo el tablero se ilumine en color miel.",
     "",
     "CÓMO SE JUEGA",
@@ -103,9 +109,11 @@ const ES = {
 };
 
 const DE = {
-  title: "Purlword: Worträtsel täglich",
-  shortDescription: "Schiebe Spalten und Zeilen, bis jede Zeile ein Wort ist. Ein tägliches Rätsel.",
+  title: "Purlword: Wortspiel & Rätsel",
+  shortDescription: "Buchstaben schieben, Wörter bilden! Entspanntes Worträtsel für jeden Tag.",
   fullDescription: [
+    "Du magst Wortspiele? Purlword ist ein entspanntes Worträtsel und Gehirnjogging zugleich: Schiebe Buchstaben, bilde Wörter und bring das Brett zum Leuchten. Spiele offline, in deinem Tempo, mit einem neuen Worträtsel jeden Tag.",
+    "",
     "Reihen von Buchstaben hängen an einem kleinen Webstuhl. Jede Spalte ist eine Schleife aus Buchstaben, die nach oben und unten gleitet, und jede Zeile gleitet nach links und rechts. Schiebe sie, bis jede Zeile ein Wort ergibt, und das ganze Brett leuchtet honiggolden.",
     "",
     "SO WIRD GESPIELT",
@@ -136,8 +144,10 @@ const DE = {
 
 const PT = {
   title: "Purlword: Jogo de palavras",
-  shortDescription: "Deslize colunas e linhas até cada linha formar uma palavra. Um desafio diário.",
+  shortDescription: "Deslize as letras e forme palavras! Um jogo relaxante para exercitar a mente.",
   fullDescription: [
+    "Gosta de jogos de palavras? Purlword é um jogo relaxante para exercitar a mente: deslize as letras, forme palavras e ilumine o tabuleiro. Jogue offline, no seu ritmo, com um novo desafio de palavras todos os dias.",
+    "",
     "Fileiras de letras pendem de um pequeno tear. Cada coluna é um laço de letras que desliza para cima e para baixo, e cada linha desliza para a esquerda e para a direita. Deslize-as até cada linha formar uma palavra, e o tabuleiro inteiro brilha em dourado mel.",
     "",
     "COMO JOGAR",
@@ -166,12 +176,14 @@ const PT = {
   captions: ["Deslize colunas e linhas. Uma palavra por linha.", "Um só movimento pode acender uma linha", "Poucas jogadas valem três estrelas", "Um desafio diário, igual para todos", "Um mapa vivo, do amanhecer à noite", "Cada estrela tece sua tapeçaria", "Aprenda o que cada palavra significa", "Vista o Purl e seu tabuleiro"]
 };
 // European Portuguese: a few words differ
-const ptPT = (s) => s.replace(/planejou/g, "planeou").replace(/bônus/g, "bónus").replace(/empacar/g, "ficar preso").replace(/compartilhar/g, "partilhar").replace(/cronômetro/g, "cronómetro").replace(/Configurações/g, "Definições").replace(/você voltar a ficar online/g, "voltar a estar online").replace(/quando você /g, "quando ").replace(/POR QUE VOCÊ VAI ADORAR/g, "PORQUE VAI ADORAR").replace(/sua escolha/g, "uma escolha sua").replace(/suas estrelas/g, "as suas estrelas").replace(/sua tapeçaria/g, "a sua tapeçaria").replace(/suas peças/g, "as suas peças").replace(/seu tabuleiro/g, "o seu tabuleiro").replace(/que você pode/g, "que pode").replace(/até o próximo/g, "até ao próximo");
+const ptPT = (s) => s.replace(/no seu ritmo/g, "ao seu ritmo").replace(/planejou/g, "planeou").replace(/bônus/g, "bónus").replace(/empacar/g, "ficar preso").replace(/compartilhar/g, "partilhar").replace(/cronômetro/g, "cronómetro").replace(/Configurações/g, "Definições").replace(/você voltar a ficar online/g, "voltar a estar online").replace(/quando você /g, "quando ").replace(/POR QUE VOCÊ VAI ADORAR/g, "PORQUE VAI ADORAR").replace(/sua escolha/g, "uma escolha sua").replace(/suas estrelas/g, "as suas estrelas").replace(/sua tapeçaria/g, "a sua tapeçaria").replace(/suas peças/g, "as suas peças").replace(/seu tabuleiro/g, "o seu tabuleiro").replace(/que você pode/g, "que pode").replace(/até o próximo/g, "até ao próximo");
 
 const IT = {
-  title: "Purlword: Puzzle di parole",
-  shortDescription: "Fai scorrere colonne e righe finché ogni riga è una parola. Sfida del giorno.",
+  title: "Purlword: Giochi di parole",
+  shortDescription: "Fai scorrere le lettere e forma parole! Un gioco rilassante per la mente.",
   fullDescription: [
+    "Ami i giochi di parole? Purlword è un gioco di lettere rilassante che tiene la mente in allenamento: fai scorrere le lettere, forma parole e illumina la plancia. Gioca offline, al tuo ritmo, con una nuova sfida di parole ogni giorno.",
+    "",
     "File di lettere sono appese a un piccolo telaio. Ogni colonna è un anello di lettere che scorre su e giù, e ogni riga scorre a sinistra e a destra. Falle scorrere finché ogni riga forma una parola, e tutta la plancia si illumina color miele.",
     "",
     "COME SI GIOCA",
@@ -201,9 +213,11 @@ const IT = {
 };
 
 const AR = {
-  title: "Purlword: لغز الكلمات اليومي",
-  shortDescription: "حرّك الأعمدة والصفوف حتى يصبح كل صف كلمة. لغز كلمات يومي هادئ.",
+  title: "Purlword: لعبة كلمات وألغاز",
+  shortDescription: "حرّك الحروف وكوّن الكلمات! لعبة كلمات وذكاء هادئة مع لغز جديد كل يوم.",
   fullDescription: [
+    "هل تحب ألعاب الكلمات؟ Purlword لعبة كلمات وذكاء هادئة تنشّط ذهنك: حرّك الحروف، كوّن الكلمات، وأضئ اللوحة. العب بدون إنترنت وعلى مهلك، مع لغز كلمات جديد كل يوم.",
+    "",
     "صفوف من الحروف معلّقة على نول صغير. كل عمود حلقة من الحروف تنزلق إلى الأعلى والأسفل، وكل صف ينزلق يمينًا ويسارًا. حرّكها حتى يصبح كل صف كلمة، فتضيء اللوحة كلها بلون العسل الذهبي.",
     "",
     "طريقة اللعب",
@@ -233,9 +247,11 @@ const AR = {
 };
 
 const HI = {
-  title: "Purlword: रोज़ की शब्द पहेली",
-  shortDescription: "कॉलम और पंक्तियाँ खिसकाएँ, जब तक हर पंक्ति एक शब्द न बन जाए। रोज़ की पहेली।",
+  title: "Purlword: शब्द पहेली गेम",
+  shortDescription: "अक्षर खिसकाएँ, शब्द बनाएँ! दिमाग़ के लिए आरामदायक वर्ड गेम, हर दिन नई पहेली।",
   fullDescription: [
+    "शब्दों के खेल पसंद हैं? Purlword एक आरामदायक शब्द पहेली गेम है जो दिमाग़ की कसरत कराता है: अक्षर खिसकाएँ, शब्द बनाएँ और बोर्ड को रोशन करें। ऑफ़लाइन खेलें, अपनी गति से, हर दिन एक नई शब्द पहेली के साथ।",
+    "",
     "अक्षरों की पंक्तियाँ एक छोटे करघे पर लटकी हैं। हर कॉलम अक्षरों का एक घेरा है जो ऊपर-नीचे खिसकता है, और हर पंक्ति बाएँ-दाएँ खिसकती है। इन्हें तब तक खिसकाएँ जब तक हर पंक्ति एक शब्द न बन जाए, और पूरा बोर्ड सुनहरे शहद जैसा चमक उठे।",
     "",
     "कैसे खेलें",
@@ -265,9 +281,11 @@ const HI = {
 };
 
 const ZH = {
-  title: "Purlword：每日拼词谜题",
-  shortDescription: "上下左右滑动字母，直到每一行都组成一个词。轻松惬意的每日文字谜题。",
+  title: "Purlword：拼词文字游戏",
+  shortDescription: "滑动文字，拼出词语！轻松益智的文字游戏，每天一道新谜题。",
   fullDescription: [
+    "喜欢文字游戏吗？Purlword 是一款轻松的益智拼词游戏：滑动文字、拼出词语、点亮棋盘，动动脑筋。支持离线畅玩，节奏由你掌握，每天都有新的文字谜题。",
+    "",
     "一行行字挂在一台小小的织布机上。每一列都是一圈可以上下滑动的字，每一行都可以左右滑动。滑动它们，直到每一行都组成一个词，整个棋盘就会亮起蜂蜜般的金色。",
     "",
     "玩法",
@@ -297,9 +315,11 @@ const ZH = {
 };
 
 const JA = {
-  title: "Purlword：毎日の言葉パズル",
-  shortDescription: "列と行をスライドして、すべての行を言葉にしよう。毎日楽しめる言葉パズル。",
+  title: "Purlword：単語パズルで脳トレ",
+  shortDescription: "文字をスライドして言葉を作ろう！毎日遊べる、ゆったり脳トレ単語パズル。",
   fullDescription: [
+    "言葉遊びが好きですか？Purlwordは、頭の体操になるゆったりした単語パズルです。文字をスライドして言葉を作り、盤面を輝かせましょう。オフラインでも自分のペースで遊べて、毎日新しい言葉パズルが届きます。",
+    "",
     "小さな機織り機に文字の列が並んでいます。縦の列は上下にぐるりと動く文字の輪、横の行は左右にスライドします。すべての行が言葉になるまで動かすと、盤面全体がはちみつ色に輝きます。",
     "",
     "遊び方",
