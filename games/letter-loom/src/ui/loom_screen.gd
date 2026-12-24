@@ -802,7 +802,7 @@ func _star_sparks(i: int) -> void:
 
 
 func _wallet() -> Vector2:
-	return Vector2(size.x - 144, 57)
+	return Vector2(size.x - 18.0 - _coins_w() + 32.0, 57)
 
 
 # ---------------------------------------------------------------- per frame
@@ -955,6 +955,15 @@ func _settle_k(left: float) -> float:
 	return float(Tween.interpolate_value(1.0, -1.0, 1.0 - u, 1.0, Tween.TRANS_BACK, Tween.EASE_OUT))
 
 
+func _coins_text() -> String:
+	return Styles.money(int(round(shown_coins if shown_coins >= 0.0 else float(Game.coins))))
+
+
+## The coins pill grows to the left with the number; the title and the rush clock make room.
+func _coins_w() -> float:
+	return Look.counter_w(_coins_text(), 30, 56.0, 158.0)
+
+
 func _title() -> String:
 	if daily:
 		return Tr.s("Daily puzzle") if archive_day < 0 else Tr.f("Daily  -  %s", ArchiveScreen.date_label(day))
@@ -969,19 +978,24 @@ func _sub() -> String:
 
 func _draw() -> void:
 	var title := _title()
-	Look.headline(self, Vector2(100, 76), title, size.x - 300, 40 if title.length() < 16 else 32, Look.PLUM_DEEP, Color.WHITE, 8, HORIZONTAL_ALIGNMENT_LEFT)
+	var coins_w := _coins_w()
+	var title_w := size.x - 142.0 - coins_w
+	var title_fs := 40 if title.length() < 16 else 32
+	while title_fs > 22 and Look.bold().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_fs).x > title_w:
+		title_fs -= 2
+	Look.headline(self, Vector2(100, 76), title, title_w, title_fs, Look.PLUM_DEEP, Color.WHITE, 8, HORIZONTAL_ALIGNMENT_LEFT)
 	# moves and par in a pill under the title
 	var sub := _sub()
 	var sub_w := Look.font().get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 36.0
 	Look.pill(self, Rect2(100, 96, sub_w, 40))
 	draw_string(Look.font(), Vector2(118, 124), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 	# coins pill at the top right
-	Look.pill(self, Rect2(size.x - 176, 28, 158, 58))
+	Look.pill(self, Rect2(size.x - 18.0 - coins_w, 28, coins_w, 58))
 	var spin := absf(cos(t * 2.2)) if not Game.reduce_motion else 1.0
 	draw_set_transform(_wallet(), 0.0, Vector2(maxf(0.25, spin), 1.0))
 	Look.coin(self, Vector2.ZERO, 17)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_string(Look.bold(), Vector2(size.x - 120, 69), str(int(round(shown_coins if shown_coins >= 0.0 else Game.coins))),
+	draw_string(Look.bold(), Vector2(size.x - 18.0 - coins_w + 56.0, 69), _coins_text(),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
 	var b := _board_rect()
 	if Look.GLASS: # the glass pane's rim and a bright line along its top (the blur is tray_frost)

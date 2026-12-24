@@ -608,18 +608,22 @@ func _draw_hud() -> void:
 		o.draw_polygon(PackedVector2Array([Vector2(0, from), Vector2(size.x, from), Vector2(size.x, full), Vector2(0, full)]),
 			PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), Color(dark, 0.72), Color(dark, 0.72)]))
 		o.draw_rect(Rect2(0, full, size.x, size.y - full), Color(dark, 0.72))
-	Look.pill(o, Rect2(20, 22, 150, 62))
+	var stars_text := Styles.money(int(round(shown_stars)))
+	var stars_w := Look.counter_w(stars_text, 32, 62.0, 150.0)
+	Look.pill(o, Rect2(20, 22, stars_w, 62))
 	var pulse := 1.0 if Game.reduce_motion else 1.0 + 0.08 * sin(t * 3.0)
 	o.draw_set_transform(Vector2(54, 53), 0.0, Vector2(pulse, pulse))
 	Look.icon(o, "star3d", Vector2.ZERO, 42.0, Color.WHITE)
 	o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	o.draw_string(Look.bold(), Vector2(82, 66), str(int(round(shown_stars))), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
-	Look.pill(o, Rect2(184, 22, 180, 62))
+	o.draw_string(Look.bold(), Vector2(82, 66), stars_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
+	var coins_text := Styles.money(int(round(shown_coins)))
+	var coins_x := 20.0 + stars_w + 14.0
+	Look.pill(o, Rect2(coins_x, 22, Look.counter_w(coins_text, 32, 62.0, 180.0), 62))
 	var spin := absf(cos(t * 2.2)) if not Game.reduce_motion else 1.0
-	o.draw_set_transform(Vector2(218, 53), 0.0, Vector2(maxf(0.25, spin), 1.0))
+	o.draw_set_transform(Vector2(coins_x + 34.0, 53), 0.0, Vector2(maxf(0.25, spin), 1.0))
 	Look.coin(o, Vector2.ZERO, 18)
 	o.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	o.draw_string(Look.bold(), Vector2(246, 66), str(int(round(shown_coins))), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
+	o.draw_string(Look.bold(), Vector2(coins_x + 62.0, 66), coins_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
 	if Game.pending_coins > 0 or not Game.online:
 		# offline: the waiting coins, and why (just under the sky band)
 		var note := Tr.f("Offline  -  %d coins waiting", Game.pending_coins) if Game.pending_coins > 0 else Tr.s("Offline: rewards wait for a connection")

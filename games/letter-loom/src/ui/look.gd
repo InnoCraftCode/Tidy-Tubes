@@ -651,6 +651,11 @@ static func go(b: Button) -> void:
 	b.add_theme_constant_override("outline_size", 4 if GLASS else 8)
 
 
+## Width of a counter pill (stars, coins): it grows with the number, `before` = room for its icon.
+static func counter_w(text: String, font_size: int, before: float, least: float) -> float:
+	return maxf(least, before + bold().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 24.0)
+
+
 ## A HUD pill (dark plum, rounded) behind a counter.
 static func pill(ci: CanvasItem, r: Rect2) -> void:
 	var b := StyleBoxFlat.new()

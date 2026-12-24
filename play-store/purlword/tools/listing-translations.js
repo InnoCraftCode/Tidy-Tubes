@@ -37,7 +37,7 @@ const EN = {
     "English definitions from WordNet 3.0, Copyright 2006 by Princeton University. Other languages: word lists and definitions from Wiktionary and FrequencyWords (OpenSubtitles), CC BY-SA 4.0."
   ],
   releaseNotes: "Version 1.0.15\nPurlword, more refined than ever.\n• A richer Style Shop: 93 styles, from ruby and diamond to the legendary Royal crown.\n• A world of words: 10 languages, from menus to puzzles, with a far richer vocabulary in 9 of them.\n• Silky smooth: the map glides under your finger and your phone works less.\n• Word Rush: keep the thrill going with 30 extra seconds (optional video).\n• Fixed: the coins you earn from videos are now saved instantly, even if you close the game right away.",
-  captions: ["Slide columns and rows. Make every row a word.", "One slide can light up a whole row", "Solve it in the fewest moves for three stars", "A new daily puzzle, the same for everyone", "Travel a living map, from dawn to night", "Every star stitches your tapestry", "Learn what every word means", "Dress up Purl and your board"]
+  captions: ["Slide the letters,\n*light up words!*","Every row\n*becomes a word*","Few moves,\n*three stars!*","Explore\n*a living map*","Race the clock in\n*Word Rush*","A fresh puzzle\n*every day*","*93 styles*\nto collect","Tap a word,\n*learn its meaning*"]
 };
 
 const FR = {
@@ -71,7 +71,7 @@ const FR = {
     "Listes de mots et définitions en français : Wiktionnaire et FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Définitions anglaises : WordNet 3.0, Copyright 2006 Princeton University."
   ],
   releaseNotes: "Version 1.0.15\nPurlword, plus raffiné que jamais.\n• Une Boutique somptueuse : 93 styles, du rubis au diamant, jusqu'à la couronne Royale.\n• Un monde de mots : 10 langues, des menus aux puzzles, et un vocabulaire bien plus riche.\n• Une fluidité soyeuse : la carte glisse sous le doigt et votre téléphone travaille moins.\n• Course aux mots : prolongez le frisson de 30 secondes (vidéo facultative).\n• Corrigé : les pièces gagnées en vidéo sont enregistrées aussitôt, même si vous fermez le jeu.",
-  captions: ["Glissez colonnes et lignes. Un mot sur chaque ligne.", "Un seul glissement peut allumer une ligne", "Le moins de coups possible pour trois étoiles", "Un puzzle du jour, le même pour tous", "Une carte vivante, de l'aube à la nuit", "Chaque étoile tisse votre tapisserie", "Découvrez le sens de chaque mot", "Habillez Purl et votre plateau"]
+  captions: ["Glissez les lettres,\n*illuminez les mots !*","Chaque ligne\n*devient un mot*","Peu de coups,\n*trois étoiles !*","Explorez\n*une carte vivante*","Battez le chrono :\n*Course aux mots*","Un nouveau puzzle\n*chaque jour*","*93 styles*\nà collectionner","Touchez un mot,\n*découvrez son sens*"]
 };
 
 const ES = {
@@ -105,7 +105,7 @@ const ES = {
     "Listas de palabras y definiciones en español: Wikcionario y FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definiciones en inglés: WordNet 3.0, Copyright 2006 Princeton University."
   ],
   releaseNotes: "Versión 1.0.15\nPurlword, más refinado que nunca.\n• Una tienda más lujosa: 93 estilos, del rubí al diamante y la corona Real.\n• Un mundo de palabras: 10 idiomas, de los menús a los puzles, y un vocabulario mucho más rico.\n• Suavidad de seda: el mapa se desliza bajo tu dedo y tu teléfono trabaja menos.\n• Carrera de palabras: alarga la emoción 30 segundos (vídeo opcional).\n• Corregido: las monedas ganadas con vídeos se guardan al instante, aunque cierres el juego.",
-  captions: ["Desliza columnas y filas. Una palabra en cada fila.", "Un solo deslizamiento puede iluminar una fila", "Resuélvelo con pocos movimientos: tres estrellas", "Un puzle diario, el mismo para todos", "Recorre un mapa vivo, del amanecer a la noche", "Cada estrella teje tu tapiz", "Aprende qué significa cada palabra", "Viste a Purl y tu tablero"]
+  captions: ["Desliza las letras,\n*¡ilumina palabras!*","Cada fila\n*será una palabra*","Pocos movimientos,\n*¡tres estrellas!*","Explora\n*un mapa vivo*","Contra el reloj:\n*Carrera de palabras*","Un reto nuevo\n*cada día*","*93 estilos*\npara coleccionar","Toca una palabra,\n*descubre qué significa*"]
 };
 
 const DE = {
@@ -139,7 +139,7 @@ const DE = {
     "Deutsche Wortlisten und Erklärungen: Wiktionary und FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Englische Definitionen: WordNet 3.0, Copyright 2006 Princeton University."
   ],
   releaseNotes: "Version 1.0.15\nPurlword, edler denn je.\n• Ein edlerer Stil-Shop: 93 Stile, von Rubin und Diamant bis zur Königskrone.\n• Eine Welt voller Wörter: 10 Sprachen, von den Menüs bis zu den Rätseln, mit viel reicherem Wortschatz.\n• Seidenweich: Die Karte gleitet unter deinem Finger und dein Handy arbeitet weniger.\n• Wort-Sprint: 30 Sekunden mehr Nervenkitzel (freiwilliges Video).\n• Behoben: Münzen aus Videos werden sofort gespeichert, auch wenn du das Spiel gleich schließt.",
-  captions: ["Schiebe Spalten und Zeilen. Jede Zeile ein Wort.", "Ein Zug kann eine ganze Zeile erleuchten", "Wenige Züge bringen drei Sterne", "Jeden Tag ein Rätsel, für alle gleich", "Eine lebendige Karte, vom Morgen bis zur Nacht", "Jeder Stern webt deinen Wandteppich", "Lerne, was jedes Wort bedeutet", "Gestalte Purl und dein Brett"]
+  captions: ["Buchstaben schieben,\n*Wörter leuchten!*","Jede Zeile\n*wird ein Wort*","Wenige Züge,\n*drei Sterne!*","Entdecke\n*eine lebendige Karte*","Gegen die Uhr:\n*Wort-Sprint*","Jeden Tag\n*ein neues Rätsel*","*93 Styles*\nzum Sammeln","Wort antippen,\n*Bedeutung lernen*"]
 };
 
 const PT = {
@@ -173,7 +173,7 @@ const PT = {
     "Listas de palavras e definições em português: Wikcionário e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definições em inglês: WordNet 3.0, Copyright 2006 Princeton University."
   ],
   releaseNotes: "Versão 1.0.15\nPurlword, mais refinado do que nunca.\n• Uma loja mais luxuosa: 93 estilos, do rubi ao diamante e à coroa Real.\n• Um mundo de palavras: 10 idiomas, dos menus aos desafios, e um vocabulário muito mais rico.\n• Suave como seda: o mapa desliza sob o dedo e o celular trabalha menos.\n• Corrida de Palavras: prolongue a emoção por 30 segundos (vídeo opcional).\n• Corrigido: as moedas ganhas com vídeos são salvas na hora, mesmo se você fechar o jogo.",
-  captions: ["Deslize colunas e linhas. Uma palavra por linha.", "Um só movimento pode acender uma linha", "Poucas jogadas valem três estrelas", "Um desafio diário, igual para todos", "Um mapa vivo, do amanhecer à noite", "Cada estrela tece sua tapeçaria", "Aprenda o que cada palavra significa", "Vista o Purl e seu tabuleiro"]
+  captions: ["Deslize as letras,\n*ilumine palavras!*","Cada linha\n*vira uma palavra*","Poucas jogadas,\n*três estrelas!*","Explore\n*um mapa vivo*","Contra o relógio:\n*Corrida de Palavras*","Um novo desafio\n*todos os dias*","*93 estilos*\npara colecionar","Toque na palavra,\n*descubra o significado*"]
 };
 // European Portuguese: a few words differ
 const ptPT = (s) => s.replace(/desliza sob o dedo e o celular/g, "desliza sob o dedo e o telemóvel").replace(/são salvas na hora, mesmo se você fechar o jogo/g, "são guardadas de imediato, mesmo que feche o jogo").replace(/o mapa rola com suavidade e o celular/g, "o mapa desliza com suavidade e o telemóvel").replace(/no seu ritmo/g, "ao seu ritmo").replace(/planejou/g, "planeou").replace(/bônus/g, "bónus").replace(/empacar/g, "ficar preso").replace(/compartilhar/g, "partilhar").replace(/cronômetro/g, "cronómetro").replace(/Configurações/g, "Definições").replace(/você voltar a ficar online/g, "voltar a estar online").replace(/quando você /g, "quando ").replace(/POR QUE VOCÊ VAI ADORAR/g, "PORQUE VAI ADORAR").replace(/sua escolha/g, "uma escolha sua").replace(/suas estrelas/g, "as suas estrelas").replace(/sua tapeçaria/g, "a sua tapeçaria").replace(/suas peças/g, "as suas peças").replace(/seu tabuleiro/g, "o seu tabuleiro").replace(/que você pode/g, "que pode").replace(/até o próximo/g, "até ao próximo");
@@ -209,7 +209,7 @@ const IT = {
     "Liste di parole e definizioni in italiano: Wikizionario e FrequencyWords (OpenSubtitles), CC BY-SA 4.0. Definizioni inglesi: WordNet 3.0, Copyright 2006 Princeton University."
   ],
   releaseNotes: "Versione 1.0.15\nPurlword, più raffinato che mai.\n• Un negozio più ricco: 93 stili, dal rubino al diamante fino alla corona Reale.\n• Un mondo di parole: 10 lingue, dai menu ai puzzle, e un vocabolario molto più ricco.\n• Fluido come la seta: la mappa scivola sotto il dito e il telefono lavora meno.\n• Corsa di parole: prolunga l'emozione di 30 secondi (video facoltativo).\n• Corretto: le monete vinte con i video vengono salvate subito, anche se chiudi il gioco.",
-  captions: ["Fai scorrere colonne e righe. Una parola per riga.", "Una sola mossa può accendere una riga", "Poche mosse per tre stelle", "Un puzzle al giorno, uguale per tutti", "Una mappa viva, dall'alba alla notte", "Ogni stella tesse il tuo arazzo", "Scopri il significato di ogni parola", "Vesti Purl e la tua plancia"]
+  captions: ["Sposta le lettere,\n*accendi le parole!*","Ogni riga\n*diventa una parola*","Poche mosse,\n*tre stelle!*","Esplora\n*una mappa viva*","Contro il tempo:\n*Corsa di parole*","Un nuovo puzzle\n*ogni giorno*","*93 stili*\nda collezionare","Tocca una parola,\n*scopri il significato*"]
 };
 
 const AR = {
@@ -243,7 +243,7 @@ const AR = {
     "قوائم الكلمات العربية وتعريفاتها: ويكاموس الإنجليزي (Wiktionary) وFrequencyWords (OpenSubtitles)، برخصة CC BY-SA 4.0. التعريفات الإنجليزية: WordNet 3.0، حقوق النشر 2006 لجامعة برينستون."
   ],
   releaseNotes: "الإصدار 1.0.15\nPurlword بأناقة لم تعهدها من قبل.\n• متجر أفخم: 93 مظهرًا، من الياقوت والألماس إلى التاج الملكي.\n• عالم من الكلمات: 10 لغات، من القوائم إلى الألغاز، ومفردات أغنى بكثير.\n• نعومة كالحرير: الخريطة تنساب تحت إصبعك وهاتفك يبذل جهدًا أقل.\n• سباق الكلمات: مدّد المتعة 30 ثانية إضافية (فيديو اختياري).\n• تم الإصلاح: العملات المكتسبة من الفيديو تُحفظ فورًا، حتى لو أغلقت اللعبة.",
-  captions: ["حرّك الأعمدة والصفوف. اجعل كل صف كلمة.", "حركة واحدة قد تضيء صفًا كاملًا", "أقل عدد من الحركات يمنحك ثلاث نجوم", "لغز يومي جديد، نفسه للجميع", "خريطة حيّة من الفجر حتى الليل", "كل نجمة تنسج سجّادتك", "تعلّم معنى كل كلمة", "زيّن بيرل ولوحتك"]
+  captions: ["حرّك الحروف\n*وأضئ الكلمات!*","كل صف\n*يصبح كلمة*","حركات قليلة\n*وثلاث نجوم!*","استكشف\n*خريطة حيّة*","تحدَّ الوقت في\n*سباق الكلمات*","لغز جديد\n*كل يوم*","*93 نمطًا*\nلتجمعها","المس كلمة\n*واكتشف معناها*"]
 };
 
 const HI = {
@@ -277,7 +277,7 @@ const HI = {
     "हिन्दी शब्द सूचियाँ और अर्थ: अंग्रेज़ी Wiktionary और FrequencyWords (OpenSubtitles), CC BY-SA 4.0। अंग्रेज़ी अर्थ: WordNet 3.0, Copyright 2006 Princeton University।"
   ],
   releaseNotes: "संस्करण 1.0.15\nPurlword, पहले से कहीं ज़्यादा शानदार।\n• और शानदार स्टाइल शॉप: माणिक और हीरे से शाही ताज तक 93 स्टाइल।\n• शब्दों की दुनिया: मेनू से पहेलियों तक 10 भाषाएँ, और कहीं समृद्ध शब्द-भंडार।\n• रेशम-सी सहजता: मैप उंगली के नीचे फिसलता है और फ़ोन पर कम भार पड़ता है।\n• वर्ड रश: रोमांच को 30 सेकंड और बढ़ाएँ (वैकल्पिक वीडियो)।\n• ठीक किया गया: वीडियो से मिले सिक्के तुरंत सेव होते हैं, भले ही आप गेम बंद कर दें।",
-  captions: ["कॉलम और पंक्तियाँ खिसकाएँ। हर पंक्ति एक शब्द।", "एक चाल पूरी पंक्ति जगा सकती है", "कम चालें, तीन सितारे", "हर दिन नई पहेली, सबके लिए एक जैसी", "सुबह से रात तक एक जीवंत नक्शा", "हर सितारा आपकी कढ़ाई बुनता है", "हर शब्द का अर्थ जानें", "पर्ल और अपना बोर्ड सजाएँ"]
+  captions: ["अक्षर खिसकाएँ,\n*शब्द जगमगाएँ!*","हर पंक्ति\n*बने एक शब्द*","कम चालें,\n*तीन सितारे!*","घूमें\n*एक जीवंत नक्शा*","समय से मुकाबला:\n*वर्ड रश*","नई पहेली\n*हर दिन*","*93 स्टाइल*\nइकट्ठा करें","शब्द छुएँ,\n*उसका अर्थ जानें*"]
 };
 
 const ZH = {
@@ -311,7 +311,7 @@ const ZH = {
     "中文词表与释义：维基词典（Wiktionary）与 FrequencyWords（OpenSubtitles），CC BY-SA 4.0。英文释义：WordNet 3.0，Copyright 2006 Princeton University。"
   ],
   releaseNotes: "版本 1.0.15\nPurlword，比以往更加精致。\n• 更奢华的风格商店：93 款风格，从红宝石、钻石到皇家王冠。\n• 文字世界：从菜单到谜题支持 10 种语言，词汇更加丰富。\n• 丝般顺滑：地图随指尖滑动，手机负担更小。\n• 单词冲刺：精彩再延长 30 秒（可选视频）。\n• 修复：观看视频获得的金币会立即保存，即使马上关闭游戏也不会丢失。",
-  captions: ["滑动行与列，让每一行都成为词语", "一次滑动就能点亮一整行", "步数越少，越能拿到三颗星", "每日新谜题，人人相同", "从清晨到夜晚的生动地图", "每颗星都在编织你的挂毯", "了解每个词的意思", "装扮 Purl 和你的棋盘"]
+  captions: ["滑动字块\n*点亮词语！*","每一行\n*都变成词语*","步数更少\n*三星到手！*","探索\n*生动的地图*","与时间赛跑\n*单词冲刺*","每天一道\n*全新谜题*","*93 种风格*\n等你收集","轻点词语\n*了解含义*"]
 };
 
 const JA = {
@@ -345,11 +345,14 @@ const JA = {
     "日本語の単語リストと意味：ウィクショナリー（Wiktionary）とFrequencyWords（OpenSubtitles）、CC BY-SA 4.0。英語の意味：WordNet 3.0, Copyright 2006 Princeton University。"
   ],
   releaseNotes: "バージョン 1.0.15\nPurlwordが、かつてないほど上質に。\n• さらに豪華なスタイルショップ：ルビーやダイヤモンドから王冠まで93種類。\n• 言葉の世界：メニューからパズルまで10言語に対応し、語彙もさらに豊かに。\n• 絹のようななめらかさ：マップが指先で滑り、端末の負荷も軽減。\n• ワードラッシュ：興奮をさらに30秒延長（動画視聴は任意）。\n• 修正：動画で獲得したコインがすぐに保存され、直後にゲームを閉じても失われません。",
-  captions: ["列と行をスライド。すべての行を言葉に", "ひとつの動きで行全体が光る", "少ない手数で星3つ", "毎日のパズル、みんな同じ問題", "夜明けから夜まで、生きたマップ", "星がタペストリーを織りあげる", "すべての言葉の意味を学ぼう", "Purlと盤面を着せ替え"]
+  captions: ["文字をスライド\n*言葉が光る！*","すべての行が\n*言葉になる*","少ない手数で\n*星3つ！*","冒険しよう\n*生きたマップ*","時間と勝負\n*ワードラッシュ*","毎日届く\n*新しいパズル*","*93種のスタイル*\nを集めよう","言葉をタップ\n*意味がわかる*"]
 };
 
 const gb = (s) => s.replace(/cozy/g, "cosy").replace(/color/g, "colour");
-const map = (o, f) => ({ title: f(o.title), shortDescription: f(o.shortDescription), fullDescription: o.fullDescription.map(f), releaseNotes: f(o.releaseNotes), captions: o.captions.map(f) });
+const map = (o, f) => ({ title: f(o.title), shortDescription: f(o.shortDescription), fullDescription: o.fullDescription.map(f), releaseNotes: f(o.releaseNotes), captions: o.captions.map((c) => plain(f(c))) });
+// Captions: \n = the line break on the picture, *...* = the golden words. listing.json gets plain text;
+// captions-marked.json (read by tests/capture_store.gd) keeps the marks.
+const plain = (c) => c.replace(/\*/g, "").replace(/([\u3000-\u9fff\uff00-\uffef])\n/g, "$1\u3000").replace(/\n/g, " ");
 const id = (s) => s;
 const LOCALES = [
   ["en-US", "English (United States)", EN, id],
@@ -379,4 +382,5 @@ for (const l of j.languages) {
   if (/[\u{1F300}-\u{1FAFF}]/u.test(JSON.stringify(l))) { console.log("EMOJI", l.code); bad++; }
 }
 fs.writeFileSync(FILE, JSON.stringify(j, null, 2) + "\n");
+fs.writeFileSync(path.join(__dirname, "captions-marked.json"), JSON.stringify(Object.fromEntries(LOCALES.map(([code, , src, f]) => [code, src.captions.map(f)])), null, 1) + "\n");
 console.log(j.languages.length, "locales written,", bad, "problems");

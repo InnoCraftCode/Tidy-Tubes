@@ -197,5 +197,5 @@ func _draw() -> void:
 	super()
 	var r := Rect2(40, 146, size.x - 80, 18)
 	Look.bar(self, r, left / Rush.SECONDS, Look.TEAL if left > 15.0 else Color("#E4572E"), Look.PAPER_DEEP)
-	draw_string(Look.bold(), Vector2(size.x - 330, 70), Tr.f("%d s", ceili(left)), HORIZONTAL_ALIGNMENT_RIGHT, 130, 34,
+	draw_string(Look.bold(), Vector2(size.x - 172.0 - _coins_w(), 70), Tr.f("%d s", ceili(left)), HORIZONTAL_ALIGNMENT_RIGHT, 130, 34,
 		Look.INK if left > 15.0 else Color("#B83A16"))
